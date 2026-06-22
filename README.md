@@ -1,4 +1,4 @@
-# Igan — Architecture
+# Igan — Atmospherics (Architecture & Design)
 
 This repository tracks and stores the general architectural design of all libraries and repositories involved in the Igan project.
 
