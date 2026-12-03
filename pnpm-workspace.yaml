@@ -3,3 +3,8 @@ packages:
   - sites/*
 minimumReleaseAgeExclude:
   - yugajs@0.2.0 || 0.2.1
+# NOTE: wrangler's dependencies; their install scripts only check their binaries, which deploying the
+# docs' static files doesn't run.
+allowBuilds:
+  esbuild: false
+  workerd: false

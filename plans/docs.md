@@ -8,7 +8,7 @@ One look and one repository (this one) for every igan site. `igan.dev` is about 
 | --- | --- | --- | --- |
 | igan | `igan.dev` | Landing page (`sites/igan.dev`) | Astro |
 | yuga | `yuga.igan.dev` | Docs (`sites/yuga`) | Astro + Starlight |
-| Reports | `vitest.igan.dev` | Live, published from each library's CI | `@igan/vitest-report` |
+| Reports | `vitest.igan.dev` | Live on GitHub Pages, moving to Workers ([`hosting.md`](hosting.md)) | `@igan/vitest-report` |
 
 Every site imports `@igan/theme` (`packages/theme`): the palette, type, the mark and the logo's piece shape. A library's docs change nothing in the theme, they only add their own content.
 
@@ -50,13 +50,6 @@ The design is igan.dev's, kept quiet so the docs read: the front page (`src/page
 
 ## Decisions
 
-1. **Hosting: Cloudflare Pages**, one Pages project per site, both built from this repository with Cloudflare's Git integration (no deploy workflow here):
-
-   | Project | Build command | Output | Domain |
-   | --- | --- | --- | --- |
-   | `igan-dev` | `pnpm --filter igan.dev build` | `sites/igan.dev/dist` | `igan.dev` |
-   | `yuga-docs` | `pnpm --filter yuga build` | `sites/yuga/dist` | `yuga.igan.dev` |
-
-   `vitest.igan.dev` stays on GitHub Pages (`igan-project.github.io`). `igan.dev` currently points at the registrar's parking address; its DNS moves to Cloudflare (or gets records for the Pages projects).
+1. **Hosting: Cloudflare Workers**, one Worker per site, deployed from this repository by Workers Builds. `vitest.igan.dev` moves too, and nothing stays on GitHub Pages: see [`hosting.md`](hosting.md).
 2. **yuga's docs content lives here**, in `sites/yuga`. CI type-checks the code examples against the published `yugajs` version, so they fail the build when the API changes rather than drifting. `pnpm check` runs `scripts/check-examples.ts`: every ` ```ts ` block is a module of its own, with the imports of every block on its page (` ```ts nocheck ` skips one).
 3. **The wordmark**: the header uses `brand/logo/igan-banner-transparent.svg`, exported from Affinity. Affinity rasterizes the mark's gradient and shadow into an embedded PNG; `@igan/theme`'s `banner.svg` is the same file with that PNG scaled to 240 px (46 KB instead of 600 KB).

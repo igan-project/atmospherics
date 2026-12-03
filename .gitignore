@@ -35,3 +35,6 @@ __pycache__/
 .astro/
 .examples/
 sites/yuga/src/content/docs/reference/
+
+# wrangler's local state
+.wrangler/
