@@ -14,7 +14,7 @@ Every site imports `@igan/theme` (`packages/theme`): the palette, type, the mark
 
 ## igan.dev
 
-Now: the landing page only. It says what igan is, lists the libraries with their install command, and links to each library's README, reports and npm page.
+Now: the landing page only. It says what igan is, lists the libraries with their install command, and links to each library's README, latest report and npm page.
 
 Later, once there is something to put there:
 
