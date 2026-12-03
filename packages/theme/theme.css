@@ -1,0 +1,62 @@
+/*
+ * igan's shared look. igan.dev and every library's docs (yuga.igan.dev, …) import this file, so a
+ * change here changes all of them.
+ *
+ * The palette is the logo's: its magenta, its long shadow and black. Black text on magenta is
+ * 4.2:1, so it is kept for large type (display, headings); body text on magenta is white (4.9:1).
+ */
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --igan-magenta: #de0055;
+  --igan-shadow: #b8004a;
+  --igan-black: #000;
+  --igan-white: #fff;
+  --igan-blush: #ffd3e2;
+
+  --igan-display: "Unbounded Variable", "Arial Black", sans-serif;
+  --igan-text: "Archivo Variable", system-ui, sans-serif;
+  --igan-code: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* A modular scale of 1.333 (a fourth) from a 1.0625rem base. */
+  --igan-step-0: 1.0625rem;
+  --igan-step-1: 1.4167rem;
+  --igan-step-2: 1.8889rem;
+  --igan-step-3: 2.5185rem;
+  --igan-step-4: clamp(2rem, 8.6vw, 4.4771rem);
+  --igan-step-5: clamp(3.25rem, 12vw, 7.9594rem);
+
+  /* The logo's pieces: two rounded corners and two corners cut along its 45° slash. */
+  --igan-radius: 1.75rem;
+  --igan-cut: 2.25rem;
+  --igan-piece-clip: polygon(
+    0 0,
+    calc(100% - var(--igan-cut)) 0,
+    100% var(--igan-cut),
+    100% 100%,
+    var(--igan-cut) 100%,
+    0 calc(100% - var(--igan-cut))
+  );
+}
+
+/*
+ * The shape of a piece of the logo, for blocks that stand for something (a library, a callout).
+ * Rounded top left and bottom right, cut at 45° top right and bottom left.
+ */
+.igan-piece {
+  border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
+  clip-path: var(--igan-piece-clip);
+}
+
+.igan-mark {
+  display: block;
+  aspect-ratio: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--igan-white);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--igan-black);
+}
