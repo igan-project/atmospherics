@@ -5,7 +5,7 @@
  * them, see `astro.config.mjs`). Each module's page is titled by the path it's imported from
  * (`yugajs/extension/iso`), which is what a reader needs to write.
  */
-import { Converter, ReflectionKind } from "typedoc";
+import { Converter, Reflection, ReflectionKind } from "typedoc";
 import { MarkdownPageEvent } from "typedoc-plugin-markdown";
 
 /** The import path of each module, by its name in the reference. */
@@ -62,7 +62,8 @@ export function load(app) {
   app.renderer.on(
     MarkdownPageEvent.END,
     (page) => {
-      const importPath = page.model.kindOf?.(ReflectionKind.Module) && importPaths.get(page.model.name);
+      const { model } = page;
+      const importPath = model instanceof Reflection && model.kindOf(ReflectionKind.Module) && importPaths.get(model.name);
 
       if (importPath && page.contents) {
         page.contents = page.contents.replace(/^title: .*$/m, `title: "${importPath}"`);
