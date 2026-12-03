@@ -1,5 +1,6 @@
 ---
 import "@igan/theme/theme.css";
+import "@fontsource/ibm-plex-sans/400.css";
 import banner from "@igan/theme/banner.svg?url";
 import mark from "@igan/theme/mark.svg?raw";
 
@@ -38,13 +39,11 @@ const libraries = [
     name: "vitest-report",
     package: "@igan/vitest-report",
     dev: true,
-    tests: [
-      "Parsing > ISO 8601 string",
-      "Manipulate > add a day across DST",
-      "Display > format in a time zone",
-      "Diff > months across time zones",
-      "Units > week()",
-      "Locale > format in en versus fr",
+    // NOTE: Real files and counts from yuga's report (https://vitest.igan.dev/yuga/).
+    files: [
+      { name: "[unit] tests/unit/dst.test.ts", tests: 28 },
+      { name: "[unit] tests/unit/iso.test.ts", tests: 26 },
+      { name: "[unit] tests/unit/min-max.test.ts", tests: 29 },
     ],
     summary:
       "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle sizes into one static page you can publish from CI.",
@@ -90,7 +89,7 @@ const libraries = [
         <div class="hero-copy">
           <h1>Libraries for dates, times and the schedules built on them.</h1>
           <p>
-            igan grew out of years of building calendar and scheduling systems, and of reaching
+            igan grows out of years of building calendar and scheduling systems, and of reaching
             for date libraries that were unmaintained or missing the hard parts. These are the
             libraries that work needed.
           </p>
@@ -139,22 +138,19 @@ const libraries = [
                       />
                     </figure>
                   )}
-                  {library.tests && (
-                    <figure class="live tests">
-                      <figcaption>
-                        <code>reporters: ["default", vitestReport()]</code>
-                      </figcaption>
-                      <ul aria-hidden="true">
-                        {library.tests.map((name) => (
-                          <li data-state="pass">
-                            <span class="state" />
-                            {name}
-                          </li>
-                        ))}
-                      </ul>
-                      <p class="summary" aria-hidden="true">
-                        {library.tests.length} passed
-                      </p>
+                  {library.files && (
+                    <figure class="live run" aria-label="A test run in vitest-report">
+                      {library.files.map((file) => (
+                        <div class="file">
+                          <span class="file-name">{file.name}</span>
+                          <span class="squares">
+                            {Array.from({ length: file.tests }, () => (
+                              <i />
+                            ))}
+                          </span>
+                          <span class="file-count">{file.tests}</span>
+                        </div>
+                      ))}
                     </figure>
                   )}
                   <nav aria-label={`${library.name} links`}>
@@ -204,26 +200,19 @@ const libraries = [
 </script>
 
 <script>
-  // NOTE: vitest-report's card shows a run: a test turns red now and then and back to green, the
-  // summary follows. At most two fail at once. Still with reduced motion.
-  const rows = [...document.querySelectorAll<HTMLLIElement>(".tests li")];
-  const summary = document.querySelector<HTMLParagraphElement>(".tests .summary");
+  // NOTE: vitest-report's card shows a run the way its report draws one, a square per test. Now and
+  // then a test fails and passes again. Still with reduced motion.
+  const squares = [...document.querySelectorAll<HTMLElement>(".run .squares i")];
 
-  if (rows.length && summary && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const render = () => {
-      const failed = rows.filter((row) => row.dataset.state === "fail").length;
-
-      summary.textContent = `${rows.length - failed} passed${failed ? `, ${failed} failed` : ""}`;
-      summary.dataset.state = failed ? "fail" : "pass";
-    };
-
+  if (squares.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     setInterval(() => {
-      const row = rows[Math.floor(Math.random() * rows.length)]!;
-      const failing = rows.filter((other) => other.dataset.state === "fail").length;
+      if (document.querySelectorAll(".run .squares i.fail").length >= 2) return;
 
-      row.dataset.state = row.dataset.state === "fail" || failing >= 2 ? "pass" : "fail";
-      render();
-    }, 900);
+      const square = squares[Math.floor(Math.random() * squares.length)]!;
+
+      square.classList.add("fail");
+      setTimeout(() => square.classList.remove("fail"), 1400);
+    }, 700);
   }
 </script>
 
@@ -438,7 +427,11 @@ const libraries = [
     translate: -0.6rem -0.6rem;
   }
 
+  /* Both showcases are the same height, whatever they hold. */
   .live {
+    box-sizing: border-box;
+    height: 5rem;
+    overflow: hidden;
     margin: 0 0 1.25rem;
     padding: 0.85rem 1rem;
     border: 2px solid var(--igan-black);
@@ -464,56 +457,60 @@ const libraries = [
     font-variant-numeric: tabular-nums;
   }
 
-  /* A run in the reporter's colors, on black so green and red read against the magenta card. */
-  .tests ul {
-    margin: 0.6rem -1rem 0;
-    padding: 0.6rem 1rem 0.2rem;
-    list-style: none;
-    background: var(--igan-black);
-    color: var(--igan-white);
+  /*
+   * A test run in the report's own style (https://vitest.igan.dev): its dark sheet, IBM Plex Sans,
+   * a row per file with a square per test, green when passing and orange when failing.
+   */
+  .run {
+    --pass: #3ccf8e;
+    --fail: #ff7a45;
+    display: grid;
+    align-content: center;
+    padding: 0 1rem;
+    border-color: var(--igan-black);
+    background: #0d0d0d;
+    font: 400 0.75rem / 1 "IBM Plex Sans", system-ui, sans-serif;
   }
 
-  .tests li {
-    display: flex;
+  .file {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr 1.5rem;
     align-items: center;
-    gap: 0.6rem;
-    white-space: nowrap;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+    color: #a3a3a3;
+  }
+
+  .file + .file {
+    border-top: 1px solid #262626;
+  }
+
+  .file-name {
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .tests .state {
+  .file-count {
+    text-align: right;
+  }
+
+  .squares {
+    display: flex;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .squares i {
     flex: none;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 0.2rem 0 0.2rem 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
     background: var(--pass);
   }
 
-  .tests li[data-state="fail"] {
-    color: var(--fail);
-  }
-
-  .tests li[data-state="fail"] .state {
+  .squares i.fail {
     background: var(--fail);
-  }
-
-  .tests {
-    --pass: #2ee68a;
-    --fail: #ff5c5c;
-  }
-
-  .tests .summary[data-state="fail"] {
-    color: var(--fail);
-  }
-
-  .tests .summary {
-    margin: 0 -1rem -0.85rem;
-    padding: 0.2rem 1rem 0.6rem;
-    background: var(--igan-black);
-    color: var(--pass);
-    border-radius: 0 0 0.45rem 0;
-    font-variant-numeric: tabular-nums;
   }
 
   .live output:not(:empty)::before {
