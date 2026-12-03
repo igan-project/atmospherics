@@ -1,0 +1,357 @@
+---
+// NOTE: The playground: code on the left, what it logs on the right, run as you type. It runs in a
+// worker (see `src/playground/worker.ts`), so a loop that never ends can't hang the page.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { highlight } from "../playground/highlight";
+
+const example = `// yuga is in scope, with every extension and plugin installed.
+const now = yuga();
+
+console.log(now.format("dddd D MMMM YYYY, HH:mm"));
+console.log(now.tz("Asia/Tokyo").format("LLLL"));
+console.log(now.subtract(3, "hours").fromNow());
+console.log(now.locale("fr").format("dddd D MMMM"));
+
+const trip = yuga.duration({ days: 9, hours: 4 });
+
+console.log(trip.humanize(), trip.toISOString());
+
+return now.add(1, "month").startOf("week");
+`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Playground",
+    description: "Try yuga in the browser, with every extension and plugin installed.",
+    tableOfContents: false,
+    editUrl: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <p>
+    Write JavaScript with <code>yuga</code> in scope. Every extension and plugin is installed, and
+    <code>console.log</code> and a <code>return</code> show in the output. The code is kept in the
+    link, so copying it shares it.
+  </p>
+
+  <div class="playground not-content">
+    <div class="pane">
+      <div class="bar">
+        <label for="code">Code</label>
+        <button type="button" data-action="reset">Reset</button>
+      </div>
+      <div class="editor">
+        <pre class="highlight" aria-hidden="true"><code set:html={highlight(example)} /></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" data-example={example}
+          >{example}</textarea
+        >
+      </div>
+    </div>
+    <div class="pane">
+      <div class="bar">
+        <span id="output-label">Output</span>
+        <span class="status" aria-live="polite"></span>
+      </div>
+      <output class="output" aria-labelledby="output-label"></output>
+    </div>
+  </div>
+</StarlightPage>
+
+<script>
+  import { highlight } from "../playground/highlight";
+  import type { Line, Result, Run } from "../playground/worker";
+
+  const code = document.querySelector<HTMLTextAreaElement>("#code")!;
+  const colours = document.querySelector<HTMLElement>(".playground .highlight code")!;
+  const output = document.querySelector<HTMLOutputElement>(".playground .output")!;
+  const status = document.querySelector<HTMLElement>(".playground .status")!;
+  const example = code.dataset.example!;
+
+  // NOTE: The code lives in the link's hash, base64 of its UTF-8, so a link shares it.
+  const encode = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+  const decode = (hash: string) =>
+    new TextDecoder().decode(Uint8Array.from(atob(hash), (char) => char.charCodeAt(0)));
+
+  if (location.hash.length > 1) {
+    try {
+      code.value = decode(location.hash.slice(1));
+    } catch {
+      // A broken link opens the example.
+    }
+  }
+
+  // NOTE: The textarea's text is transparent over a coloured copy of it, which follows its scroll.
+  const paint = () => {
+    colours.innerHTML = highlight(code.value);
+  };
+
+  code.addEventListener("scroll", () => {
+    colours.style.transform = `translate(${-code.scrollLeft}px, ${-code.scrollTop}px)`;
+  });
+
+  paint();
+
+  let worker: Worker;
+  let ready: Promise<void>;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  // NOTE: Each run has an id, so the result of one that typing has replaced is dropped.
+  let last = 0;
+
+  const start = () => {
+    worker = new Worker(new URL("../playground/worker.ts", import.meta.url), { type: "module" });
+    ready = new Promise((resolve) => {
+      worker.addEventListener("message", ({ data }: MessageEvent<"ready" | Result>) => {
+        if (data === "ready") return resolve();
+        if (data.id !== last) return;
+
+        clearTimeout(timeout);
+        show(data.lines);
+        status.textContent = "";
+      });
+    });
+  };
+
+  const show = (lines: Line[]) => {
+    output.replaceChildren(
+      ...lines.map(({ level, text }) => {
+        const line = document.createElement("pre");
+
+        line.className = level;
+        line.textContent = text;
+        return line;
+      })
+    );
+    if (lines.length === 0) output.textContent = "Nothing logged.";
+  };
+
+  const run = async () => {
+    const id = ++last;
+
+    status.textContent = "Running…";
+    await ready;
+    if (id !== last) return;
+
+    clearTimeout(timeout);
+    // NOTE: A run that takes over 3 seconds is ended with its worker, and a new one is started.
+    timeout = setTimeout(() => {
+      worker.terminate();
+      show([{ level: "error", text: "Stopped after 3 seconds: does the code loop forever?" }]);
+      status.textContent = "";
+      start();
+    }, 3000);
+
+    worker.postMessage({ id, code: code.value } satisfies Run);
+  };
+
+  let typing: ReturnType<typeof setTimeout> | undefined;
+
+  code.addEventListener("input", () => {
+    paint();
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      history.replaceState(null, "", `#${encode(code.value)}`);
+      run();
+    }, 400);
+  });
+
+  // NOTE: Tab indents instead of leaving the editor; Escape then Tab leaves it, for the keyboard.
+  let escaped = false;
+
+  code.addEventListener("focus", () => (escaped = false));
+
+  code.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") escaped = true;
+    if (event.key !== "Tab" || event.shiftKey || escaped) {
+      if (event.key !== "Escape") escaped = false;
+      return;
+    }
+
+    event.preventDefault();
+    code.setRangeText("  ", code.selectionStart, code.selectionEnd, "end");
+    code.dispatchEvent(new Event("input"));
+  });
+
+  document.querySelector(".playground [data-action=reset]")!.addEventListener("click", () => {
+    code.value = example;
+    paint();
+    history.replaceState(null, "", location.pathname);
+    run();
+  });
+
+  start();
+  run();
+</script>
+
+<style>
+  /* NOTE: Without the page's table of contents, the two panes take its room. */
+  :global(:root:has(.playground)) {
+    --sl-content-width: 76rem;
+  }
+
+  .playground {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .bar button {
+    padding: 0.2rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem 0 0 0;
+    background: var(--sl-color-gray-5);
+    color: var(--sl-color-white);
+    font: 600 0.8125rem var(--igan-code);
+    cursor: pointer;
+  }
+
+  .bar button:hover {
+    background: var(--igan-magenta);
+  }
+
+  .status {
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+
+  /* Both panes are pieces like the docs' code blocks: a magenta edge, the top right corner cut. */
+  .editor,
+  .output {
+    flex: 1;
+    min-height: 26rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-left: 3px solid var(--igan-magenta);
+    border-radius: 0;
+    background: #0d0d0d;
+    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+    font: 0.875rem/1.65 var(--igan-code);
+  }
+
+  /* The textarea and its coloured copy share one cell, set alike to the pixel. */
+  .editor {
+    display: grid;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .editor > * {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 0;
+    font: inherit;
+    letter-spacing: normal;
+    tab-size: 2;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .highlight {
+    overflow: hidden;
+    background: none;
+    color: #e6edf3;
+    pointer-events: none;
+  }
+
+  .highlight code {
+    display: block;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 26rem;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--igan-white);
+  }
+
+  textarea::selection {
+    background: rgb(222 0 85 / 0.45);
+    color: transparent;
+  }
+
+  textarea:focus-visible {
+    outline: 2px solid var(--igan-white);
+    outline-offset: -2px;
+  }
+
+  /* expressive-code's github-dark-default, the docs' code theme. */
+  .highlight :global(.comment) {
+    color: #8b949e;
+  }
+
+  .highlight :global(.string) {
+    color: #a5d6ff;
+  }
+
+  .highlight :global(.constant) {
+    color: #79c0ff;
+  }
+
+  .highlight :global(.keyword),
+  .highlight :global(.operator) {
+    color: #ff7b72;
+  }
+
+  .highlight :global(.call) {
+    color: #d2a8ff;
+  }
+
+  /* The output is the smaller pane: a third of the width beside the code, short below it on a phone. */
+  @media (min-width: 72rem) {
+    .playground {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 72rem) {
+    .output {
+      min-height: 8rem;
+    }
+  }
+
+  .output {
+    display: block;
+    overflow: auto;
+    font-size: 0.8125rem;
+    border-left-color: var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+  }
+
+  .output :global(pre) {
+    margin: 0;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid #1a1a1a;
+    background: none;
+    color: var(--sl-color-white);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .output :global(pre.error) {
+    color: #ff6b9d;
+  }
+</style>

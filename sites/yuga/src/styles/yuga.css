@@ -1,0 +1,367 @@
+/*
+ * yuga's docs on Starlight, in igan's look (`@igan/theme`). Starlight's own variables carry the
+ * palette and type; the rest gives its blocks the logo's shapes. Dark only, see ThemeProvider.astro.
+ */
+:root,
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #3d0018;
+  --sl-color-accent: var(--igan-magenta);
+  --sl-color-accent-high: var(--igan-blush);
+
+  /* Neutral greys, from the reports page (vitest.igan.dev): no tint against the magenta. */
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #ededed;
+  --sl-color-gray-2: #c9c9c9;
+  --sl-color-gray-3: #a3a3a3;
+  --sl-color-gray-4: #6b6b6b;
+  --sl-color-gray-5: #262626;
+  --sl-color-gray-6: #0d0d0d;
+  --sl-color-black: #000;
+
+  --sl-color-bg: #000;
+  --sl-color-bg-nav: #000;
+  --sl-color-bg-sidebar: #000;
+  --sl-color-hairline: #262626;
+  --sl-color-hairline-light: #262626;
+  --sl-color-hairline-shade: #262626;
+
+  --sl-font: var(--igan-text);
+  --sl-font-mono: var(--igan-code);
+  --sl-text-base: 1.0625rem;
+  --sl-line-height: 1.6;
+
+  --sl-color-text-accent: #ff4d8d;
+  --sl-color-text-invert: var(--igan-white);
+}
+
+/* Headings are the logo's type. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+  font-family: var(--igan-display);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+h1#_top {
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.sl-markdown-content h2 {
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.sl-markdown-content h3 {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+header.header {
+  border-bottom: 0;
+}
+
+/* Starlight's rule between the links and the theme picker, which is gone. */
+header .social-icons::after {
+  content: none;
+}
+
+/*
+ * The front page has no sidebar, so no menu holds the header's links on a phone: they stay in the
+ * header (see SiteLinks.astro for the narrow set).
+ */
+:root:not([data-has-sidebar]) header .right-group {
+  display: flex;
+}
+
+/* On a phone the front page's hero is the name, so the header keeps only the mark. */
+@media (max-width: 50rem) {
+  :root:not([data-has-sidebar]) header .site-title .name {
+    display: none;
+  }
+}
+
+/*
+ * The page in the sidebar is a piece of the logo: magenta, cut at 45° on the right, with the link in
+ * white (4.9:1).
+ */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  background: var(--igan-magenta);
+  color: var(--igan-white);
+  font-weight: 600;
+  border-radius: 0.5rem 0 0 0;
+  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+}
+
+.sidebar-content a[aria-current="page"]:focus-visible {
+  outline-offset: -4px;
+}
+
+.sidebar-content .group-label .large {
+  font-family: var(--igan-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+/* A group inside a group (Extensions, Plugins) is a level down from the one it's in. */
+.sidebar-content ul ul .group-label .large {
+  font-family: var(--igan-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sl-color-gray-2);
+}
+
+/* Links in the text are underlined in magenta. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-white);
+  text-decoration-color: var(--igan-magenta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  padding: 0.1em 0.35em;
+  border-radius: 0;
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+}
+
+/* Code blocks: a piece with its top right corner cut. */
+.expressive-code .frame {
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+}
+
+.expressive-code :focus-visible {
+  outline-offset: -3px;
+}
+
+.expressive-code .frame pre {
+  border-left: 3px solid var(--igan-magenta);
+}
+
+/* Asides: the logo's piece, rounded top left and cut bottom right, on the shadow's colour. */
+.starlight-aside {
+  border: 0;
+  border-left: 3px solid var(--sl-color-asides-border);
+  border-radius: 0.75rem 0 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%);
+}
+
+.starlight-aside--note,
+.starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--igan-blush);
+  --sl-color-asides-border: var(--igan-magenta);
+  background: #1a0009;
+}
+
+.starlight-aside__title {
+  font-family: var(--igan-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/*
+ * Tables: the reports page's rules, a magenta rule under the head. They span the column on wide
+ * screens, and scroll on their own on a phone instead of widening the page.
+ */
+.sl-markdown-content table {
+  font-size: 0.95rem;
+}
+
+@media (min-width: 50rem) {
+  .sl-markdown-content table {
+    display: table;
+    width: 100%;
+  }
+}
+
+/* On a phone a table scrolls, so its last column (the description) keeps a readable width. */
+@media (max-width: 50rem) {
+  .sl-markdown-content td:last-child {
+    min-width: 14rem;
+  }
+}
+
+/* In a table the code font marks code, without a box around each name. */
+.sl-markdown-content td code {
+  padding: 0;
+  background: none;
+}
+
+.sl-markdown-content th {
+  border-bottom: 2px solid var(--igan-magenta);
+  font-family: var(--igan-text);
+  text-align: left;
+}
+
+.sl-markdown-content :is(th, td) {
+  border-color: var(--sl-color-hairline);
+}
+
+/* The pager's cards are pieces too. */
+.pagination-links a {
+  border: 0;
+  border-radius: 0.75rem 0 0.75rem 0;
+  clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% 100%, 0.9rem 100%, 0 calc(100% - 0.9rem));
+  background: var(--sl-color-gray-6);
+  box-shadow: inset 0 -3px 0 var(--igan-magenta);
+}
+
+.pagination-links a:focus-visible {
+  outline-offset: -4px;
+}
+
+.pagination-links a:hover {
+  background: var(--sl-color-accent-low);
+}
+
+.pagination-links .link-title {
+  font-family: var(--igan-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* The menu button on a phone: a magenta piece, not Starlight's white circle. */
+nav.sidebar button.sl-menu-button {
+  border-radius: 0.5rem 0 0 0;
+  background: var(--igan-magenta);
+  color: var(--igan-white);
+  box-shadow: none;
+}
+
+nav.sidebar button.sl-menu-button:has(~ :popover-open) {
+  background: var(--sl-color-gray-5);
+}
+
+/* Scrollbars in the theme: a thin magenta thumb on black, the page's and every block's. */
+:root {
+  scrollbar-color: var(--igan-magenta) var(--sl-color-black);
+  scrollbar-width: thin;
+}
+
+/* NOTE: For browsers without `scrollbar-color` (Safari before 26), which ignore it otherwise. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--sl-color-black);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--igan-magenta);
+  }
+}
+
+::selection {
+  background: var(--igan-magenta);
+  color: var(--igan-white);
+}
+
+/*
+ * Top-level links in the sidebar (Migrate, Extensions, Performance) read like the group labels.
+ * NOTE: The same type when it's the current page, which only adds the magenta piece. */
+.sidebar-content ul.top-level > li > a,
+.sidebar-content ul.top-level > li > a:is(:hover, :focus) {
+  font-family: var(--igan-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sidebar-content ul.top-level > li > a:not([aria-current="page"]) {
+  color: var(--sl-color-white);
+}
+
+/* Tabs (the install page's package managers) keep their type when picked: the rule under one marks it. */
+starlight-tabs [role="tab"] {
+  font-weight: 600;
+}
+
+/*
+ * The API reference (typedoc's pages) nests six heading levels deep: Classes › Yuga › Accessors › $T
+ * › Get Signature › Returns. Each level is smaller than the one above, and the deep ones sit close to
+ * what they label, so a member reads as one block instead of a page of gaps. A member (h3) starts on
+ * a rule, the one break that carries meaning. Starlight wraps each heading in `.sl-heading-wrapper`.
+ */
+:root:has(.sidebar-content a[aria-current="page"][href^="/reference/"]) .sl-markdown-content {
+  --sl-text-base: 1rem;
+
+  & h2 {
+    font-size: 1.6rem;
+  }
+
+  & .level-h3 {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  /* typedoc's rule before each member: the h3's own rule is the break. */
+  & hr {
+    display: none;
+  }
+
+  & .level-h2 + .level-h3 {
+    margin-top: 1rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  & h3 {
+    font-size: 1.3rem;
+  }
+
+  & .level-h4 {
+    margin-top: 1.5rem;
+  }
+
+  & h4 {
+    color: var(--sl-color-gray-2);
+    font-size: 1.05rem;
+  }
+
+  & .level-h5 {
+    margin-top: 1.25rem;
+  }
+
+  & h5 {
+    font-family: var(--igan-code);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  & .level-h6 {
+    margin-top: 0.75rem;
+  }
+
+  & h6 {
+    color: var(--sl-color-gray-3);
+    font-family: var(--igan-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  & :is(.level-h4, .level-h5, .level-h6) + * {
+    margin-top: 0.35rem;
+  }
+
+  & p {
+    margin-top: 0.6rem;
+  }
+
+  & table {
+    font-size: 0.875rem;
+  }
+
+  & :is(th, td) {
+    padding: 0.35rem 0.75rem 0.35rem 0;
+    vertical-align: top;
+  }
+}
