@@ -1,9 +1,26 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import { createStarlightTypeDocPlugin } from "starlight-typedoc";
+import { readdirSync } from "node:fs";
 
-const [typeDoc, typeDocSidebar] = createStarlightTypeDocPlugin();
+const [typeDoc] = createStarlightTypeDocPlugin();
 const dist = "node_modules/yugajs/dist";
+
+// NOTE: The API reference's sidebar: core, then a group of extensions and one of plugins, by name (see
+// `scripts/typedoc-import-names.mjs` for where their pages are).
+const modules = (kind) =>
+  readdirSync(`${dist}/${kind}`, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => ({ label: name, link: `/reference/${kind}s/${name}/` }));
+const reference = {
+  label: "API reference",
+  collapsed: true,
+  items: [
+    { label: "yugajs", link: "/reference/" },
+    { label: "Extensions", collapsed: true, items: modules("extension") },
+    { label: "Plugins", collapsed: true, items: modules("plugin") },
+  ],
+};
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
@@ -21,6 +38,7 @@ export default defineConfig({
         ThemeProvider: "./src/components/ThemeProvider.astro",
         ThemeSelect: "./src/components/Empty.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
+        SocialIcons: "./src/components/SiteLinks.astro",
       },
       expressiveCode: {
         themes: ["github-dark-default"],
@@ -46,10 +64,25 @@ export default defineConfig({
           entryPoints: [`${dist}/index.d.ts`, `${dist}/extension/*/index.d.ts`, `${dist}/plugin/*/index.d.ts`],
           tsconfig: "./tsconfig.typedoc.json",
           output: "reference",
-          sidebar: { label: "API reference", collapsed: true },
           typeDoc: {
             skipErrorChecking: true,
             entryFileName: "index.md",
+            // NOTE: A module on one page: its functions, types and interfaces, not a page each.
+            outputFileStrategy: "modules",
+            // NOTE: Compact pages: tables for parameters and properties, signatures as code, and no
+            // "Defined in" lines (they point into `dist`, not yuga's sources).
+            disableSources: true,
+            hideBreadcrumbs: true,
+            hidePageHeader: true,
+            useCodeBlocks: true,
+            parametersFormat: "table",
+            interfacePropertiesFormat: "table",
+            classPropertiesFormat: "table",
+            typeDeclarationFormat: "table",
+            propertyMembersFormat: "table",
+            enumMembersFormat: "table",
+            indexFormat: "table",
+            expandParameters: false,
             entryModule: "yugajs",
             plugin: ["./scripts/typedoc-import-names.mjs"],
           },
@@ -74,7 +107,7 @@ export default defineConfig({
         "migrate/from-dayjs",
         "extensions",
         "performance",
-        typeDocSidebar,
+        reference,
       ],
     }),
   ],

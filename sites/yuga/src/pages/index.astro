@@ -1,10 +1,16 @@
 ---
 /*
- * yuga.igan.dev's front page, outside Starlight: the docs start at /start/install/. It is igan.dev's
- * hero again (magenta ground, long shadow, the slash), with yuga running live in three time zones.
+ * yuga.igan.dev's front page: igan.dev's hero again (magenta ground, long shadow, the slash), with yuga
+ * running live in three time zones. A Starlight splash page, so its top bar (and search) is the docs'.
  */
-import "@igan/theme/theme.css";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import mark from "@igan/theme/mark.svg?raw";
+
+// NOTE: The package manager a visitor picked before (on igan.dev too), set before the first paint.
+const managerScript = `try {
+  const manager = localStorage.getItem("igan:manager");
+  if (manager) document.documentElement.dataset.manager = manager;
+} catch {}`;
 
 const managers = [
   { name: "pnpm", command: "pnpm add yugajs" },
@@ -22,38 +28,19 @@ const zones = [
 const format = "ddd D MMM, HH:mm:ss";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#de0055" />
-    <script is:inline>
-      // The package manager a visitor picked before (on igan.dev too), set before the first paint.
-      try {
-        const manager = localStorage.getItem("igan:manager");
-        if (manager) document.documentElement.dataset.manager = manager;
-      } catch {}
-    </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>yuga: dates and times on Temporal, with the Day.js API</title>
-    <meta
-      name="description"
-      content="yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in, in about 7 kB."
-    />
-  </head>
-  <body>
-    <header class="bar">
-      <a class="name" href="/">yuga</a>
-      <nav aria-label="Site">
-        <a href="/start/install/">DOCS</a>
-        <a href="/reference/">API</a>
-        <a href="https://vitest.igan.dev/yuga/">METRICS</a>
-        <a href="https://github.com/igan-project/yuga">GITHUB</a>
-      </nav>
-    </header>
-
-    <main>
+<StarlightPage
+  frontmatter={{
+    title: "yuga",
+    description:
+      "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in, in about 7 kB.",
+    template: "splash",
+    editUrl: false,
+    prev: false,
+    next: false,
+    head: [{ tag: "script", content: managerScript }],
+  }}
+>
+  <div class="home not-content">
       <section class="hero">
         <div class="hero-copy">
           <h1>yuga</h1>
@@ -137,14 +124,12 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
           </div>
         </div>
       </section>
-    </main>
-
     <footer class="foot">
       <a class="igan" href="https://igan.dev" aria-label="igan" set:html={mark} />
       <p>yuga is an <a href="https://igan.dev">igan</a> library, MIT licensed.</p>
     </footer>
-  </body>
-</html>
+  </div>
+</StarlightPage>
 
 <script>
   // NOTE: Picking a package manager switches the command, here and on igan.dev.
@@ -193,50 +178,44 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
 </script>
 
 <style>
-  :global(*),
-  :global(*::before),
-  :global(*::after) {
-    box-sizing: border-box;
+  /*
+   * The page fills the width under Starlight's top bar: the splash template's content panel keeps its
+   * padding and width for the docs, the front page runs edge to edge.
+   */
+  :global(.content-panel:has(.home)) {
+    padding: 0;
   }
 
-  :global(body) {
-    margin: 0;
-    background: var(--igan-black);
+  /* Starlight's page footer (edit link, prev and next) is empty here: the page has its own. */
+  :global(main:has(.home) .content-panel:has(.home) ~ footer),
+  :global(.content-panel:has(.home) > .sl-container > footer) {
+    display: none;
+  }
+
+  :global(main[data-pagefind-body]:has(.home)) {
+    padding-bottom: 0;
+  }
+
+  :global(.content-panel:has(.home) > .sl-container) {
+    max-width: none;
+  }
+
+  /* The splash template's title panel: the hero carries the name. */
+  :global(main:has(.home) .content-panel:not(:has(.home))) {
+    display: none;
+  }
+
+  .home {
     color: var(--igan-white);
     font-family: var(--igan-text);
     font-size: var(--igan-step-0);
     line-height: 1.55;
   }
 
-  :global(a) {
+  .home :global(a) {
     color: inherit;
   }
 
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    padding: 1rem clamp(1.25rem, 5vw, 4rem);
-    background: var(--igan-black);
-  }
-
-  .bar .name {
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    letter-spacing: -0.04em;
-    text-decoration: none;
-  }
-
-  .bar nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .bar nav a,
   .secondary,
   .swap a,
   .foot a {
@@ -244,11 +223,6 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
     text-decoration-color: var(--igan-magenta);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
-  }
-
-  .bar nav a:hover,
-  .bar .name:hover {
-    color: var(--igan-magenta);
   }
 
   @property --shadow-at {
@@ -356,7 +330,7 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
     margin: 2rem 0 0;
   }
 
-  .primary {
+  .home .primary {
     display: inline-block;
     padding: 0.9rem 2rem;
     --igan-radius: 0.75rem;
@@ -368,7 +342,7 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
     text-decoration: none;
   }
 
-  .primary:hover {
+  .home .primary:hover {
     color: var(--igan-magenta);
   }
 

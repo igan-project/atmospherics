@@ -1,0 +1,35 @@
+---
+// NOTE: Replaces Starlight's social icons: the same links on the front page and every docs page, set
+// like igan.dev's (README, METRICS, GITHUB).
+const links = [
+  { label: "DOCS", href: "/start/install/" },
+  { label: "API", href: "/reference/" },
+  { label: "METRICS", href: "https://vitest.igan.dev/yuga/" },
+  { label: "GITHUB", href: "https://github.com/igan-project/yuga" },
+];
+---
+
+<nav aria-label="yuga">
+  {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  a {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: var(--igan-magenta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--igan-magenta);
+  }
+</style>
