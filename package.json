@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "pnpm --filter igan.dev dev",
     "build": "pnpm --recursive build",
-    "preview": "pnpm --filter igan.dev preview"
+    "preview": "pnpm --filter igan.dev preview",
+    "check": "pnpm --recursive check"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.26.0"
 }
