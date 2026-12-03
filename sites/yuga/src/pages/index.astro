@@ -94,11 +94,12 @@ const format = "ddd D MMM, HH:mm:ss";
       </section>
 
       <section class="swap" aria-labelledby="swap">
-        <h2 id="swap">Change one import.</h2>
+        <h2 id="swap">The Day.js API, renamed.</h2>
         <pre tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
-<span class="new">import &#123; yuga as dayjs &#125; from "yugajs";</span>
+<span class="new">import &#123; yuga &#125; from "yugajs";</span>
 
-dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
+<span class="gone">dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span>
+<span class="new">yuga().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span></code></pre>
 
         <div class="points">
           <div>
