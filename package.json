@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "pnpm --filter igan.dev dev",
     "dev:yuga": "pnpm --filter yuga dev",
+    "dev:vitest": "pnpm --filter vitest.igan.dev dev",
     "build": "pnpm --recursive build",
     "preview": "pnpm --filter igan.dev preview",
     "check": "pnpm --recursive check"

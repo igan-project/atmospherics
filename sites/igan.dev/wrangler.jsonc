@@ -1,0 +1,11 @@
+// igan.dev on Cloudflare Workers, as static files only. Workers Builds runs
+// `pnpm --filter igan.dev build`, then `pnpm --filter igan.dev run deploy` on `main` and
+// `pnpm --filter igan.dev run deploy:preview` on other branches (see `plans/hosting.md`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "igan-dev",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

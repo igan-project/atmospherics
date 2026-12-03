@@ -1,0 +1,13 @@
+// yuga.igan.dev on Cloudflare Workers, as static files only. Workers Builds runs
+// `pnpm --filter yuga build`, then `pnpm --filter yuga run deploy` on `main` and
+// `pnpm --filter yuga run deploy:preview` on other branches (see `plans/hosting.md`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yuga-docs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // NOTE: Astro's `404.html` for a page that doesn't exist.
+    "not_found_handling": "404-page"
+  }
+}
