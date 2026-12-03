@@ -2,6 +2,7 @@
 // NOTE: The playground: code on the left, what it logs on the right, run as you type. It runs in a
 // worker (see `src/playground/worker.ts`), so a loop that never ends can't hang the page.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { highlight } from "../playground/highlight";
 
 const example = `// yuga is in scope, with every extension and plugin installed.
 const now = yuga();
@@ -41,9 +42,12 @@ return now.add(1, "month").startOf("week");
         <label for="code">Code</label>
         <button type="button" data-action="reset">Reset</button>
       </div>
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" data-example={example}
-        >{example}</textarea
-      >
+      <div class="editor">
+        <pre class="highlight" aria-hidden="true"><code set:html={highlight(example)} /></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" data-example={example}
+          >{example}</textarea
+        >
+      </div>
     </div>
     <div class="pane">
       <div class="bar">
@@ -56,9 +60,11 @@ return now.add(1, "month").startOf("week");
 </StarlightPage>
 
 <script>
+  import { highlight } from "../playground/highlight";
   import type { Line, Result, Run } from "../playground/worker";
 
   const code = document.querySelector<HTMLTextAreaElement>("#code")!;
+  const colours = document.querySelector<HTMLElement>(".playground .highlight code")!;
   const output = document.querySelector<HTMLOutputElement>(".playground .output")!;
   const status = document.querySelector<HTMLElement>(".playground .status")!;
   const example = code.dataset.example!;
@@ -75,6 +81,17 @@ return now.add(1, "month").startOf("week");
       // A broken link opens the example.
     }
   }
+
+  // NOTE: The textarea's text is transparent over a coloured copy of it, which follows its scroll.
+  const paint = () => {
+    colours.innerHTML = highlight(code.value);
+  };
+
+  code.addEventListener("scroll", () => {
+    colours.style.transform = `translate(${-code.scrollLeft}px, ${-code.scrollTop}px)`;
+  });
+
+  paint();
 
   let worker: Worker;
   let ready: Promise<void>;
@@ -131,6 +148,7 @@ return now.add(1, "month").startOf("week");
   let typing: ReturnType<typeof setTimeout> | undefined;
 
   code.addEventListener("input", () => {
+    paint();
     clearTimeout(typing);
     typing = setTimeout(() => {
       history.replaceState(null, "", `#${encode(code.value)}`);
@@ -157,6 +175,7 @@ return now.add(1, "month").startOf("week");
 
   document.querySelector(".playground [data-action=reset]")!.addEventListener("click", () => {
     code.value = example;
+    paint();
     history.replaceState(null, "", location.pathname);
     run();
   });
@@ -213,7 +232,7 @@ return now.add(1, "month").startOf("week");
   }
 
   /* Both panes are pieces like the docs' code blocks: a magenta edge, the top right corner cut. */
-  textarea,
+  .editor,
   .output {
     flex: 1;
     min-height: 26rem;
@@ -227,16 +246,77 @@ return now.add(1, "month").startOf("week");
     font: 0.875rem/1.65 var(--igan-code);
   }
 
-  textarea {
-    resize: vertical;
-    color: var(--sl-color-white);
+  /* The textarea and its coloured copy share one cell, set alike to the pixel. */
+  .editor {
+    display: grid;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .editor > * {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 0;
+    font: inherit;
+    letter-spacing: normal;
     tab-size: 2;
     white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .highlight {
+    overflow: hidden;
+    background: none;
+    color: #e6edf3;
+    pointer-events: none;
+  }
+
+  .highlight code {
+    display: block;
+    padding: 0;
+    background: none;
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 26rem;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--igan-white);
+  }
+
+  textarea::selection {
+    background: rgb(222 0 85 / 0.45);
+    color: transparent;
   }
 
   textarea:focus-visible {
     outline: 2px solid var(--igan-white);
     outline-offset: -2px;
+  }
+
+  /* expressive-code's github-dark-default, the docs' code theme. */
+  .highlight :global(.comment) {
+    color: #8b949e;
+  }
+
+  .highlight :global(.string) {
+    color: #a5d6ff;
+  }
+
+  .highlight :global(.constant) {
+    color: #79c0ff;
+  }
+
+  .highlight :global(.keyword),
+  .highlight :global(.operator) {
+    color: #ff7b72;
+  }
+
+  .highlight :global(.call) {
+    color: #d2a8ff;
   }
 
   /* The output is the smaller pane: a third of the width beside the code, short below it on a phone. */
