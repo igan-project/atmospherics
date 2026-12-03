@@ -61,7 +61,7 @@ const format = "ddd D MMM, HH:mm:ss";
             </div>
             {
               managers.map(({ name, command }) => (
-                <pre data-manager={name}><code>{command}</code></pre>
+                <pre data-manager={name} tabindex="0"><code>{command}</code></pre>
               ))
             }
           </div>
@@ -95,7 +95,7 @@ const format = "ddd D MMM, HH:mm:ss";
 
       <section class="swap" aria-labelledby="swap">
         <h2 id="swap">Change one import.</h2>
-        <pre><code><span class="gone">import dayjs from "dayjs";</span>
+        <pre tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
 <span class="new">import &#123; yuga as dayjs &#125; from "yugajs";</span>
 
 dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
@@ -285,16 +285,19 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
     border: 0;
     border-radius: 0.5rem 0 0 0;
     background: transparent;
-    color: var(--igan-black);
+    /* NOTE: White, not black: text this small needs 4.5:1, which black on the magenta misses. */
+    color: var(--igan-white);
+    opacity: 0.75;
     font: 600 0.875rem var(--igan-code);
     cursor: pointer;
   }
 
   .managers button:hover {
-    color: var(--igan-white);
+    opacity: 1;
   }
 
   .managers button[aria-pressed="true"] {
+    opacity: 1;
     background: var(--igan-black);
     color: var(--igan-white);
   }
@@ -342,16 +345,22 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
     text-decoration: none;
   }
 
+  /* The piece's clip-path cuts an outline outside it, so the ring is drawn inside. */
+  .home .primary:focus-visible {
+    outline-offset: -6px;
+  }
+
   .home .primary:hover {
     color: var(--igan-magenta);
   }
 
-  .secondary {
+  .home .secondary {
+    color: var(--igan-white);
     text-decoration-color: var(--igan-black);
   }
 
-  .secondary:hover {
-    color: var(--igan-white);
+  .home .secondary:hover {
+    text-decoration-color: var(--igan-white);
   }
 
   /* The clock is a piece of the logo, black on the magenta, with yuga's output in white. */
@@ -449,7 +458,7 @@ dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</code></pre>
   }
 
   .gone {
-    color: #6b6b6b;
+    color: #8a8a8a;
     text-decoration: line-through;
     text-decoration-color: var(--igan-magenta);
     text-decoration-thickness: 2px;

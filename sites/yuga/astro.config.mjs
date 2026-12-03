@@ -24,6 +24,8 @@ const reference = {
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
+  // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
+  vite: { worker: { format: "es" } },
   integrations: [
     starlight({
       title: "yuga",
@@ -89,7 +91,7 @@ export default defineConfig({
         }),
       ],
       sidebar: [
-        { label: "Start", items: ["start/install", "start/first-steps"] },
+        { label: "Start", items: ["start/install", "start/first-steps", { label: "Playground", link: "/playground/" }] },
         {
           label: "Guides",
           items: [

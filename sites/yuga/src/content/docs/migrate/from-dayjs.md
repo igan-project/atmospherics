@@ -5,11 +5,8 @@ description: Swap the import, map Day.js plugins to yuga's extensions, and know 
 
 yuga has the API of Day.js core and the parts of its plugins most apps load. For most code, migrating is changing the import:
 
-```ts nocheck
-// Before
+```ts nocheck del={1} ins={2}
 import dayjs from "dayjs";
-
-// After
 import { yuga as dayjs } from "yugajs";
 ```
 

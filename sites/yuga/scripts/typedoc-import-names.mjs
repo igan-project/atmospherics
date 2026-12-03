@@ -2,8 +2,8 @@
 /*
  * Lays out the API reference: core (`dist/index.d.ts`) at `/reference/`, each extension at
  * `/reference/extensions/<name>/` and each plugin at `/reference/plugins/<name>/` (the sidebar groups
- * them, see `astro.config.mjs`). Each module's page is titled by the path it's imported from
- * (`yugajs/extension/iso`), which is what a reader needs to write.
+ * them, see `astro.config.mjs`). Each module's page is titled by its name (`iso`) and starts with the
+ * path it's imported from (`yugajs/extension/iso`), which is what a reader needs to write.
  */
 import { Converter, Reflection, ReflectionGroup, ReflectionKind } from "typedoc";
 import { MarkdownPageEvent } from "typedoc-plugin-markdown";
@@ -105,9 +105,20 @@ export function load(app) {
       const { model } = page;
       const importPath = model instanceof Reflection && model.kindOf(ReflectionKind.Module) && importPaths.get(model.name);
 
-      if (importPath && page.contents) {
-        page.contents = page.contents.replace(/^title: .*$/m, `title: "${importPath}"`);
-      }
+      if (!page.contents) return;
+
+      // NOTE: yuga's comments mark asides with `NOTE:`, which in prose is noise.
+      page.contents = page.contents.replaceAll("NOTE: ", "");
+
+      if (!importPath) return;
+
+      // NOTE: A page is titled by its module's name (`relative-time`), which fits a heading, and says
+      // the path it's imported from first.
+      const title = importPath.split("/").at(-1);
+
+      page.contents = page.contents
+        .replace(/^title: .*$/m, `title: "${title}"`)
+        .replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) => `${frontmatter}\nImported from \`${importPath}\`.\n`);
     },
     -100
   );
