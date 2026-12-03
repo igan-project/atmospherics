@@ -1,0 +1,52 @@
+name: igan.dev 🌐
+# NOTE: Publishes `sites/igan.dev` to GitHub Pages (Settings → Pages → Source: GitHub Actions). The
+# domain comes from `sites/igan.dev/public/CNAME`.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - packages/theme/**
+      - sites/igan.dev/**
+      - pnpm-lock.yaml
+      - .github/workflows/igan-dev.yaml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter igan.dev build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sites/igan.dev/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,334 @@
+---
+import "@igan/theme/theme.css";
+import mark from "@igan/theme/mark.svg?raw";
+
+const libraries = [
+  {
+    name: "yuga",
+    package: "yugajs",
+    install: "pnpm add yugajs",
+    summary:
+      "Dates and times on Temporal, with the Day.js API you already know. Time zones and every Intl locale are built in, in about 7 kB.",
+    links: [
+      { label: "Read the README", href: "https://github.com/igan-project/yuga#readme" },
+      { label: "See the benchmarks", href: "https://vitest.igan.dev/yuga/" },
+      { label: "npm", href: "https://www.npmjs.com/package/yugajs" },
+    ],
+  },
+  {
+    name: "vitest-report",
+    package: "@igan/vitest-report",
+    install: "pnpm add -D @igan/vitest-report",
+    summary:
+      "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle sizes into one static page you can publish from CI.",
+    links: [
+      { label: "Read the README", href: "https://github.com/igan-project/vitest-report#readme" },
+      { label: "See a report", href: "https://vitest.igan.dev/vitest-report/" },
+      { label: "npm", href: "https://www.npmjs.com/package/@igan/vitest-report" },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#de0055" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>igan: JavaScript libraries for dates, times and schedules</title>
+    <meta
+      name="description"
+      content="igan makes JavaScript libraries for dates, times and the schedules built on them, starting with yuga, a Temporal-based Day.js alternative."
+    />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/" aria-label="igan home">
+        <span class="igan-mark brand-mark" set:html={mark} />
+        <span class="brand-name">igan</span>
+      </a>
+      <a class="bar-link" href="https://github.com/igan-project">GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Libraries for dates, times and the schedules built on them.</h1>
+          <p>
+            igan grew out of years of building calendar and scheduling systems, and of reaching
+            for date libraries that were unmaintained or missing the hard parts. These are the
+            libraries that work needed.
+          </p>
+        </div>
+        <span class="igan-mark hero-mark" aria-hidden="true" set:html={mark} />
+      </section>
+
+      <div class="slash" aria-hidden="true"></div>
+
+      <section class="libraries" aria-labelledby="libraries">
+        <h2 id="libraries">The libraries</h2>
+        <ul>
+          {
+            libraries.map((library) => (
+              <li class="igan-piece library">
+                <h3>{library.name}</h3>
+                <p class="package">{library.package}</p>
+                <p>{library.summary}</p>
+                <pre><code>{library.install}</code></pre>
+                <nav aria-label={`${library.name} links`}>
+                  {library.links.map((link) => (
+                    <a href={link.href}>{link.label}</a>
+                  ))}
+                </nav>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Open source under the MIT license. The design and architecture notes live in <a
+          href="https://github.com/igan-project/atmospherics">atmospherics</a
+        >.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  :global(*),
+  :global(*::before),
+  :global(*::after) {
+    box-sizing: border-box;
+  }
+
+  :global(body) {
+    margin: 0;
+    background: var(--igan-black);
+    color: var(--igan-white);
+    font-family: var(--igan-text);
+    font-size: var(--igan-step-0);
+    line-height: 1.55;
+  }
+
+  :global(a) {
+    color: inherit;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem clamp(1.25rem, 5vw, 4rem);
+    background: var(--igan-magenta);
+    color: var(--igan-black);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 2.25rem;
+  }
+
+  .brand-name {
+    font-family: var(--igan-display);
+    font-weight: 800;
+    font-size: var(--igan-step-1);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .bar-link {
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The hero is the logo's ground: magenta with the mark bleeding off the right edge. */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    align-items: end;
+    min-height: min(78vh, 52rem);
+    padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(5rem, 12vw, 9rem);
+    background: linear-gradient(135deg, var(--igan-magenta) 55%, var(--igan-shadow) 55%);
+    color: var(--igan-black);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 46rem;
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-family: var(--igan-display);
+    font-weight: 800;
+    font-size: var(--igan-step-4);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .hero-copy p {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--igan-white);
+    font-size: var(--igan-step-1);
+    line-height: 1.4;
+  }
+
+  .hero-mark {
+    position: absolute;
+    right: -12vw;
+    top: 50%;
+    width: min(62vw, 46rem);
+    translate: 0 -50%;
+    color: var(--igan-black);
+  }
+
+  /* The cut between the hero and the libraries is the logo's slash. */
+  .slash {
+    height: clamp(3rem, 9vw, 7rem);
+    margin-top: calc(clamp(3rem, 9vw, 7rem) * -1);
+    position: relative;
+    background: var(--igan-black);
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  }
+
+  .slash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--igan-magenta);
+    clip-path: polygon(0 100%, 100% 0, 100% 14%, 0 114%);
+  }
+
+  .libraries {
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 4rem) clamp(4rem, 10vw, 7rem);
+  }
+
+  h2 {
+    margin: 0 0 2rem;
+    font-family: var(--igan-display);
+    font-weight: 700;
+    font-size: var(--igan-step-3);
+    letter-spacing: -0.02em;
+    color: var(--igan-magenta);
+  }
+
+  .libraries ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .library {
+    padding: 2rem 2.25rem 2.25rem;
+    background: var(--igan-magenta);
+    color: var(--igan-black);
+  }
+
+  .library h3 {
+    margin: 0;
+    font-family: var(--igan-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 7vw, var(--igan-step-3));
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .library .package {
+    margin: 0.25rem 0 1rem;
+    font-family: var(--igan-code);
+    font-size: 0.9375rem;
+  }
+
+  .library p {
+    max-width: 38rem;
+    color: var(--igan-white);
+  }
+
+  .library .package {
+    color: var(--igan-black);
+  }
+
+  .library pre {
+    margin: 1.25rem 0;
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    background: var(--igan-black);
+    color: var(--igan-white);
+    border-radius: 0.6rem 0 0.6rem 0;
+    font-family: var(--igan-code);
+    font-size: 0.9375rem;
+  }
+
+  .library nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .library nav a {
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .library nav a:hover {
+    color: var(--igan-white);
+  }
+
+  .foot {
+    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+    border-top: 4px solid var(--igan-magenta);
+    color: var(--igan-blush);
+    font-size: 0.9375rem;
+  }
+
+  .foot p {
+    margin: 0;
+  }
+
+  /* The one moment of motion: the slash cuts across once on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .slash::before {
+      animation: cut 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes cut {
+      from {
+        clip-path: polygon(0 100%, 0 100%, 0 114%, 0 114%);
+      }
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hero-mark {
+      top: 1.5rem;
+      right: -18vw;
+      width: 70vw;
+      translate: none;
+      opacity: 0.9;
+    }
+
+    .hero {
+      align-items: end;
+      padding-top: 60vw;
+    }
+  }
+</style>

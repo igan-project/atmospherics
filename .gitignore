@@ -31,3 +31,5 @@ node_modules/
 .python-version
 __pycache__/
 .venv/
+
+.astro/
