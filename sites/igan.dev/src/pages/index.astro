@@ -3,11 +3,29 @@ import "@igan/theme/theme.css";
 import banner from "@igan/theme/banner.svg?url";
 import mark from "@igan/theme/mark.svg?raw";
 
+// NOTE: The mark's three pieces as separate paths, so each can move on its own (see `.hero-mark`).
+const viewBox = mark.match(/viewBox="([^"]+)"/)![1];
+const pieces = mark
+  .match(/ d="([^"]+)"/)![1]
+  .split("M")
+  .filter((piece) => piece.trim())
+  .map((piece) => `M${piece}`);
+
+// NOTE: The install command in each package manager, `pnpm` first (the default until a visitor picks
+// another, see the script in <head>).
+const managers = [
+  { name: "pnpm", add: (dev: boolean) => (dev ? "pnpm add -D" : "pnpm add") },
+  { name: "npm", add: (dev: boolean) => (dev ? "npm install -D" : "npm install") },
+  { name: "yarn", add: (dev: boolean) => (dev ? "yarn add -D" : "yarn add") },
+  { name: "bun", add: (dev: boolean) => (dev ? "bun add -d" : "bun add") },
+];
+
 const libraries = [
   {
     name: "yuga",
     package: "yugajs",
-    install: "pnpm add yugajs",
+    dev: false,
+    live: { zone: "Asia/Tokyo", format: "ddd D MMM, HH:mm:ss" },
     summary:
       "Dates and times on Temporal, with the Day.js API you already know. Time zones and every Intl locale are built in, in about 7 kB.",
     links: [
@@ -19,7 +37,7 @@ const libraries = [
   {
     name: "vitest-report",
     package: "@igan/vitest-report",
-    install: "pnpm add -D @igan/vitest-report",
+    dev: true,
     summary:
       "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle sizes into one static page you can publish from CI.",
     links: [
@@ -37,6 +55,13 @@ const libraries = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#de0055" />
+    <script is:inline>
+      // The package manager a visitor picked before, set before the first paint (no flash).
+      try {
+        const manager = localStorage.getItem("igan:manager");
+        if (manager) document.documentElement.dataset.manager = manager;
+      } catch {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>igan: JavaScript libraries for dates, times and schedules</title>
     <meta
@@ -62,7 +87,9 @@ const libraries = [
             libraries that work needed.
           </p>
         </div>
-        <span class="igan-mark hero-mark" aria-hidden="true" set:html={mark} />
+        <svg class="igan-mark hero-mark" viewBox={viewBox} fill="currentColor" aria-hidden="true">
+          {pieces.map((d) => <path d={d} />)}
+        </svg>
         <svg class="slash" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
           <polygon class="slash-ground" points="0,100 1000,14 1000,100" />
         </svg>
@@ -73,16 +100,43 @@ const libraries = [
         <ul>
           {
             libraries.map((library) => (
-              <li class="igan-piece library">
-                <h3>{library.name}</h3>
-                <p class="package">{library.package}</p>
-                <p>{library.summary}</p>
-                <pre><code>{library.install}</code></pre>
-                <nav aria-label={`${library.name} links`}>
-                  {library.links.map((link) => (
-                    <a href={link.href}>{link.label}</a>
-                  ))}
-                </nav>
+              <li class="library">
+                <div class="igan-piece library-face">
+                  <h3>{library.name}</h3>
+                  <p class="package">{library.package}</p>
+                  <p>{library.summary}</p>
+                  <div class="install">
+                    <div class="managers" role="group" aria-label="Package manager">
+                      {managers.map(({ name }) => (
+                        <button type="button" data-manager={name}>
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                    {managers.map(({ name, add }) => (
+                      <pre data-manager={name}><code>{`${add(library.dev)} ${library.package}`}</code></pre>
+                    ))}
+                  </div>
+                  {library.live && (
+                    <figure class="live">
+                      <figcaption>
+                        <code>
+                          yuga().tz("{library.live.zone}").format("{library.live.format}")
+                        </code>
+                      </figcaption>
+                      <output
+                        data-zone={library.live.zone}
+                        data-format={library.live.format}
+                        aria-live="off"
+                      />
+                    </figure>
+                  )}
+                  <nav aria-label={`${library.name} links`}>
+                    {library.links.map((link) => (
+                      <a href={link.href}>{link.label}</a>
+                    ))}
+                  </nav>
+                </div>
               </li>
             ))
           }
@@ -99,6 +153,56 @@ const libraries = [
     </footer>
   </body>
 </html>
+
+<script>
+  // NOTE: Picking a package manager switches every install command and is remembered. The CSS shows
+  // the commands of `<html data-manager>` (pnpm when unset).
+  const root = document.documentElement;
+  const select = (manager: string) => {
+    root.dataset.manager = manager;
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.manager === manager));
+    }
+  };
+
+  select(root.dataset.manager ?? "pnpm");
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
+    button.addEventListener("click", () => {
+      select(button.dataset.manager!);
+      try {
+        localStorage.setItem("igan:manager", button.dataset.manager!);
+      } catch {}
+    });
+  }
+</script>
+
+<script>
+  // NOTE: yuga runs live in its own card. Browsers without `Temporal` get the polyfill first, only
+  // then is yuga loaded.
+  const outputs = document.querySelectorAll<HTMLOutputElement>("output[data-zone]");
+
+  if (outputs.length) {
+    if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
+
+    const { yuga } = await import("yugajs");
+    const tick = () => {
+      for (const output of outputs) {
+        output.value = yuga().tz(output.dataset.zone!).format(output.dataset.format);
+      }
+    };
+
+    tick();
+    // NOTE: Ticks on the second rather than a second after the page loaded.
+    setTimeout(
+      () => {
+        tick();
+        setInterval(tick, 1000);
+      },
+      1000 - (Date.now() % 1000)
+    );
+  }
+</script>
 
 <style>
   :global(*),
@@ -150,6 +254,13 @@ const libraries = [
     text-underline-offset: 0.2em;
   }
 
+  /* An animatable stop for the hero's long shadow, see the scroll timeline below. */
+  @property --shadow-at {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 55%;
+  }
+
   /* The hero is the logo's ground: magenta with the mark bleeding off the right edge. */
   .hero {
     position: relative;
@@ -160,8 +271,8 @@ const libraries = [
     padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(5rem, 12vw, 9rem);
     background: linear-gradient(
       135deg,
-      var(--igan-magenta) calc(55% - 0.5px),
-      var(--igan-shadow) calc(55% + 0.5px)
+      var(--igan-magenta) calc(var(--shadow-at) - 0.5px),
+      var(--igan-shadow) calc(var(--shadow-at) + 0.5px)
     );
     color: var(--igan-black);
   }
@@ -238,9 +349,64 @@ const libraries = [
     list-style: none;
   }
 
+  /*
+   * A library is a piece of the logo. Pointing at it lifts it along the slash and leaves its long
+   * shadow behind, in the shadow's magenta.
+   */
   .library {
+    position: relative;
+    display: grid;
+  }
+
+  .library::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--igan-shadow);
+    border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
+    clip-path: var(--igan-piece-clip);
+  }
+
+  .library-face {
+    position: relative;
     padding: 2rem 2.25rem 2.25rem;
     background: var(--igan-magenta);
+    color: var(--igan-black);
+  }
+
+  .library:hover .library-face,
+  .library:focus-within .library-face {
+    translate: -0.6rem -0.6rem;
+  }
+
+  .live {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 2px solid var(--igan-black);
+    border-radius: 0.6rem 0 0.6rem 0;
+    font-family: var(--igan-code);
+    font-size: 0.9375rem;
+  }
+
+  .live figcaption {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .live code {
+    font-family: inherit;
+  }
+
+  .live output {
+    display: block;
+    min-height: 1.55em;
+    margin-top: 0.35rem;
+    color: var(--igan-white);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .live output:not(:empty)::before {
+    content: "→ ";
     color: var(--igan-black);
   }
 
@@ -268,13 +434,58 @@ const libraries = [
     color: var(--igan-black);
   }
 
-  .library pre {
+  .install {
     margin: 1.25rem 0;
+  }
+
+  .managers {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .managers button {
+    padding: 0.3rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem 0 0 0;
+    background: transparent;
+    color: var(--igan-black);
+    font: 600 0.875rem var(--igan-code);
+    cursor: pointer;
+  }
+
+  .managers button:hover {
+    color: var(--igan-white);
+  }
+
+  /* The picked one joins the command below it, like a tab. */
+  .managers button[aria-pressed="true"] {
+    background: var(--igan-black);
+    color: var(--igan-white);
+  }
+
+  /* pnpm until a visitor picks another (no script: pnpm). */
+  .install pre:not([data-manager="pnpm"]) {
+    display: none;
+  }
+
+  :global(html[data-manager]) .install pre[data-manager="pnpm"] {
+    display: none;
+  }
+
+  :global(html[data-manager="pnpm"]) .install pre[data-manager="pnpm"],
+  :global(html[data-manager="npm"]) .install pre[data-manager="npm"],
+  :global(html[data-manager="yarn"]) .install pre[data-manager="yarn"],
+  :global(html[data-manager="bun"]) .install pre[data-manager="bun"] {
+    display: block;
+  }
+
+  .library pre {
+    margin: 0;
     padding: 0.85rem 1rem;
     overflow-x: auto;
     background: var(--igan-black);
     color: var(--igan-white);
-    border-radius: 0.6rem 0 0.6rem 0;
+    border-radius: 0 0 0.6rem 0;
     font-family: var(--igan-code);
     font-size: 0.9375rem;
   }
@@ -304,6 +515,57 @@ const libraries = [
 
   .foot p {
     margin: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .library-face {
+      transition: translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /*
+     * Scrolling away from the hero takes the mark apart along its slash and stretches the long
+     * shadow. Tied to the scroll position, the page loads exactly at rest.
+     */
+    @supports (animation-timeline: scroll()) {
+      .hero,
+      .hero-mark path {
+        animation: linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90vh;
+      }
+
+      .hero {
+        animation-name: stretch;
+      }
+
+      .hero-mark path {
+        animation-name: drift;
+      }
+
+      .hero-mark path:nth-child(1) {
+        --drift: -70px;
+      }
+
+      .hero-mark path:nth-child(2) {
+        --drift: 30px;
+      }
+
+      .hero-mark path:nth-child(3) {
+        --drift: 150px;
+      }
+
+      @keyframes stretch {
+        to {
+          --shadow-at: 40%;
+        }
+      }
+
+      @keyframes drift {
+        to {
+          translate: var(--drift) var(--drift);
+        }
+      }
+    }
   }
 
   @media (max-width: 40rem) {

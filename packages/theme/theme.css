@@ -31,6 +31,14 @@
   /* The logo's pieces: two rounded corners and two corners cut along its 45° slash. */
   --igan-radius: 1.75rem;
   --igan-cut: 2.25rem;
+  --igan-piece-clip: polygon(
+    0 0,
+    calc(100% - var(--igan-cut)) 0,
+    100% var(--igan-cut),
+    100% 100%,
+    var(--igan-cut) 100%,
+    0 calc(100% - var(--igan-cut))
+  );
 }
 
 /*
@@ -39,14 +47,7 @@
  */
 .igan-piece {
   border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--igan-cut)) 0,
-    100% var(--igan-cut),
-    100% 100%,
-    var(--igan-cut) 100%,
-    0 calc(100% - var(--igan-cut))
-  );
+  clip-path: var(--igan-piece-clip);
 }
 
 .igan-mark {
