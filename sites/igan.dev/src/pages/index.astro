@@ -306,19 +306,6 @@ const libraries = [
     margin: 0;
   }
 
-  /* The one moment of motion: the slash cuts across once on load. */
-  @media (prefers-reduced-motion: no-preference) {
-    .slash-ground {
-      animation: cut 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
-
-    @keyframes cut {
-      from {
-        clip-path: inset(0 0 0 100%);
-      }
-    }
-  }
-
   @media (max-width: 40rem) {
     .hero-mark {
       top: 1.5rem;
