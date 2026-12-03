@@ -46,11 +46,15 @@ Starlight, with `@igan/theme` mapped onto Starlight's color and font variables. 
 - **Reference**: the API, generated from yuga's type declarations
 - **Performance and size**: how yuga stays off Temporal on hot paths, linking to the reports page for current numbers. No sizes or ops/s written into the docs, they go stale on every change.
 
-## Decisions to make
+## Decisions
 
-1. **Hosting.** GitHub Pages serves one custom domain per repository, and `igan-project.github.io` already holds `vitest.igan.dev`. Options:
-   - **Pages from this repo for `igan.dev`**, and push yuga's built docs to a Pages-enabled repository with the `yuga.igan.dev` domain (the same way the reports are pushed today). Stays on GitHub. Recommended.
-   - **Cloudflare Pages**, one project per site from this repo. Simpler deploys, but a new account and DNS moved to Cloudflare.
-2. **DNS.** `igan.dev` currently points at the registrar's parking address. It needs GitHub Pages' A/AAAA records (or a CNAME flattening record), and `yuga.igan.dev` a CNAME to `igan-project.github.io`.
-3. **Where yuga's docs content lives.** Written here, examples could drift from the code. Options: type-check the examples against the published `yugajs` version in this repo's CI, or keep the Markdown in the yuga repo and have this repo pull it at build time.
-4. **The wordmark.** The pages typeset "igan" in Unbounded next to the traced mark (`brand/logo/igan-mark.svg`). An SVG export of the real wordmark from `brand/logo/igan-banner.af` would replace it.
+1. **Hosting: Cloudflare Pages**, one Pages project per site, both built from this repository with Cloudflare's Git integration (no deploy workflow here):
+
+   | Project | Build command | Output | Domain |
+   | --- | --- | --- | --- |
+   | `igan-dev` | `pnpm --filter igan.dev build` | `sites/igan.dev/dist` | `igan.dev` |
+   | `yuga-docs` | `pnpm --filter yuga build` | `sites/yuga/dist` | `yuga.igan.dev` |
+
+   `vitest.igan.dev` stays on GitHub Pages (`igan-project.github.io`). `igan.dev` currently points at the registrar's parking address; its DNS moves to Cloudflare (or gets records for the Pages projects).
+2. **yuga's docs content lives here**, in `sites/yuga`. CI type-checks the code examples against the published `yugajs` version, so they fail the build when the API changes rather than drifting.
+3. **The wordmark** is typeset in Unbounded next to the traced mark (`brand/logo/igan-mark.svg`) until an SVG export of the real wordmark from `brand/logo/igan-banner.af` replaces it.
