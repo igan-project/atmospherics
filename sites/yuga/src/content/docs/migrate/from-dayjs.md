@@ -1,14 +1,19 @@
 ---
 title: Migrate from Day.js
-description: Swap the import, map Day.js plugins to yuga's extensions, and know the few intentional differences.
+description: Swap the import and the calls, map Day.js plugins to yuga's extensions, and know the few intentional differences.
 ---
 
-yuga has the API of Day.js core and the parts of its plugins most apps load. For most code, migrating is changing the import:
+yuga has the API of Day.js core and the parts of its plugins most apps load. For most code, migrating is swapping the import and calling `yuga` where the code called `dayjs`; the methods, formats and units are the same:
 
-```ts nocheck del={1} ins={2}
+```ts nocheck del={1,4} ins={2,5}
 import dayjs from "dayjs";
-import { yuga as dayjs } from "yugajs";
+import { yuga } from "yugajs";
+
+dayjs().add(1, "month").format("D MMMM YYYY");
+yuga().add(1, "month").format("D MMMM YYYY");
 ```
+
+Types are renamed the same way: an instance is a `Yuga` (`import type { Yuga } from "yugajs"`), where Day.js has `Dayjs`.
 
 Every Day.js core API is implemented and tested against Day.js. Differences are only in edge cases where yuga follows Moment.js or Temporal instead of a Day.js quirk; they're listed [below](#intentional-differences).
 
