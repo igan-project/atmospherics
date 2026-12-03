@@ -267,7 +267,8 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
 /*
  * Top-level links in the sidebar (Migrate, Extensions, Performance) read like the group labels.
  * NOTE: The same type when it's the current page, which only adds the magenta piece. */
-.sidebar-content ul.top-level > li > a {
+.sidebar-content ul.top-level > li > a,
+.sidebar-content ul.top-level > li > a:is(:hover, :focus) {
   font-family: var(--igan-display);
   font-size: 0.95rem;
   font-weight: 700;
