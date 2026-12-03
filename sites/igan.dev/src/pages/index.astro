@@ -38,6 +38,14 @@ const libraries = [
     name: "vitest-report",
     package: "@igan/vitest-report",
     dev: true,
+    tests: [
+      "Parsing > ISO 8601 string",
+      "Manipulate > add a day across DST",
+      "Display > format in a time zone",
+      "Diff > months across time zones",
+      "Units > week()",
+      "Locale > format in en versus fr",
+    ],
     summary:
       "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle sizes into one static page you can publish from CI.",
     links: [
@@ -74,7 +82,7 @@ const libraries = [
       <a class="brand" href="/">
         <img src={banner} width="850" height="250" alt="igan" />
       </a>
-      <a class="bar-link" href="https://github.com/igan-project">GitHub</a>
+      <a class="bar-link" href="https://github.com/igan-project">GITHUB</a>
     </header>
 
     <main>
@@ -131,6 +139,24 @@ const libraries = [
                       />
                     </figure>
                   )}
+                  {library.tests && (
+                    <figure class="live tests">
+                      <figcaption>
+                        <code>reporters: ["default", vitestReport()]</code>
+                      </figcaption>
+                      <ul aria-hidden="true">
+                        {library.tests.map((name) => (
+                          <li data-state="pass">
+                            <span class="state" />
+                            {name}
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="summary" aria-hidden="true">
+                        {library.tests.length} passed
+                      </p>
+                    </figure>
+                  )}
                   <nav aria-label={`${library.name} links`}>
                     {library.links.map((link) => (
                       <a href={link.href}>{link.label}</a>
@@ -174,6 +200,30 @@ const libraries = [
         localStorage.setItem("igan:manager", button.dataset.manager!);
       } catch {}
     });
+  }
+</script>
+
+<script>
+  // NOTE: vitest-report's card shows a run: a test turns red now and then and back to green, the
+  // summary follows. At most two fail at once. Still with reduced motion.
+  const rows = [...document.querySelectorAll<HTMLLIElement>(".tests li")];
+  const summary = document.querySelector<HTMLParagraphElement>(".tests .summary");
+
+  if (rows.length && summary && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const render = () => {
+      const failed = rows.filter((row) => row.dataset.state === "fail").length;
+
+      summary.textContent = `${rows.length - failed} passed${failed ? `, ${failed} failed` : ""}`;
+      summary.dataset.state = failed ? "fail" : "pass";
+    };
+
+    setInterval(() => {
+      const row = rows[Math.floor(Math.random() * rows.length)]!;
+      const failing = rows.filter((other) => other.dataset.state === "fail").length;
+
+      row.dataset.state = row.dataset.state === "fail" || failing >= 2 ? "pass" : "fail";
+      render();
+    }, 900);
   }
 </script>
 
@@ -249,9 +299,15 @@ const libraries = [
     margin: -0.8rem 0 -0.8rem -1.65rem;
   }
 
+  /* The same as the libraries' links (README, METRICS, NPM). */
   .bar-link {
     font-weight: 600;
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
+  }
+
+  .bar-link:hover {
+    color: var(--igan-white);
   }
 
   /* An animatable stop for the hero's long shadow, see the scroll timeline below. */
@@ -340,7 +396,7 @@ const libraries = [
     color: var(--igan-magenta);
   }
 
-  .libraries ul {
+  .libraries > ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
     gap: 1.5rem;
@@ -367,7 +423,10 @@ const libraries = [
     clip-path: var(--igan-piece-clip);
   }
 
+  /* The links sit at the bottom, so they line up across cards of different heights. */
   .library-face {
+    display: flex;
+    flex-direction: column;
     position: relative;
     padding: 2rem 2.25rem 2.25rem;
     background: var(--igan-magenta);
@@ -402,6 +461,58 @@ const libraries = [
     min-height: 1.55em;
     margin-top: 0.35rem;
     color: var(--igan-white);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A run in the reporter's colors, on black so green and red read against the magenta card. */
+  .tests ul {
+    margin: 0.6rem -1rem 0;
+    padding: 0.6rem 1rem 0.2rem;
+    list-style: none;
+    background: var(--igan-black);
+    color: var(--igan-white);
+  }
+
+  .tests li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tests .state {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem 0 0.2rem 0;
+    background: var(--pass);
+  }
+
+  .tests li[data-state="fail"] {
+    color: var(--fail);
+  }
+
+  .tests li[data-state="fail"] .state {
+    background: var(--fail);
+  }
+
+  .tests {
+    --pass: #2ee68a;
+    --fail: #ff5c5c;
+  }
+
+  .tests .summary[data-state="fail"] {
+    color: var(--fail);
+  }
+
+  .tests .summary {
+    margin: 0 -1rem -0.85rem;
+    padding: 0.2rem 1rem 0.6rem;
+    background: var(--igan-black);
+    color: var(--pass);
+    border-radius: 0 0 0.45rem 0;
     font-variant-numeric: tabular-nums;
   }
 
@@ -491,6 +602,7 @@ const libraries = [
   }
 
   .library nav {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
