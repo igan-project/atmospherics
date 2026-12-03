@@ -57,4 +57,4 @@ Starlight, with `@igan/theme` mapped onto Starlight's color and font variables. 
 
    `vitest.igan.dev` stays on GitHub Pages (`igan-project.github.io`). `igan.dev` currently points at the registrar's parking address; its DNS moves to Cloudflare (or gets records for the Pages projects).
 2. **yuga's docs content lives here**, in `sites/yuga`. CI type-checks the code examples against the published `yugajs` version, so they fail the build when the API changes rather than drifting.
-3. **The wordmark** is typeset in Unbounded next to the traced mark (`brand/logo/igan-mark.svg`) until an SVG export of the real wordmark from `brand/logo/igan-banner.af` replaces it.
+3. **The wordmark**: the header uses the banner render (`brand/logo/render/igan-banner-transparent.png`, exported by `@igan/theme` as `banner.png`). An SVG export of `brand/logo/igan-banner.af` would make it sharp at any size.
