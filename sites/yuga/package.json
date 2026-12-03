@@ -13,7 +13,7 @@
     "@igan/theme": "workspace:*",
     "astro": "7.4.14",
     "temporal-polyfill": "1.0.9",
-    "yugajs": "0.2.0"
+    "yugajs": "0.2.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
