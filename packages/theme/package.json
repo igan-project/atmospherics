@@ -7,7 +7,7 @@
   "exports": {
     "./theme.css": "./theme.css",
     "./mark.svg": "./mark.svg",
-    "./banner.png": "./banner.png"
+    "./banner.svg": "./banner.svg"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",

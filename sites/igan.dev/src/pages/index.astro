@@ -1,6 +1,6 @@
 ---
 import "@igan/theme/theme.css";
-import banner from "@igan/theme/banner.png";
+import banner from "@igan/theme/banner.svg?url";
 import mark from "@igan/theme/mark.svg?raw";
 
 const libraries = [
@@ -47,7 +47,7 @@ const libraries = [
   <body>
     <header class="bar">
       <a class="brand" href="/">
-        <img src={banner.src} width={banner.width} height={banner.height} alt="igan" />
+        <img src={banner} width="850" height="250" alt="igan" />
       </a>
       <a class="bar-link" href="https://github.com/igan-project">GitHub</a>
     </header>
@@ -136,9 +136,9 @@ const libraries = [
   }
 
   /*
-   * The banner render has its own rounded magenta plate, so it sits on the bar's magenta. Its
-   * padding (about 11% of its width on the left, 18% of its height above and below) is pulled back
-   * so the mark lines up with the page's margin.
+   * The banner (`brand/logo/igan-banner-transparent.svg`) keeps the export's 850×250 canvas. Its
+   * empty margins (about 11% of its width on the left, 18% of its height above and below) are pulled
+   * back so the mark lines up with the page's margin.
    */
   .brand img {
     width: auto;
