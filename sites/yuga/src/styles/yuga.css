@@ -264,12 +264,22 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
   color: var(--igan-white);
 }
 
-/* Top-level links in the sidebar (Migrate, Extensions, Performance) read like the group labels. */
-.sidebar-content ul.top-level > li > a:not([aria-current="page"]) {
+/*
+ * Top-level links in the sidebar (Migrate, Extensions, Performance) read like the group labels.
+ * NOTE: The same type when it's the current page, which only adds the magenta piece. */
+.sidebar-content ul.top-level > li > a {
   font-family: var(--igan-display);
   font-size: 0.95rem;
   font-weight: 700;
+}
+
+.sidebar-content ul.top-level > li > a:not([aria-current="page"]) {
   color: var(--sl-color-white);
+}
+
+/* Tabs (the install page's package managers) keep their type when picked: the rule under one marks it. */
+starlight-tabs [role="tab"] {
+  font-weight: 600;
 }
 
 /*
