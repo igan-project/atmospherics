@@ -1,0 +1,13 @@
+// vitest.igan.dev on Cloudflare Workers. For now only the landing page, as static files: the reports
+// stay on GitHub Pages until the Worker serves them from R2, so `vitest.igan.dev` is only attached
+// to this Worker then (steps 3 and 5 of `plans/hosting.md`). Workers Builds runs
+// `pnpm --filter vitest.igan.dev build`, then `pnpm --filter vitest.igan.dev run deploy` on `main` and
+// `pnpm --filter vitest.igan.dev run deploy:preview` on other branches.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "igan-reports",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

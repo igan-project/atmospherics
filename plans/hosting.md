@@ -22,7 +22,7 @@ email forwarding: the MX records `eforward*.registrar-servers.com` and their SPF
 | --- | --- | --- |
 | `igan.dev` | `igan-dev` | `sites/igan.dev`, static files (`sites/igan.dev/wrangler.jsonc`) |
 | `yuga.igan.dev` | `yuga-docs` | `sites/yuga`, static files (`sites/yuga/wrangler.jsonc`) |
-| `vitest.igan.dev` | `igan-reports` | The landing page as static files, and every report from an R2 bucket |
+| `vitest.igan.dev` | `igan-reports` | `sites/vitest.igan.dev`: its front page as static files (`sites/vitest.igan.dev/wrangler.jsonc`), and every report from an R2 bucket |
 
 Every Worker is in this repository and deployed by Workers Builds (Cloudflare's Git integration), so
 every Worker deploys the same way:
@@ -47,13 +47,15 @@ main/vitest-report/<sha>/…
 main/vitest-report/latest
 ```
 
-The `igan-reports` Worker (`sites/vitest`) maps the URLs onto the bucket:
+The `igan-reports` Worker (`sites/vitest.igan.dev`) maps the URLs onto the bucket:
 
 - `/yuga/<sha>/…` → `commits/yuga/<sha>/…`
 - `/yuga/<short sha>/` → a real redirect to the full sha. The Worker finds it by listing
   `commits/yuga/<short sha>`, so the redirect pages are gone.
 - `/yuga/…` → `main/yuga/<latest>/…`, and the same for `/vitest-report/…`
-- Anything else → its static files: the landing page from `igan-project.github.io`, moved here.
+- Anything else → its static files: the front page, which replaces `igan-project.github.io`'s. It's
+  in igan's look, says what `@igan/vitest-report` is, and links every package's reports (one entry
+  per package in `src/pages/index.astro`).
 
 The Worker also runs a daily cron. It removes `commits/` folders whose `meta.json` date is older than
 30 days, the same rule `deploy-reports.sh` has today, and every `main/<project>/<sha>/` except the
@@ -84,7 +86,8 @@ Each step leaves every URL working, and the last one removes GitHub Pages.
    Create each Worker from `igan-project/atmospherics` with the fields above, then add the custom
    domains `yuga.igan.dev` and `igan.dev`. Nothing serves those two names today, so nothing breaks.
 3. **Build `igan-reports`** (a pull request here):
-   - `sites/vitest`: the landing page, the Worker's routing and cron, and an R2 binding.
+   - `sites/vitest.igan.dev`: the Worker's routing and cron, and an R2 binding, next to the front page
+     (already here).
    - The bucket and its token (you, in Cloudflare).
    - A one-off backfill script that copies the current `gh-pages` branches of yuga and vitest-report
      into the bucket, so the last 30 days of links keep working.

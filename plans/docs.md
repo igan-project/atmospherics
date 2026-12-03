@@ -8,7 +8,7 @@ One look and one repository (this one) for every igan site. `igan.dev` is about 
 | --- | --- | --- | --- |
 | igan | `igan.dev` | Landing page (`sites/igan.dev`) | Astro |
 | yuga | `yuga.igan.dev` | Docs (`sites/yuga`) | Astro + Starlight |
-| Reports | `vitest.igan.dev` | Live on GitHub Pages, moving to Workers ([`hosting.md`](hosting.md)) | `@igan/vitest-report` |
+| Reports | `vitest.igan.dev` | Front page (`sites/vitest.igan.dev`); the reports are on GitHub Pages, moving to Workers ([`hosting.md`](hosting.md)) | Astro, `@igan/vitest-report` |
 
 Every site imports `@igan/theme` (`packages/theme`): the palette, type, the mark and the logo's piece shape. A library's docs change nothing in the theme, they only add their own content.
 
