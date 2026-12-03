@@ -173,7 +173,6 @@ return now.add(1, "month").startOf("week");
 
   .playground {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: 1rem;
     margin-top: 1.5rem;
   }
@@ -240,9 +239,23 @@ return now.add(1, "month").startOf("week");
     outline-offset: -2px;
   }
 
+  /* The output is the smaller pane: a third of the width beside the code, short below it on a phone. */
+  @media (min-width: 72rem) {
+    .playground {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 72rem) {
+    .output {
+      min-height: 8rem;
+    }
+  }
+
   .output {
     display: block;
     overflow: auto;
+    font-size: 0.8125rem;
     border-left-color: var(--sl-color-gray-5);
     color: var(--sl-color-gray-3);
   }
