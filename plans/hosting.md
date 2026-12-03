@@ -1,7 +1,7 @@
 # Hosting plan: everything on Cloudflare Workers
 
 Every igan site moves to Cloudflare Workers, and nothing stays on GitHub Pages. The URLs stay the
-same, including every report link already posted on a pull request.
+same, including every report link from the last 30 days already posted on a pull request.
 
 ## Now
 
@@ -37,73 +37,66 @@ every Worker deploys the same way:
 ### Reports on R2
 
 A Worker's static files are replaced as a whole set on each deploy, while the reports build up one
-commit at a time from two other repositories. They go in an R2 bucket instead, `igan-reports`:
+commit at a time from other repositories. They go in an R2 bucket instead, `igan-reports`:
 
 ```text
-commits/yuga/<sha>/…            one commit's reports
-main/yuga/<sha>/…               main's latest reports, the latest one is never removed
-main/yuga/latest                the sha main's latest reports are under
-main/vitest-report/<sha>/…
-main/vitest-report/latest
+<package>/<sha>/…      one commit's reports (yuga/0ec29da…/index.html)
+<package>/latest       the sha of main's latest reports
 ```
 
-The `igan-reports` Worker (`sites/vitest.igan.dev`) maps the URLs onto the bucket:
+The `igan-reports` Worker (`sites/vitest.igan.dev/worker/index.ts`) maps the URLs onto the bucket:
 
-- `/yuga/<sha>/…` → `commits/yuga/<sha>/…`
-- `/yuga/<short sha>/` → a real redirect to the full sha. The Worker finds it by listing
-  `commits/yuga/<short sha>`, so the redirect pages are gone.
-- `/yuga/…` → `main/yuga/<latest>/…`, and the same for `/vitest-report/…`
-- Anything else → its static files: the front page, which replaces `igan-project.github.io`'s. It's
-  in igan's look, says what `@igan/vitest-report` is, and links every package's reports (one entry
-  per package in `src/pages/index.astro`).
+- `/yuga/<sha>/…` → `yuga/<sha>/…`
+- `/yuga/<short sha>/…` → a real redirect to the full sha. The Worker lists `yuga/<short sha>` to find
+  it, so the redirect pages are gone.
+- `/yuga/…` → `yuga/<latest>/…`, and the same for every other package.
+- Anything with a static file → that file. That covers the front page, which replaces
+  `igan-project.github.io`'s and links every package's reports (one entry per package in
+  `src/pages/index.astro`).
+- Anything else → the site's 404 page.
 
-The Worker also runs a daily cron. It removes `commits/` folders whose `meta.json` date is older than
-30 days, the same rule `deploy-reports.sh` has today, and every `main/<project>/<sha>/` except the
-latest one.
+The Worker also runs a daily cron. It removes every commit whose `meta.json` date is older than 30
+days, the same rule `deploy-reports.sh` had, but never a package's latest.
 
-CI uploads with `curl --aws-sigv4` against R2's S3 API. The deploy jobs keep installing no packages
-and running no project code, which is why `deploy-reports` is a job of its own. Because a commit is
-written under its own sha, publishing is no longer a push to a shared branch: the race, the
-rebuild-on-top and the retry loop go away. Main writes its folder first and `latest` last, so a
-reader never sees half a report.
+CI uploads with `scripts/upload-reports.sh`: `curl --aws-sigv4` against R2's S3 API, copied into each
+package's `.circleci/`. The deploy jobs keep installing no packages and running no project code, which
+is why `deploy-reports` is a job of its own. Because a commit is written under its own sha, publishing
+is no longer a push to a shared branch: the race, the rebuild-on-top and the retry loop go away. Main
+writes its files first and `latest` last, so a reader never sees half a report.
 
 The credentials are an R2 API token that can only read and write the `igan-reports` bucket. They go
-in a CircleCI context, which replaces the write-access deploy keys, since those can write to the whole
-repository. CircleCI doesn't pass contexts to forked pull requests, so `fork-reports.yaml`'s
-maintainer approval still works the same.
+in a CircleCI context, `igan-reports`, which replaces the write-access deploy keys, since those can
+write to the whole repository. CircleCI doesn't pass contexts to forked pull requests, so
+`fork-reports.yaml`'s maintainer approval still works the same.
 
 ## Steps
 
-Each step leaves every URL working, and the last one removes GitHub Pages.
+`vitest.igan.dev` is down from step 1 until step 4: its CNAME wasn't carried over to Cloudflare, and
+it isn't put back.
 
-1. **Move `igan.dev`'s DNS to Cloudflare** (you, in Cloudflare and Namecheap). A Worker's custom
-   domain needs its zone on Cloudflare; a CNAME at the registrar isn't enough. Add the `igan.dev`
-   zone and check that the imported records include `vitest` → `igan-project.github.io`. Then switch
-   the nameservers at Namecheap.
-   - **Email:** Namecheap's email forwarding only works with Namecheap's DNS. Set up Cloudflare Email
-     Routing for the same addresses before the switch, or mail to `@igan.dev` stops.
-2. **Deploy `yuga-docs` and `igan-dev`** (you, in Cloudflare), once this pull request is merged.
-   Create each Worker from `igan-project/atmospherics` with the fields above, then add the custom
-   domains `yuga.igan.dev` and `igan.dev`. Nothing serves those two names today, so nothing breaks.
-3. **Build `igan-reports`** (a pull request here):
-   - `sites/vitest.igan.dev`: the Worker's routing and cron, and an R2 binding, next to the front page
-     (already here).
-   - The bucket and its token (you, in Cloudflare).
-   - A one-off backfill script that copies the current `gh-pages` branches of yuga and vitest-report
-     into the bucket, so the last 30 days of links keep working.
-   - Deployed and checked on its `workers.dev` URL first.
-4. **Publish to R2 from CI** (a pull request each in yuga and vitest-report):
-   - `deploy-reports.sh` becomes an upload, and the `pages` job does the same.
-   - The CircleCI context goes on those jobs, and the domain in their messages stays `vitest.igan.dev`.
-   - Until step 5, the reports also still go to `gh-pages`, so the two never drift.
-5. **Switch `vitest.igan.dev`** (you, in Cloudflare): delete the `vitest` CNAME and add
-   `vitest.igan.dev` as the `igan-reports` Worker's custom domain.
-6. **Remove GitHub Pages:**
+1. **Move `igan.dev`'s DNS to Cloudflare.** Done. A Worker's custom domain needs its zone on
+   Cloudflare.
+   - **Email:** Namecheap's email forwarding only worked with Namecheap's DNS. Cloudflare Email
+     Routing takes over the same addresses.
+2. **Deploy `yuga-docs` and `igan-dev`** (in Cloudflare). Create each Worker from
+   `igan-project/atmospherics` with the fields above, then add the custom domains `yuga.igan.dev` and
+   `igan.dev`.
+3. **R2** (in Cloudflare):
+   - Turn R2 on and create the `igan-reports` bucket.
+   - Create an R2 API token with Object Read & Write on that bucket only. Its S3 credentials (account
+     ID, access key ID, secret) go into a CircleCI context named `igan-reports`, as `R2_ACCOUNT_ID`,
+     `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
+   - Run `sites/vitest.igan.dev/scripts/backfill-reports.sh` once with those three variables set. It
+     copies the `gh-pages` branches of yuga and vitest-report into the bucket, so the last 30 days of
+     links work again.
+4. **Deploy `igan-reports`** with the same fields as the others and the custom domain
+   `vitest.igan.dev`. Then merge the CI pull requests in yuga and vitest-report, so new commits
+   upload to R2.
+5. **Remove GitHub Pages:**
    - Turn off Pages in yuga, vitest-report and igan-project.github.io.
    - Delete both `gh-pages` branches and archive `igan-project.github.io`.
    - Remove the deploy keys: from the repositories (Settings → Deploy keys) and from CircleCI (Project
      Settings → SSH Keys).
-   - Drop the `gh-pages` publishing from step 4.
 
 ## Cost
 

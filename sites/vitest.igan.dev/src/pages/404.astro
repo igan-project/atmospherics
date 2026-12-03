@@ -1,0 +1,56 @@
+---
+// NOTE: The Worker's answer for a report that doesn't exist (older than 30 days, or a wrong link).
+import "@igan/theme/theme.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Not found · igan reports</title>
+  </head>
+  <body>
+    <main>
+      <h1>No report here.</h1>
+      <p>
+        A commit's reports are kept for 30 days. Main's latest are always at <a href="/yuga/">/yuga/</a>
+        and the other packages' pages, from <a href="/">vitest.igan.dev</a>.
+      </p>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: var(--igan-black);
+    color: var(--igan-white);
+    font-family: var(--igan-text);
+    font-size: var(--igan-step-0);
+    line-height: 1.55;
+  }
+
+  main {
+    max-width: 40rem;
+    padding: clamp(3rem, 10vw, 6rem) clamp(1.25rem, 5vw, 4rem);
+  }
+
+  h1 {
+    margin: 0 0 1rem;
+    font-family: var(--igan-display);
+    font-weight: 800;
+    font-size: var(--igan-step-3);
+    letter-spacing: -0.03em;
+    color: var(--igan-magenta);
+  }
+
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration-color: var(--igan-magenta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+</style>
