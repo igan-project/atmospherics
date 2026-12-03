@@ -1,0 +1,180 @@
+/*
+ * yuga's docs on Starlight, in igan's look (`@igan/theme`). Starlight's own variables carry the
+ * palette and type; the rest gives its blocks the logo's shapes. Dark only, see ThemeProvider.astro.
+ */
+:root,
+:root[data-theme="dark"] {
+  --sl-color-accent-low: #3d0018;
+  --sl-color-accent: var(--igan-magenta);
+  --sl-color-accent-high: var(--igan-blush);
+
+  /* Neutral greys, from the reports page (vitest.igan.dev): no tint against the magenta. */
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #ededed;
+  --sl-color-gray-2: #c9c9c9;
+  --sl-color-gray-3: #a3a3a3;
+  --sl-color-gray-4: #6b6b6b;
+  --sl-color-gray-5: #262626;
+  --sl-color-gray-6: #0d0d0d;
+  --sl-color-black: #000;
+
+  --sl-color-bg: #000;
+  --sl-color-bg-nav: #000;
+  --sl-color-bg-sidebar: #000;
+  --sl-color-hairline: #262626;
+  --sl-color-hairline-light: #262626;
+  --sl-color-hairline-shade: #262626;
+
+  --sl-font: var(--igan-text);
+  --sl-font-mono: var(--igan-code);
+  --sl-text-base: 1.0625rem;
+  --sl-line-height: 1.6;
+
+  --sl-color-text-accent: #ff4d8d;
+  --sl-color-text-invert: var(--igan-white);
+}
+
+/* Headings are the logo's type. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+  font-family: var(--igan-display);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+h1#_top {
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.sl-markdown-content h2 {
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.sl-markdown-content h3 {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+/* The header sits on a magenta rule, the edge of the logo's ground. */
+header.header {
+  border-bottom: 3px solid var(--igan-magenta);
+}
+
+/*
+ * The page in the sidebar is a piece of the logo: magenta, cut at 45° on the right, with the link in
+ * white (4.9:1).
+ */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  background: var(--igan-magenta);
+  color: var(--igan-white);
+  font-weight: 600;
+  border-radius: 0.5rem 0 0 0;
+  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+}
+
+.sidebar-content .group-label .large {
+  font-family: var(--igan-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+/* Links in the text are underlined in magenta. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-white);
+  text-decoration-color: var(--igan-magenta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 0;
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+}
+
+/* Code blocks: a piece with its top right corner cut. */
+.expressive-code .frame {
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+}
+
+.expressive-code .frame pre {
+  border-left: 3px solid var(--igan-magenta);
+}
+
+/* Asides: the logo's piece, rounded top left and cut bottom right, on the shadow's colour. */
+.starlight-aside {
+  border: 0;
+  border-left: 3px solid var(--sl-color-asides-border);
+  border-radius: 0.75rem 0 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%);
+}
+
+.starlight-aside--note,
+.starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--igan-blush);
+  --sl-color-asides-border: var(--igan-magenta);
+  background: #1a0009;
+}
+
+.starlight-aside__title {
+  font-family: var(--igan-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Tables: the reports page's rules, a magenta rule under the head. */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.sl-markdown-content th {
+  border-bottom: 2px solid var(--igan-magenta);
+  font-family: var(--igan-text);
+  text-align: left;
+}
+
+.sl-markdown-content :is(th, td) {
+  border-color: var(--sl-color-hairline);
+}
+
+/* The pager's cards are pieces too. */
+.pagination-links a {
+  border: 0;
+  border-radius: 0.75rem 0 0.75rem 0;
+  background: var(--sl-color-gray-6);
+  box-shadow: inset 0 -3px 0 var(--igan-magenta);
+}
+
+.pagination-links a:hover {
+  background: var(--sl-color-accent-low);
+}
+
+.pagination-links .link-title {
+  font-family: var(--igan-display);
+  font-weight: 700;
+}
+
+::selection {
+  background: var(--igan-magenta);
+  color: var(--igan-white);
+}
+
+/* Top-level links in the sidebar (Migrate, Extensions, Performance) read like the group labels. */
+.sidebar-content > ul > li > a:not([aria-current="page"]) {
+  font-family: var(--igan-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}

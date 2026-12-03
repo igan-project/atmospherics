@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "lib": ["esnext", "dom"],
+    "types": ["temporal-polyfill/global"],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["node_modules/yugajs/dist/**/*.d.ts"]
+}

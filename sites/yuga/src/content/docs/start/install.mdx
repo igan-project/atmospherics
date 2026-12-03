@@ -1,0 +1,81 @@
+---
+title: Install
+description: Add yugajs to a project, and the polyfills for runtimes without Temporal.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+<Tabs syncKey="manager">
+  <TabItem label="pnpm">
+
+```sh
+pnpm add yugajs
+```
+
+</TabItem>
+  <TabItem label="npm">
+
+```sh
+npm install yugajs
+```
+
+</TabItem>
+  <TabItem label="yarn">
+
+```sh
+yarn add yugajs
+```
+
+</TabItem>
+  <TabItem label="bun">
+
+```sh
+bun add yugajs
+```
+
+</TabItem>
+</Tabs>
+
+```ts
+import { yuga } from "yugajs";
+
+yuga().format("dddd, MMMM D");
+```
+
+yugajs is ESM only: `import` it, there is no `require` build.
+
+## Requirements
+
+yuga runs on the native [`Temporal`](https://tc39.es/proposal-temporal/) and `Intl` APIs. It doesn't bundle polyfills or look for them, so where an API is missing, load its polyfill once at the entry of your app, before anything imports yugajs.
+
+| API | Native in | Polyfill |
+| --- | --- | --- |
+| `Temporal` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
+| `Intl.Locale#getWeekInfo` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
+
+The browser versions are the ones yuga's tests run in. Earlier versions may have the APIs too.
+
+```ts nocheck
+// The entry of your app, before anything imports yugajs.
+import "temporal-polyfill/global"; // Defines `globalThis.Temporal` only when it's missing.
+import "@formatjs/intl-locale/polyfill.js"; // Installs itself only when `getWeekInfo` is missing.
+import { yuga } from "yugajs";
+```
+
+- **`Temporal`** is needed by everything. Without it, importing yugajs works but creating an instance throws.
+- **`Intl.Locale#getWeekInfo`** is only needed by locales built from a language tag (`yuga().locale("fr")`), which read the first day of the week from it. A [custom locale](/guides/locales/#your-own-locale) with its own `weekStart` doesn't need it.
+
+## Parsing formats
+
+Core parses ISO 8601 strings, Day.js's loose `YYYY-MM-DD HH:mm` strings, dates, numbers and Temporal values. Strings in your own format need the `custom-parse-format` extension, the same as Day.js's `customParseFormat` plugin:
+
+```ts
+import { yuga } from "yugajs";
+import { customParseFormat } from "yugajs/extension/custom-parse-format";
+
+yuga.extend(customParseFormat);
+
+yuga("15/05/2024", "DD/MM/YYYY");
+```
+
+Every other extension installs the same way. See [Extensions and plugins](/extensions/) for the list.

@@ -33,3 +33,5 @@ __pycache__/
 .venv/
 
 .astro/
+.examples/
+sites/yuga/src/content/docs/reference/

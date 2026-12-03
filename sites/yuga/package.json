@@ -1,0 +1,25 @@
+{
+  "name": "yuga",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/check-examples.ts"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "@igan/theme": "workspace:*",
+    "astro": "7.4.14",
+    "temporal-polyfill": "1.0.9",
+    "yugajs": "https://pkg.pr.new/igan-project/yuga/yugajs@8326a87"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "starlight-typedoc": "0.23.3",
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1",
+    "typescript": "6.0.3"
+  }
+}
