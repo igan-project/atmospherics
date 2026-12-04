@@ -5,10 +5,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "igan-dev",
   "compatibility_date": "2026-12-01",
-  // NOTE: Every other branch's build is a version of its own at <version>-<name>.<subdomain>.workers.dev
-  // (and its branch's alias), linked from the pull request. Off unless set.
-  "preview_urls": true,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // NOTE: Worker Previews (`wrangler preview`) for every other branch's build. Nothing differs from
+  // production: static files only, no bindings.
+  "previews": {}
 }

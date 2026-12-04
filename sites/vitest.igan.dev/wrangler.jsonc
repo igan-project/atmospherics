@@ -7,14 +7,17 @@
   "name": "igan-reports",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
-  // NOTE: Every other branch's build is a version of its own at <version>-<name>.<subdomain>.workers.dev
-  // (and its branch's alias), linked from the pull request. Off unless set.
-  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
   },
   "r2_buckets": [{ "binding": "REPORTS", "bucket_name": "igan-reports" }],
+  // NOTE: Worker Previews (`wrangler preview`, every other branch's build) don't inherit the
+  // production bindings. A preview reads the same bucket: it only reads, the uploads come from CI. The
+  // cron isn't for previews, which never run one.
+  "previews": {
+    "r2_buckets": [{ "binding": "REPORTS", "bucket_name": "igan-reports" }]
+  },
   // NOTE: Daily, removing reports older than 30 days.
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }

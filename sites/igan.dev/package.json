@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler versions upload"
+    "deploy:preview": "wrangler preview"
   },
   "dependencies": {
     "@igan/theme": "workspace:*",
