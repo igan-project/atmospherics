@@ -14,7 +14,7 @@ import Run from "@igan/theme/components/Run.astro";
 import Slash from "@igan/theme/components/Slash.astro";
 
 const links = [
-  { label: "README", href: "https://github.com/igan-project/vitest-report#readme" },
+  { label: "METRICS", href: "/vitest-report/" },
   { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
   { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
 ];
@@ -27,8 +27,8 @@ const files = [
   { name: "tests/unit/min-max.test.ts", tests: 29 },
 ];
 
-// NOTE: Every package that publishes its reports here, at `/<path>/` (main's latest) and
-// `/<path>/<sha>/` (any commit from the last 30 days). A new one is one more entry.
+// NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest, its METRICS link)
+// and `/<package>/<sha>/` (any commit from the last 30 days). A new one is one more entry.
 const packages = [
   {
     name: "yuga",
@@ -38,6 +38,7 @@ const packages = [
       "Dates and times on Temporal with the Day.js API. Its benchmarks run against Day.js, Moment.js and Luxon, its size is traced to each declaration.",
     links: [
       { label: "DOCS", href: "https://yuga.igan.dev" },
+      { label: "METRICS", href: "/yuga/" },
       { label: "NPM", href: "https://www.npmjs.com/package/yugajs" },
     ],
   },
@@ -47,7 +48,8 @@ const packages = [
     path: "vitest-report",
     summary: "The reporter behind these pages, reporting on its own tests.",
     links: [
-      { label: "README", href: "https://github.com/igan-project/vitest-report#readme" },
+      { label: "DOCS", href: "https://vitest.igan.dev" },
+      { label: "METRICS", href: "/vitest-report/" },
       { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
     ],
   },
@@ -128,7 +130,6 @@ const description =
                   <p class="igan-card-id">{entry.package}</p>
                   <p>{entry.summary}</p>
                   <nav aria-label={`${entry.name} links`}>
-                    <a href={`/${entry.path}/`}>REPORT</a>
                     {entry.links.map(({ label, href }) => (
                       <a href={href}>{label}</a>
                     ))}
