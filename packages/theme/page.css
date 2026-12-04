@@ -1,0 +1,22 @@
+/*
+ * The base of a page made by hand (igan.dev, vitest.igan.dev), with theme.css: black, igan's text
+ * type. yuga.igan.dev's docs get theirs from Starlight instead.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--igan-black);
+  color: var(--igan-white);
+  font-family: var(--igan-text);
+  font-size: var(--igan-step-0);
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+}

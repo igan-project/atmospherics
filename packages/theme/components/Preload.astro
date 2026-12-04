@@ -1,0 +1,8 @@
+---
+// NOTE: The display type is the first thing painted (every hero's heading), so it's fetched with the
+// page instead of after the CSS: no heading drawn in the fallback first. The same file theme.css's
+// `@font-face` asks for, so the browser uses this download.
+import display from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+---
+
+<link rel="preload" href={display} as="font" type="font/woff2" crossorigin />

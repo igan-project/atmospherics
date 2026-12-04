@@ -2,6 +2,7 @@
 // NOTE: The playground: code on the left, what it logs on the right, run as you type. It runs in a
 // worker (see `src/playground/worker.ts`), so a loop that never ends can't hang the page.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import Mark from "@igan/theme/components/Mark.astro";
 import { highlight } from "../playground/highlight";
 
 const example = `// yuga is in scope, with every extension and plugin installed.
@@ -57,6 +58,10 @@ return now.add(1, "month").startOf("week");
       <output class="output" aria-labelledby="output-label"></output>
     </div>
   </div>
+
+  <template id="empty">
+    <div class="empty"><Mark class="empty-mark" /><span>Nothing logged.</span></div>
+  </template>
 </StarlightPage>
 
 <script>
@@ -68,6 +73,7 @@ return now.add(1, "month").startOf("week");
   const output = document.querySelector<HTMLOutputElement>(".playground .output")!;
   const status = document.querySelector<HTMLElement>(".playground .status")!;
   const example = code.dataset.example!;
+  const empty = document.querySelector<HTMLTemplateElement>("#empty")!;
 
   // NOTE: The code lives in the link's hash, base64 of its UTF-8, so a link shares it.
   const encode = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
@@ -108,12 +114,23 @@ return now.add(1, "month").startOf("week");
 
         clearTimeout(timeout);
         show(data.lines);
-        status.textContent = "";
       });
     });
   };
 
+  // NOTE: "Running" shows only for a run that takes over 150 ms, so a quick one doesn't flicker.
+  let running: ReturnType<typeof setTimeout> | undefined;
+
   const show = (lines: Line[]) => {
+    clearTimeout(running);
+    delete output.dataset.state;
+    status.textContent = "";
+
+    // NOTE: The pane's edge flashes, magenta for a result and pink for an error, then settles.
+    output.classList.remove("flash", "flash-error");
+    void output.offsetWidth;
+    output.classList.add(lines.some(({ level }) => level === "error") ? "flash-error" : "flash");
+
     output.replaceChildren(
       ...lines.map(({ level, text }) => {
         const line = document.createElement("pre");
@@ -123,13 +140,15 @@ return now.add(1, "month").startOf("week");
         return line;
       })
     );
-    if (lines.length === 0) output.textContent = "Nothing logged.";
+    if (lines.length === 0) output.replaceChildren(empty.content.cloneNode(true));
   };
 
   const run = async () => {
     const id = ++last;
 
     status.textContent = "Running…";
+    clearTimeout(running);
+    running = setTimeout(() => (output.dataset.state = "running"), 150);
     await ready;
     if (id !== last) return;
 
@@ -138,7 +157,6 @@ return now.add(1, "month").startOf("week");
     timeout = setTimeout(() => {
       worker.terminate();
       show([{ level: "error", text: "Stopped after 3 seconds: does the code loop forever?" }]);
-      status.textContent = "";
       start();
     }, 3000);
 
@@ -353,5 +371,70 @@ return now.add(1, "month").startOf("week");
 
   .output :global(pre.error) {
     color: #ff6b9d;
+  }
+
+  /* While a run takes a while: magenta stripes along the pane's top edge, moving along the slash. */
+  .output {
+    position: relative;
+  }
+
+  .output::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: repeating-linear-gradient(-45deg, var(--igan-magenta) 0 6px, transparent 6px 12px);
+    opacity: 0;
+  }
+
+  .output[data-state="running"]::before {
+    opacity: 1;
+  }
+
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--sl-color-gray-4);
+  }
+
+  .empty :global(.empty-mark) {
+    width: 1.5rem;
+    color: var(--sl-color-gray-5);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .output[data-state="running"]::before {
+      animation: stripes 600ms linear infinite;
+    }
+
+    .output:global(.flash) {
+      animation: flash 400ms var(--igan-ease);
+    }
+
+    .output:global(.flash-error) {
+      animation: flash-error 400ms var(--igan-ease);
+    }
+  }
+
+  /* One stripe's width along the edge, 12px across the 45°: the loop has no seam. */
+  @keyframes stripes {
+    to {
+      background-position-x: 16.97px;
+    }
+  }
+
+  @keyframes flash {
+    from {
+      border-left-color: var(--igan-magenta);
+    }
+  }
+
+  @keyframes flash-error {
+    from {
+      border-left-color: #ff6b9d;
+    }
   }
 </style>

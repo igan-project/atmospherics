@@ -1,0 +1,104 @@
+---
+/*
+ * The top bar of every igan site: the site's name in the logo's type with igan's mark, then its links
+ * underlined in magenta. yuga.igan.dev's docs draw the same bar through Starlight (its `SiteTitle` and
+ * `SiteLinks`).
+ */
+import Mark from "./Mark.astro";
+
+interface Props {
+  name: string;
+  /** What the links are, for screen readers. */
+  label: string;
+  links: { label: string; href: string }[];
+  /** Hides the name on a phone, when the links need the room. */
+  compact?: boolean;
+}
+
+const { name, label, links, compact = false } = Astro.props;
+---
+
+<header class="igan-bar">
+  <a class:list={["title", "igan-split", { compact }]} href="/">
+    <span class="name">{name}</span>
+    <Mark class="mark" label={name === "igan" ? undefined : "by igan"} />
+  </a>
+  <nav aria-label={label}>
+    {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .igan-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+    padding: 0 var(--igan-gutter);
+    background: var(--igan-black);
+    color: var(--igan-white);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .name {
+    font-family: var(--igan-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .title:hover .name {
+    color: var(--igan-magenta);
+  }
+
+  .igan-bar :global(.mark) {
+    width: 1.5rem;
+    color: var(--igan-magenta);
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration-color: var(--igan-magenta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  nav a:is(:hover, :focus-visible) {
+    color: var(--igan-magenta);
+    text-decoration-thickness: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    nav a {
+      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    nav {
+      gap: 0.9rem;
+    }
+
+    nav a {
+      font-size: 0.85rem;
+    }
+
+    .compact .name {
+      display: none;
+    }
+  }
+</style>

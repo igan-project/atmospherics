@@ -7,11 +7,23 @@
   "name": "igan-reports",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // NOTE: The workers.dev address stays on beside the custom domain: every Worker Preview is served
+  // under it (<branch>-<name>.<subdomain>.workers.dev).
+  "workers_dev": true,
+  // NOTE: The custom domain, managed here rather than in the dashboard, and every branch's Worker
+  // Preview under it: <branch>.vitest.igan.dev.
+  "routes": [{ "pattern": "vitest.igan.dev", "custom_domain": true, "previews_enabled": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
   },
   "r2_buckets": [{ "binding": "REPORTS", "bucket_name": "igan-reports" }],
+  // NOTE: Worker Previews (`wrangler preview`, every other branch's build) don't inherit the
+  // production bindings. A preview reads the same bucket: it only reads, the uploads come from CI. The
+  // cron isn't for previews, which never run one.
+  "previews": {
+    "r2_buckets": [{ "binding": "REPORTS", "bucket_name": "igan-reports" }]
+  },
   // NOTE: Daily, removing reports older than 30 days.
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }

@@ -1,11 +1,11 @@
 ---
 // NOTE: Replaces Starlight's social icons: the same links on the front page and every docs page, set
-// like igan.dev's (README, METRICS, GITHUB). The section the page is in is marked.
+// like the other igan sites' bars (`@igan/theme/components/Bar.astro`). The section the page is in is marked.
 const path = Astro.url.pathname;
 const links = [
   { label: "DOCS", href: "/start/install/", current: path !== "/" && !path.startsWith("/reference/") },
   { label: "API", href: "/reference/", current: path.startsWith("/reference/") },
-  { label: "METRICS", href: "https://vitest.igan.dev/yuga/", wide: true },
+  { label: "REPORT", href: "https://vitest.igan.dev/yuga/", wide: true },
   { label: "GITHUB", href: "https://github.com/igan-project/yuga" },
 ];
 ---
@@ -40,11 +40,19 @@ const links = [
     text-decoration-thickness: 5px;
   }
 
-  a:hover {
+  /* Pointing at a link thickens its underline to the current section's weight. */
+  a:is(:hover, :focus-visible) {
     color: var(--igan-magenta);
+    text-decoration-thickness: 5px;
   }
 
-  /* NOTE: On a phone the header holds the mark, search and three links, METRICS stays in the docs menu. */
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
+    }
+  }
+
+  /* NOTE: On a phone the header holds the mark, search and three links, REPORT stays in the docs menu. */
   @media (max-width: 30rem) {
     nav {
       gap: 0.9rem;

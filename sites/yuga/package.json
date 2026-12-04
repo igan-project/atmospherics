@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "check": "astro check && node scripts/check-examples.ts",
     "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler versions upload"
+    "deploy:preview": "wrangler preview"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",

@@ -1,0 +1,20 @@
+---
+// NOTE: The cut at the bottom of a hero (`.igan-hero`): the logo's slash, a black wedge rising to the
+// right, so the hero's long shadow runs on until its edge.
+---
+
+<svg class="igan-slash" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+  <polygon points="0,100 1000,14 1000,100"></polygon>
+</svg>
+
+<style>
+  .igan-slash {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: clamp(3rem, 9vw, 7rem);
+    fill: var(--igan-black);
+  }
+</style>

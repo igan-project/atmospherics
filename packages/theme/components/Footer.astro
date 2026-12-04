@@ -1,0 +1,56 @@
+---
+/*
+ * The foot of every igan site: igan's mark, linking home to igan.dev, and a line about the site. A
+ * page's footer landmark even inside `<main>` (Starlight's splash page puts it there).
+ */
+import Mark from "./Mark.astro";
+---
+
+<footer class="igan-foot" role="contentinfo">
+  <a class="mark igan-split" href="https://igan.dev"><Mark label="igan" /></a>
+  <p><slot /></p>
+</footer>
+
+<style>
+  .igan-foot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem var(--igan-gutter);
+    border-top: 4px solid var(--igan-magenta);
+    color: var(--igan-blush);
+    font-size: 0.9375rem;
+  }
+
+  /* NOTE: `.igan-foot` too, so a page's own `a { color: inherit }` doesn't turn the mark blush. */
+  .igan-foot .mark {
+    display: block;
+    flex: none;
+    width: 1.5rem;
+    color: var(--igan-magenta);
+    line-height: 0;
+  }
+
+
+  p {
+    margin: 0;
+  }
+
+  p :global(a) {
+    color: inherit;
+    font-weight: 600;
+    text-decoration-color: var(--igan-magenta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  p :global(a:is(:hover, :focus-visible)) {
+    text-decoration-thickness: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    p :global(a) {
+      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
+    }
+  }
+</style>
