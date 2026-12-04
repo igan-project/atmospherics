@@ -1,24 +1,14 @@
 ---
 /*
  * vitest.igan.dev's front page: what @igan/vitest-report is, and a way into the reports of every
- * package that publishes them. igan.dev's and yuga.igan.dev's look: the same top bar as yuga's docs,
- * the magenta hero with its long shadow and slash, pieces of the logo for the packages.
+ * package that publishes them. A Starlight splash page, as yuga.igan.dev's is, so its top bar (and
+ * search) is the docs', and its hero is the same (`@igan/theme/starlight.css`).
  */
-import "@igan/theme/theme.css";
-import "@igan/theme/page.css";
-import Bar from "@igan/theme/components/Bar.astro";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
-import Preload from "@igan/theme/components/Preload.astro";
 import Run from "@igan/theme/components/Run.astro";
 import Slash from "@igan/theme/components/Slash.astro";
-
-const links = [
-  { label: "DOCS", href: "/docs/" },
-  { label: "METRICS", href: "/vitest-report/" },
-  { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
-  { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
-];
 
 // NOTE: Real files and counts, and the headline, from yuga's report of 4 December 2026
 // (https://vitest.igan.dev/yuga/): the same files as igan.dev's card.
@@ -28,13 +18,12 @@ const files = [
   { name: "tests/unit/min-max.test.ts", tests: 29 },
 ];
 
-// NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest, its METRICS link)
-// and `/<package>/<sha>/` (any commit from the last 30 days). A new one is one more entry.
+// NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest, its METRICS
+// link) and `/<package>/<sha>/` (any commit from the last 30 days). A new one is one more entry.
 const packages = [
   {
     name: "yuga",
     package: "yugajs",
-    path: "yuga",
     summary:
       "Dates and times on Temporal with the Day.js API. Its benchmarks run against Day.js, Moment.js and Luxon, its size is traced to each declaration.",
     links: [
@@ -46,7 +35,6 @@ const packages = [
   {
     name: "vitest-report",
     package: "@igan/vitest-report",
-    path: "vitest-report",
     summary: "The reporter behind these pages, reporting on its own tests.",
     links: [
       { label: "DOCS", href: "/docs/" },
@@ -65,151 +53,111 @@ export default defineConfig({
     reporters: ["default", vitestReport()],
   },
 });`;
-
-const site = "https://vitest.igan.dev";
-const title = "vitest-report: tests, benchmarks and size of every commit";
-const description =
-  "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page, and the reports igan's libraries publish with it.";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <Preload />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={`${site}/`} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={`${site}/`} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${site}/og.png`} />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <Bar name="vitest-report" label="vitest-report" links={links} compact />
+<StarlightPage
+  frontmatter={{
+    title: "vitest-report",
+    description:
+      "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page, and the reports igan's libraries publish with it.",
+    template: "splash",
+    editUrl: false,
+    prev: false,
+    next: false,
+    // NOTE: Starlight titles a page "<title> | vitest-report", which here would be the name twice.
+    head: [{ tag: "title", content: "vitest-report: tests, benchmarks and size of every commit" }],
+  }}
+>
+  <div class="igan-home not-content">
+    <section class="igan-hero igan-home-hero">
+      <div class="hero-copy">
+        <h1>vitest-report</h1>
+        <p class="lede">
+          A Vitest reporter for tests, benchmarks, CPU profiles and bundle size, on one static page
+          for every commit.
+        </p>
 
-    <main>
-      <section class="hero igan-hero">
-        <div class="hero-copy">
-          <h1>vitest-report</h1>
-          <p class="lede">
-            A Vitest reporter that turns a run's tests, benchmarks, CPU profiles and bundle size
-            into one static page, published from CI for every commit. These are the pages igan's
-            packages publish.
-          </p>
-
-          <div class="install">
-            <Install pkg="@igan/vitest-report" dev />
-          </div>
+        <div class="install">
+          <Install pkg="@igan/vitest-report" dev />
         </div>
 
-        <figure class="run igan-piece" aria-label="A report's headline and test files">
-          <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
-          <Run files={files} stack fill />
-        </figure>
-
-        <Slash />
-      </section>
-
-      <section class="packages" aria-labelledby="packages">
-        <h2 id="packages" class="igan-section-title">The reports</h2>
-        <p class="note">
-          Each page is main's latest run. Add a commit's hash for that commit's, from the last 30
-          days: <code>/yuga/&lt;sha&gt;/</code>.
+        <p class="actions">
+          <span class="start igan-lift"><a class="primary igan-piece" href="/docs/">Get started</a></span>
+          <a class="secondary" href="/yuga/">See a report</a>
         </p>
-        <ul>
-          {
-            packages.map((entry) => (
-              <li class="igan-lift">
-                <div class="igan-piece igan-card">
-                  <h3>{entry.name}</h3>
-                  <p class="igan-card-id">{entry.package}</p>
-                  <p>{entry.summary}</p>
-                  <nav aria-label={`${entry.name} links`}>
-                    {entry.links.map(({ label, href }) => (
-                      <a href={href}>{label}</a>
-                    ))}
-                  </nav>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+      </div>
 
-      <section class="use" aria-labelledby="use">
-        <h2 id="use" class="igan-section-title">Use it</h2>
-        <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
-        <p>
-          Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
-            class="igan-link"
-            href="/docs/">docs</a
-          > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
-            class="igan-link"
-            href="/docs/ci/">publishing the page from CI</a
-          >.
-        </p>
-      </section>
-    </main>
+      <figure class="run igan-piece" aria-label="A report's headline and test files">
+        <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
+        <Run files={files} stack fill />
+      </figure>
+
+      <Slash />
+    </section>
+
+    <section class="packages igan-home-section" aria-labelledby="packages">
+      <h2 id="packages" class="igan-section-title">The reports</h2>
+      <p class="note">
+        Each page is main's latest run. Add a commit's hash for that commit's, from the last 30 days:
+        <code>/yuga/&lt;sha&gt;/</code>.
+      </p>
+      <ul>
+        {
+          packages.map((entry) => (
+            <li class="igan-lift">
+              <div class="igan-piece igan-card">
+                <h3>{entry.name}</h3>
+                <p class="igan-card-id">{entry.package}</p>
+                <p>{entry.summary}</p>
+                <nav aria-label={`${entry.name} links`}>
+                  {entry.links.map(({ label, href }) => (
+                    <a href={href}>{label}</a>
+                  ))}
+                </nav>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="use igan-home-section" aria-labelledby="use">
+      <h2 id="use" class="igan-section-title">Use it</h2>
+      <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
+      <p>
+        Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
+          class="igan-link"
+          href="/docs/">docs</a
+        > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
+          class="igan-link"
+          href="/docs/ci/">publishing the page from CI</a
+        >.
+      </p>
+    </section>
 
     <Footer>
       vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
         href="https://github.com/igan-project/atmospherics">atmospherics</a
       >.
     </Footer>
-  </body>
-</html>
+  </div>
+</StarlightPage>
 
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-    align-items: center;
-    gap: 3rem;
-    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
-  }
+  /* The page's frame, the hero and its actions are every docs site's (`@igan/theme/starlight.css`). */
 
+  /* NOTE: The name is as big as fits its column on one line: its width is about 10.4 times its size. */
   .hero-copy {
-    position: relative;
-    z-index: 1;
+    container-type: inline-size;
   }
 
-  /* The package's name is the hero, as big as it fits: black on magenta, tight. */
   h1 {
-    margin: 0;
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: clamp(2.5rem, 8.5vw, 6.5rem);
-    line-height: 0.95;
-    letter-spacing: -0.05em;
-    overflow-wrap: anywhere;
-  }
-
-  .lede {
-    max-width: 34rem;
-    margin: 2rem 0;
-    color: var(--igan-white);
-    font-size: var(--igan-step-1);
-    line-height: 1.35;
-  }
-
-  .install {
-    max-width: 26rem;
+    font-size: min(13rem, 9.6cqi);
   }
 
   /* A report in miniature, a piece of the logo: its headline, then the run. */
   .run {
     --igan-radius: 1.25rem;
-    position: relative;
-    z-index: 1;
-    margin: 0;
-    padding: 1.75rem 2rem 2rem;
-    background: var(--igan-black);
     font-size: 0.8125rem;
   }
 
@@ -229,22 +177,12 @@ const description =
   }
 
   /*
-   * On load the report lands with the hero's falling shadow, its squares pass one by one (Run.astro),
-   * and the headline lights up once the longest file is done, as a report's would.
+   * Its squares pass one by one (Run.astro), and the headline lights up once the longest file is
+   * done, as a report's would.
    */
   @media (prefers-reduced-motion: no-preference) {
-    .run {
-      animation: land 600ms var(--igan-ease) both;
-    }
-
     .run figcaption {
       animation: done 1ms steps(1) 650ms both;
-    }
-  }
-
-  @keyframes land {
-    from {
-      translate: var(--igan-lift) var(--igan-lift);
     }
   }
 
@@ -252,11 +190,6 @@ const description =
     from {
       color: var(--igan-gray-4);
     }
-  }
-
-  .packages,
-  .use {
-    padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
   }
 
   .note,
@@ -282,11 +215,5 @@ const description =
 
   .use pre {
     margin-bottom: 1.5rem;
-  }
-
-  @media (max-width: 56rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

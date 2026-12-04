@@ -30,8 +30,8 @@ const format = "ddd D MMM, HH:mm:ss";
     head: [{ tag: "title", content: "yuga: dates and times on Temporal with the Day.js API" }],
   }}
 >
-  <div class="home not-content">
-      <section class="hero igan-hero">
+  <div class="igan-home not-content">
+      <section class="igan-hero igan-home-hero">
         <div class="hero-copy">
           <h1>yuga</h1>
           <p class="lede">
@@ -68,7 +68,7 @@ const format = "ddd D MMM, HH:mm:ss";
         <Slash />
       </section>
 
-      <section class="swap" aria-labelledby="swap">
+      <section class="swap igan-home-section" aria-labelledby="swap">
         <h2 id="swap" class="igan-section-title">The Day.js API, renamed.</h2>
         <pre class="igan-code-block" tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
 <span class="new">import &#123; yuga &#125; from "yugajs";</span>
@@ -133,150 +133,13 @@ const format = "ddd D MMM, HH:mm:ss";
 </script>
 
 <style>
-  /*
-   * The page fills the width under Starlight's top bar: the splash template's content panel keeps its
-   * padding and width for the docs, the front page runs edge to edge.
-   */
-  :global(.content-panel:has(.home)) {
-    padding: 0;
-  }
-
-  /* Starlight's page footer (edit link, prev and next) is empty here: the page has its own. */
-  :global(main:has(.home) .content-panel:has(.home) ~ footer),
-  :global(.content-panel:has(.home) > .sl-container > footer) {
-    display: none;
-  }
-
-  :global(main[data-pagefind-body]:has(.home)) {
-    padding-bottom: 0;
-  }
-
-  :global(.content-panel:has(.home) > .sl-container) {
-    max-width: none;
-  }
-
-  /* The splash template's title panel: the hero carries the name. */
-  :global(main:has(.home) .content-panel:not(:has(.home))) {
-    display: none;
-  }
-
-  .home {
-    color: var(--igan-white);
-    font-family: var(--igan-text);
-    font-size: var(--igan-step-0);
-    line-height: 1.55;
-  }
-
-  .home :global(a) {
-    color: inherit;
-  }
-
-  .secondary {
-    font-weight: 600;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  /* igan.dev's hero (`.igan-hero`): the copy, and yuga running beside it. */
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    align-items: center;
-    gap: 3rem;
-    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
-  }
-
-  .hero-copy {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* The name is the hero: as big as the logo's type gets, tight and black on magenta. */
+  /* The page's frame, the hero and its actions are every docs site's (`@igan/theme/starlight.css`). */
   h1 {
-    margin: 0;
-    font-family: var(--igan-display);
-    font-weight: 800;
     font-size: clamp(5rem, 20vw, 13rem);
-    line-height: 0.85;
-    letter-spacing: -0.06em;
-  }
-
-  .lede {
-    max-width: 32rem;
-    margin: 2.5rem 0 2rem;
-    color: var(--igan-white);
-    font-size: var(--igan-step-1);
-    line-height: 1.35;
-  }
-
-  .install {
-    max-width: 24rem;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.75rem;
-    margin: 2rem 0 0;
-  }
-
-  /* A small piece that lifts off its shadow, as the cards do. */
-  .start {
-    --igan-radius: 0.75rem;
-    --igan-cut: 0.9rem;
-    --igan-lift: -0.3rem;
-  }
-
-  .home .primary {
-    display: inline-block;
-    padding: 0.9rem 2rem;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    font-family: var(--igan-display);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  /* The piece's clip-path cuts an outline outside it, so the ring is drawn inside. */
-  .home .primary:focus-visible {
-    outline-offset: -6px;
-  }
-
-  .home .primary:hover {
-    color: var(--igan-magenta);
-  }
-
-  .home .secondary {
-    color: var(--igan-white);
-    text-decoration-color: var(--igan-black);
-  }
-
-  .home .secondary:hover {
-    text-decoration-color: var(--igan-white);
-  }
-
-  /* On load the clock lands with the hero's falling shadow. */
-  @media (prefers-reduced-motion: no-preference) {
-    .clock {
-      animation: land 600ms var(--igan-ease) both;
-    }
-  }
-
-  @keyframes land {
-    from {
-      translate: var(--igan-lift) var(--igan-lift);
-    }
   }
 
   /* The clock is a piece of the logo, black on the magenta, with yuga's output in white. */
   .clock {
-    position: relative;
-    z-index: 1;
-    margin: 0;
-    padding: 1.75rem 2rem 2rem;
-    background: var(--igan-black);
-    color: var(--igan-white);
     font-family: var(--igan-code);
     font-size: 0.875rem;
   }
@@ -327,10 +190,6 @@ const format = "ddd D MMM, HH:mm:ss";
     min-height: 1.55em;
   }
 
-  .swap {
-    padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
-  }
-
   .swap pre {
     margin-bottom: 3.5rem;
   }
@@ -368,12 +227,6 @@ const format = "ddd D MMM, HH:mm:ss";
   .points code {
     font-family: var(--igan-code);
     font-size: 0.9em;
-  }
-
-  @media (max-width: 52rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   @media (max-width: 30rem) {
