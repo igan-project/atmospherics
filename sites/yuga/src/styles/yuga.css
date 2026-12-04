@@ -262,9 +262,67 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
   color: var(--sl-color-white);
 }
 
-/* Tabs (the install page's package managers) keep their type when picked: the rule under one marks it. */
+/*
+ * Tabs (the install page's package managers) keep their type when picked: the rule under one marks
+ * it, and grows out from its left when it's picked.
+ */
 starlight-tabs [role="tab"] {
   font-weight: 600;
+}
+
+starlight-tabs .tab > [role="tab"] {
+  position: relative;
+}
+
+starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+  --sl-tab-color-border: var(--sl-color-gray-5);
+}
+
+starlight-tabs .tab > [role="tab"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background: var(--sl-color-text-accent);
+  scale: 0 1;
+  transform-origin: left;
+}
+
+starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  starlight-tabs .tab > [role="tab"]::after {
+    transition: scale 140ms var(--igan-ease);
+  }
+}
+
+/*
+ * Moving between docs pages: the page cross-fades quickly, and the sidebar's magenta piece slides
+ * from the old page's link to the new one. Browsers without cross-document view transitions just
+ * load the page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .sidebar-content a[aria-current="page"] {
+    view-transition-name: current-page;
+  }
+
+  ::view-transition-group(current-page) {
+    animation-duration: 160ms;
+    animation-timing-function: var(--igan-ease);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 120ms;
+  }
 }
 
 /*

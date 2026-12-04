@@ -2,7 +2,8 @@
 /*
  * A package's install command in each package manager, under tabs to pick one. The pick is shared by
  * every igan site (localStorage `igan:manager`) and set on `<html data-manager>` before this paints;
- * pnpm until a visitor picks another, and without scripts.
+ * pnpm until a visitor picks another, and without scripts. Picking one types its command out, as a
+ * terminal would.
  */
 interface Props {
   pkg: string;
@@ -57,6 +58,8 @@ const managers = [
 
   for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button")) {
     button.addEventListener("click", () => {
+      // NOTE: Only a pick types the command out (see the CSS), not the page loading.
+      root.dataset.picked = "";
       select(button.dataset.manager!);
       try {
         localStorage.setItem("igan:manager", button.dataset.manager!);
@@ -83,7 +86,7 @@ const managers = [
     cursor: pointer;
   }
 
-  .managers button:hover {
+  .managers button:is(:hover, :focus-visible) {
     opacity: 1;
   }
 
@@ -113,5 +116,25 @@ const managers = [
   :global(html[data-manager="yarn"]) pre[data-manager="yarn"],
   :global(html[data-manager="bun"]) pre[data-manager="bun"] {
     display: block;
+  }
+
+  /*
+   * NOTE: A command shown again (from `display: none`) starts its animation over, so each pick plays
+   * it: the text uncovered from the left a character at a time.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-picked]) pre {
+      animation: type 200ms steps(14) both;
+    }
+
+    .managers button {
+      transition: opacity var(--igan-fast) var(--igan-ease);
+    }
+  }
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
   }
 </style>

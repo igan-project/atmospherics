@@ -48,8 +48,15 @@
   /* The page's side margin: the top bar, the hero, the sections and the footer line up on it. */
   --igan-gutter: clamp(1.25rem, 5vw, 4rem);
 
-  /* Motion: quick out of the gate, settling hard, like a piece snapping into place. */
+  /*
+   * Motion: quick out of the gate, settling hard, like a piece snapping into place. Every move is
+   * along the logo's 45° slash. All of it stops with reduced motion.
+   */
   --igan-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --igan-fast: 120ms;
+  --igan-base: 180ms;
+  /* How far a card lifts off its shadow. */
+  --igan-lift: -0.6rem;
 
   /* The logo's pieces: two rounded corners and two corners cut along its 45° slash. */
   --igan-radius: 1.75rem;
@@ -149,6 +156,38 @@
 }
 
 /*
+ * On load the long shadow falls across the hero, from its corner to its place. Scrolling away then
+ * stretches it on, tied to the scroll position.
+ */
+@keyframes igan-fall {
+  from {
+    --shadow-at: 100%;
+  }
+}
+
+@keyframes igan-stretch {
+  to {
+    --shadow-at: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-hero {
+    animation: igan-fall 600ms var(--igan-ease) both;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .igan-hero {
+      animation:
+        igan-fall 600ms var(--igan-ease) both,
+        igan-stretch linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 90vh;
+    }
+  }
+}
+
+/*
  * A card is a piece of the logo that lifts along the slash when pointed at, leaving its long shadow
  * behind: `<li class="igan-lift"><div class="igan-piece igan-card">…</div></li>`.
  */
@@ -176,17 +215,26 @@
 /* NOTE: Hover only where there's a pointer, a tap on a phone would leave the card lifted. */
 @media (hover: hover) {
   .igan-lift:hover > * {
-    translate: -0.6rem -0.6rem;
+    translate: var(--igan-lift) var(--igan-lift);
   }
 }
 
 .igan-lift:focus-within > * {
-  translate: -0.6rem -0.6rem;
+  translate: var(--igan-lift) var(--igan-lift);
+}
+
+/* Pressing it pushes it back onto its shadow. */
+.igan-lift:active > * {
+  translate: 0 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .igan-lift > * {
-    transition: translate 180ms var(--igan-ease);
+    transition: translate var(--igan-base) var(--igan-ease);
+  }
+
+  .igan-lift:active > * {
+    transition-duration: 60ms;
   }
 }
 
@@ -235,7 +283,7 @@
   text-underline-offset: 0.2em;
 }
 
-.igan-card nav a:hover {
+.igan-card nav a:is(:hover, :focus-visible) {
   text-decoration-color: var(--igan-white);
 }
 
@@ -249,4 +297,63 @@
   background: var(--igan-gray-6);
   clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
   font: 0.9375rem / 1.7 var(--igan-code);
+}
+
+/*
+ * Pointing at a link thickens its underline to the weight that marks the current page (yuga's
+ * header), so it reads as "this is where you go".
+ */
+.igan-link:is(:hover, :focus-visible),
+.igan-card nav a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-link,
+  .igan-card nav a {
+    transition:
+      text-decoration-thickness var(--igan-fast) var(--igan-ease),
+      text-decoration-color var(--igan-fast) var(--igan-ease);
+  }
+}
+
+/*
+ * The mark's three pieces (Mark.astro). In a link marked `.igan-split`, pointing at it parts them a
+ * little along the slash: igan.dev's hero takes the mark apart the same way when it scrolls.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .igan-split .igan-mark path {
+    transition: translate var(--igan-base) var(--igan-ease);
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(1) {
+    translate: -80px -80px;
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(2) {
+    translate: 30px 30px;
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(3) {
+    translate: 160px 160px;
+  }
+}
+
+/* A character of a ticking clock that changed (tick.ts): it drops in along the slash. */
+.igan-tick {
+  display: inline-block;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-tick {
+    animation: igan-tick 140ms var(--igan-ease);
+  }
+}
+
+@keyframes igan-tick {
+  from {
+    opacity: 0;
+    translate: 0.12em -0.12em;
+  }
 }

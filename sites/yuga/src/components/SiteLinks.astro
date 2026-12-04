@@ -40,8 +40,16 @@ const links = [
     text-decoration-thickness: 5px;
   }
 
-  a:hover {
+  /* Pointing at a link thickens its underline to the current section's weight. */
+  a:is(:hover, :focus-visible) {
     color: var(--igan-magenta);
+    text-decoration-thickness: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
+    }
   }
 
   /* NOTE: On a phone the header holds the mark, search and three links, REPORT stays in the docs menu. */

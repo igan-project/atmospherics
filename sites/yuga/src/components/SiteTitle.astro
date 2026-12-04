@@ -1,13 +1,13 @@
 ---
 // NOTE: yuga's name in the header, set in the logo's type, with igan's mark: yuga is an igan library.
-import mark from "@igan/theme/mark.svg?raw";
+import Mark from "@igan/theme/components/Mark.astro";
 
 const base = import.meta.env.BASE_URL;
 ---
 
-<a class="site-title" href={base}>
+<a class="site-title igan-split" href={base}>
   <span class="name">yuga</span>
-  <span class="by" set:html={mark} aria-label="by igan" role="img" />
+  <Mark class="by" label="by igan" />
 </a>
 
 <style>
@@ -27,17 +27,9 @@ const base = import.meta.env.BASE_URL;
     line-height: 1;
   }
 
-  .by {
-    display: block;
+  .site-title :global(.by) {
     width: 1.5rem;
     color: var(--igan-magenta);
-  }
-
-  .by :global(svg) {
-    display: block;
-    width: 100%;
-    height: auto;
-    fill: currentColor;
   }
 
   .site-title:hover .name {

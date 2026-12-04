@@ -107,7 +107,7 @@ const description =
 
         <figure class="run igan-piece" aria-label="A report's headline and test files">
           <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
-          <Run files={files} stack />
+          <Run files={files} stack fill />
         </figure>
 
         <Slash />
@@ -221,6 +221,32 @@ const description =
 
   .run :global(.file) {
     padding: 0.55rem 0;
+  }
+
+  /*
+   * On load the report lands with the hero's falling shadow, its squares pass one by one (Run.astro),
+   * and the headline lights up once the longest file is done, as a report's would.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .run {
+      animation: land 600ms var(--igan-ease) both;
+    }
+
+    .run figcaption {
+      animation: done 1ms steps(1) 650ms both;
+    }
+  }
+
+  @keyframes land {
+    from {
+      translate: var(--igan-lift) var(--igan-lift);
+    }
+  }
+
+  @keyframes done {
+    from {
+      color: var(--igan-gray-4);
+    }
   }
 
   .packages,

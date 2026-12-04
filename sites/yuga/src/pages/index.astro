@@ -44,7 +44,7 @@ const format = "ddd D MMM, HH:mm:ss";
           </div>
 
           <p class="actions">
-            <a class="primary igan-piece" href="/start/install/">Get started</a>
+            <span class="start igan-lift"><a class="primary igan-piece" href="/start/install/">Get started</a></span>
             <a class="secondary" href="/migrate/from-dayjs/">Migrate from Day.js</a>
           </p>
         </div>
@@ -57,7 +57,7 @@ const format = "ddd D MMM, HH:mm:ss";
                 <div>
                   <dt>{city}</dt>
                   <dd>
-                    <output data-zone={zone} data-format={format} />
+                    <output data-zone={zone} data-format={format} aria-live="off" />
                   </dd>
                 </div>
               ))
@@ -114,10 +114,10 @@ const format = "ddd D MMM, HH:mm:ss";
 
   if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
 
-  const { yuga } = await import("yugajs");
+  const [{ yuga }, { tick: write }] = await Promise.all([import("yugajs"), import("@igan/theme/tick.ts")]);
   const tick = () => {
     for (const output of outputs) {
-      output.value = yuga().tz(output.dataset.zone!).format(output.dataset.format);
+      write(output, yuga().tz(output.dataset.zone!).format(output.dataset.format));
     }
   };
 
@@ -221,11 +221,16 @@ const format = "ddd D MMM, HH:mm:ss";
     margin: 2rem 0 0;
   }
 
+  /* A small piece that lifts off its shadow, as the cards do. */
+  .start {
+    --igan-radius: 0.75rem;
+    --igan-cut: 0.9rem;
+    --igan-lift: -0.3rem;
+  }
+
   .home .primary {
     display: inline-block;
     padding: 0.9rem 2rem;
-    --igan-radius: 0.75rem;
-    --igan-cut: 0.9rem;
     background: var(--igan-black);
     color: var(--igan-white);
     font-family: var(--igan-display);
@@ -249,6 +254,19 @@ const format = "ddd D MMM, HH:mm:ss";
 
   .home .secondary:hover {
     text-decoration-color: var(--igan-white);
+  }
+
+  /* On load the clock lands with the hero's falling shadow. */
+  @media (prefers-reduced-motion: no-preference) {
+    .clock {
+      animation: land 600ms var(--igan-ease) both;
+    }
+  }
+
+  @keyframes land {
+    from {
+      translate: var(--igan-lift) var(--igan-lift);
+    }
   }
 
   /* The clock is a piece of the logo, black on the magenta, with yuga's output in white. */

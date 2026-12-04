@@ -4,18 +4,10 @@ import "@igan/theme/page.css";
 import Bar from "@igan/theme/components/Bar.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
+import Mark from "@igan/theme/components/Mark.astro";
 import Preload from "@igan/theme/components/Preload.astro";
 import Run from "@igan/theme/components/Run.astro";
 import Slash from "@igan/theme/components/Slash.astro";
-import mark from "@igan/theme/mark.svg?raw";
-
-// NOTE: The mark's three pieces as separate paths, so each can move on its own (see `.hero-mark`).
-const viewBox = mark.match(/viewBox="([^"]+)"/)![1];
-const pieces = mark
-  .match(/ d="([^"]+)"/)![1]
-  .split("M")
-  .filter((piece) => piece.trim())
-  .map((piece) => `M${piece}`);
 
 const libraries = [
   {
@@ -90,9 +82,7 @@ const description =
             libraries that work needs.
           </p>
         </div>
-        <svg class="igan-mark hero-mark" viewBox={viewBox} fill="currentColor" aria-hidden="true">
-          {pieces.map((d) => <path d={d} />)}
-        </svg>
+        <Mark class="hero-mark" />
         <Slash />
       </section>
 
@@ -157,10 +147,10 @@ const description =
   if (outputs.length) {
     if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
 
-    const { yuga } = await import("yugajs");
+    const [{ yuga }, { tick: write }] = await Promise.all([import("yugajs"), import("@igan/theme/tick.ts")]);
     const tick = () => {
       for (const output of outputs) {
-        output.value = yuga().tz(output.dataset.zone!).format(output.dataset.format);
+        write(output, yuga().tz(output.dataset.zone!).format(output.dataset.format));
       }
     };
 
@@ -212,7 +202,7 @@ const description =
     line-height: 1.4;
   }
 
-  .hero-mark {
+  .hero :global(.hero-mark) {
     position: absolute;
     right: -16vw;
     top: 50%;
@@ -281,56 +271,62 @@ const description =
     font-size: 0.75rem;
   }
 
+  /*
+   * The mark's pieces: on load they slide together along the slash, the way scrolling takes them
+   * apart again (`transform` for one, `translate` for the other, so the two add up). The hero's long
+   * shadow falls and stretches with them (`.igan-hero`).
+   */
+  .hero :global(.hero-mark path:nth-child(1)) {
+    --drift: -70px;
+  }
+
+  .hero :global(.hero-mark path:nth-child(2)) {
+    --drift: 30px;
+  }
+
+  .hero :global(.hero-mark path:nth-child(3)) {
+    --drift: 150px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    /*
-     * Scrolling away from the hero takes the mark apart along its slash and stretches the long
-     * shadow. Tied to the scroll position, the page loads exactly at rest.
-     */
+    .hero :global(.hero-mark path) {
+      animation: assemble 520ms var(--igan-ease) backwards;
+    }
+
+    .hero :global(.hero-mark path:nth-child(2)) {
+      animation-delay: 60ms;
+    }
+
+    .hero :global(.hero-mark path:nth-child(3)) {
+      animation-delay: 120ms;
+    }
+
     @supports (animation-timeline: scroll()) {
-      .hero,
-      .hero-mark path {
-        animation: linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 90vh;
+      .hero :global(.hero-mark path) {
+        animation:
+          assemble 520ms var(--igan-ease) backwards,
+          drift linear both;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0 90vh;
       }
+    }
 
-      .hero {
-        animation-name: stretch;
+    @keyframes assemble {
+      from {
+        transform: translate(calc(var(--drift) * -1.5), calc(var(--drift) * -1.5));
       }
+    }
 
-      .hero-mark path {
-        animation-name: drift;
-      }
-
-      .hero-mark path:nth-child(1) {
-        --drift: -70px;
-      }
-
-      .hero-mark path:nth-child(2) {
-        --drift: 30px;
-      }
-
-      .hero-mark path:nth-child(3) {
-        --drift: 150px;
-      }
-
-      @keyframes stretch {
-        to {
-          --shadow-at: 40%;
-        }
-      }
-
-      @keyframes drift {
-        to {
-          translate: var(--drift) var(--drift);
-        }
+    @keyframes drift {
+      to {
+        translate: var(--drift) var(--drift);
       }
     }
   }
 
   /* On a phone the mark sits above the copy, which starts below it. */
   @media (max-width: 40rem) {
-    .hero-mark {
+    .hero :global(.hero-mark) {
       top: 1.5rem;
       right: -12vw;
       width: 55vw;

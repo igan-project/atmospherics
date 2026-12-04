@@ -8,19 +8,21 @@ interface Props {
   files: { name: string; tests: number }[];
   /** On a phone, the squares go under the file's name. */
   stack?: boolean;
+  /** On load the squares pass one by one, every file at once, as a run's workers do. */
+  fill?: boolean;
 }
 
-const { files, stack = false } = Astro.props;
+const { files, stack = false, fill = false } = Astro.props;
 ---
 
-<div class:list={["igan-run", { stack }]}>
+<div class:list={["igan-run", { stack, fill }]}>
   {
     files.map((file) => (
       <div class="file">
         <span class="name">{file.name}</span>
         <span class="squares" aria-hidden="true">
-          {Array.from({ length: file.tests }, () => (
-            <i />
+          {Array.from({ length: file.tests }, (_, index) => (
+            <i style={`--i: ${index}`} />
           ))}
         </span>
         <span class="count">{file.tests}</span>
@@ -31,10 +33,22 @@ const { files, stack = false } = Astro.props;
 
 <script>
   const squares = [...document.querySelectorAll<HTMLElement>(".igan-run .squares i")];
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
+  });
+
+  // NOTE: Nothing fails while no run is on screen, or the tab is hidden.
+  for (const run of document.querySelectorAll(".igan-run")) observer.observe(run);
 
   if (squares.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     setInterval(() => {
-      if (document.hidden || document.querySelectorAll(".igan-run .squares i.fail").length >= 2) return;
+      if (visible.size === 0 || document.hidden || document.querySelectorAll(".igan-run .squares i.fail").length >= 2) {
+        return;
+      }
 
       const square = squares[Math.floor(Math.random() * squares.length)]!;
 
@@ -88,6 +102,24 @@ const { files, stack = false } = Astro.props;
 
   .squares i:global(.fail) {
     background: var(--igan-fail);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .squares i {
+      transition: background-color var(--igan-fast) var(--igan-ease);
+    }
+
+    /* Grey until its turn, then green at once: a test doesn't fade in, it passes. */
+    .fill .squares i {
+      animation: pass 1ms steps(1) both;
+      animation-delay: calc(250ms + var(--i) * 12ms);
+    }
+  }
+
+  @keyframes pass {
+    from {
+      background: var(--igan-gray-5);
+    }
   }
 
   @media (max-width: 30rem) {
