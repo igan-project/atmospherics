@@ -5,6 +5,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "igan-dev",
   "compatibility_date": "2026-12-01",
+  // NOTE: The workers.dev address stays on beside the custom domain: every Worker Preview is served
+  // under it (<branch>-<name>.<subdomain>.workers.dev).
+  "workers_dev": true,
   "assets": {
     "directory": "./dist"
   },
