@@ -34,6 +34,10 @@ every Worker deploys the same way:
 | Non-production branch deploy command | `pnpm --filter <site> run deploy:preview` (`wrangler versions upload`) |
 | Root directory | The repository's root |
 
+Every `wrangler.jsonc` sets `preview_urls: true`, so a pull request's build is served at a preview
+URL of its own (`<version>-<name>.<subdomain>.workers.dev`, and an alias named after its branch),
+which Workers Builds links from the pull request. Wrangler leaves preview URLs off otherwise.
+
 ### Reports on R2
 
 A Worker's static files are replaced as a whole set on each deploy, while the reports build up one
