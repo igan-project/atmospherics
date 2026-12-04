@@ -118,12 +118,17 @@ const managers = [
     display: block;
   }
 
+  pre code {
+    display: inline-block;
+  }
+
   /*
    * NOTE: A command shown again (from `display: none`) starts its animation over, so each pick plays
-   * it: the text uncovered from the left a character at a time.
+   * it: the text uncovered from the left a character at a time. Only the text: clipping the `pre`
+   * would hide its black box for a frame, a flash of the magenta behind it.
    */
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-picked]) pre {
+    :global(html[data-picked]) pre code {
       animation: type 200ms steps(14) both;
     }
 
