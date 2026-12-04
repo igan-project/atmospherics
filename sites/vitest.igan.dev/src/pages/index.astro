@@ -71,7 +71,7 @@ export default defineConfig({
   <div class="igan-home not-content">
     <section class="igan-hero igan-home-hero">
       <div class="hero-copy">
-        <h1>vitest-report</h1>
+        <h1>vitest-<br />report</h1>
         <p class="lede">
           A Vitest reporter for tests, benchmarks, CPU profiles and bundle size, on one static page
           for every commit.
@@ -146,13 +146,16 @@ export default defineConfig({
 <style>
   /* The page's frame, the hero and its actions are every docs site's (`@igan/theme/starlight.css`). */
 
-  /* NOTE: The name is as big as fits its column on one line: its width is about 10.4 times its size. */
+  /*
+   * The name is yuga's size, on two lines, unless its column is too narrow for that: "vitest-" is
+   * about 3.8 times as wide as its size.
+   */
   .hero-copy {
     container-type: inline-size;
   }
 
   h1 {
-    font-size: min(13rem, 9.6cqi);
+    font-size: min(clamp(5rem, 20vw, 13rem), 26cqi);
   }
 
   /* A report in miniature, a piece of the logo: its headline, then the run. */
