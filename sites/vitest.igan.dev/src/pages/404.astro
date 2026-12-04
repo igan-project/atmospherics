@@ -1,6 +1,15 @@
 ---
 // NOTE: The Worker's answer for a report that doesn't exist (older than 30 days, or a wrong link).
 import "@igan/theme/theme.css";
+import "@igan/theme/page.css";
+import Bar from "@igan/theme/components/Bar.astro";
+import Footer from "@igan/theme/components/Footer.astro";
+
+const links = [
+  { label: "README", href: "https://github.com/igan-project/vitest-report#readme" },
+  { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
+  { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
+];
 ---
 
 <!doctype html>
@@ -8,49 +17,54 @@ import "@igan/theme/theme.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Not found · igan reports</title>
+    <title>Not found · vitest-report</title>
   </head>
   <body>
+    <Bar name="vitest-report" label="vitest-report" links={links} compact />
     <main>
       <h1>No report here.</h1>
       <p>
-        A commit's reports are kept for 30 days. Main's latest are always at <a href="/yuga/">/yuga/</a>
-        and the other packages' pages, from <a href="/">vitest.igan.dev</a>.
+        A commit's reports are kept for 30 days. Main's latest are always at <a class="igan-link"
+          href="/yuga/">/yuga/</a
+        >, and every package's are on <a class="igan-link" href="/">vitest.igan.dev</a>.
       </p>
     </main>
+    <Footer>
+      vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
+        href="https://github.com/igan-project/atmospherics">atmospherics</a
+      >.
+    </Footer>
   </body>
 </html>
 
 <style>
   :global(body) {
-    margin: 0;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    font-family: var(--igan-text);
-    font-size: var(--igan-step-0);
-    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
   }
 
   main {
-    max-width: 40rem;
-    padding: clamp(3rem, 10vw, 6rem) clamp(1.25rem, 5vw, 4rem);
+    flex: 1;
+    max-width: 46rem;
+    padding: clamp(3rem, 10vw, 6rem) var(--igan-gutter);
   }
 
   h1 {
     margin: 0 0 1rem;
     font-family: var(--igan-display);
     font-weight: 800;
-    font-size: var(--igan-step-3);
-    letter-spacing: -0.03em;
+    font-size: var(--igan-step-4);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
     color: var(--igan-magenta);
   }
 
-  a {
-    color: inherit;
-    font-weight: 600;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+  p {
+    margin: 0;
+    color: var(--igan-gray-2);
   }
 </style>

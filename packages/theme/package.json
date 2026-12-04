@@ -2,12 +2,14 @@
   "name": "@igan/theme",
   "version": "0.0.0",
   "private": true,
-  "description": "igan's shared look: colors, type, the mark, used by igan.dev and every library's docs",
+  "description": "igan's shared look: colors, type, the mark and the pieces every igan site is built from",
   "type": "module",
   "exports": {
     "./theme.css": "./theme.css",
+    "./page.css": "./page.css",
     "./mark.svg": "./mark.svg",
-    "./banner.svg": "./banner.svg"
+    "./banner.svg": "./banner.svg",
+    "./components/*": "./components/*"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",

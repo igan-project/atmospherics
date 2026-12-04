@@ -4,20 +4,9 @@
  * running live in three time zones. A Starlight splash page, so its top bar (and search) is the docs'.
  */
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import mark from "@igan/theme/mark.svg?raw";
-
-// NOTE: The package manager a visitor picked before (on igan.dev too), set before the first paint.
-const managerScript = `try {
-  const manager = localStorage.getItem("igan:manager");
-  if (manager) document.documentElement.dataset.manager = manager;
-} catch {}`;
-
-const managers = [
-  { name: "pnpm", command: "pnpm add yugajs" },
-  { name: "npm", command: "npm install yugajs" },
-  { name: "yarn", command: "yarn add yugajs" },
-  { name: "bun", command: "bun add yugajs" },
-];
+import Footer from "@igan/theme/components/Footer.astro";
+import Install from "@igan/theme/components/Install.astro";
+import Slash from "@igan/theme/components/Slash.astro";
 
 const zones = [
   { zone: "Asia/Tokyo", city: "Tokyo" },
@@ -37,11 +26,12 @@ const format = "ddd D MMM, HH:mm:ss";
     editUrl: false,
     prev: false,
     next: false,
-    head: [{ tag: "script", content: managerScript }],
+    // NOTE: Starlight titles a page "<title> | yuga", which on the front page would be "yuga | yuga".
+    head: [{ tag: "title", content: "yuga: dates and times on Temporal with the Day.js API" }],
   }}
 >
   <div class="home not-content">
-      <section class="hero">
+      <section class="hero igan-hero">
         <div class="hero-copy">
           <h1>yuga</h1>
           <p class="lede">
@@ -50,20 +40,7 @@ const format = "ddd D MMM, HH:mm:ss";
           </p>
 
           <div class="install">
-            <div class="managers" role="group" aria-label="Package manager">
-              {
-                managers.map(({ name }) => (
-                  <button type="button" data-manager={name}>
-                    {name}
-                  </button>
-                ))
-              }
-            </div>
-            {
-              managers.map(({ name, command }) => (
-                <pre data-manager={name} tabindex="0"><code>{command}</code></pre>
-              ))
-            }
+            <Install pkg="yugajs" />
           </div>
 
           <p class="actions">
@@ -88,14 +65,12 @@ const format = "ddd D MMM, HH:mm:ss";
           </dl>
         </figure>
 
-        <svg class="slash" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-          <polygon points="0,100 1000,14 1000,100"></polygon>
-        </svg>
+        <Slash />
       </section>
 
       <section class="swap" aria-labelledby="swap">
-        <h2 id="swap">The Day.js API, renamed.</h2>
-        <pre tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
+        <h2 id="swap" class="igan-section-title">The Day.js API, renamed.</h2>
+        <pre class="igan-code-block" tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
 <span class="new">import &#123; yuga &#125; from "yugajs";</span>
 
 <span class="gone">dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span>
@@ -120,39 +95,18 @@ const format = "ddd D MMM, HH:mm:ss";
             <h3>About 7 kB</h3>
             <p>
               Everything else is an extension you import on its own. Every commit publishes its{" "}
-              <a href="https://vitest.igan.dev/yuga/">tests, benchmarks and size</a>.
+              <a class="igan-link" href="https://vitest.igan.dev/yuga/">tests, benchmarks and size</a>.
             </p>
           </div>
         </div>
       </section>
-    <footer class="foot">
-      <a class="igan" href="https://igan.dev" aria-label="igan" set:html={mark} />
-      <p>yuga is an <a href="https://igan.dev">igan</a> library, MIT licensed.</p>
-    </footer>
+    <Footer>
+      yuga is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
+        href="https://github.com/igan-project/atmospherics">atmospherics</a
+      >.
+    </Footer>
   </div>
 </StarlightPage>
-
-<script>
-  // NOTE: Picking a package manager switches the command, here and on igan.dev.
-  const root = document.documentElement;
-  const select = (manager: string) => {
-    root.dataset.manager = manager;
-    for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.manager === manager));
-    }
-  };
-
-  select(root.dataset.manager ?? "pnpm");
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
-    button.addEventListener("click", () => {
-      select(button.dataset.manager!);
-      try {
-        localStorage.setItem("igan:manager", button.dataset.manager!);
-      } catch {}
-    });
-  }
-</script>
 
 <script>
   // NOTE: yuga runs live in the clock. Browsers without `Temporal` get the polyfill first.
@@ -217,36 +171,19 @@ const format = "ddd D MMM, HH:mm:ss";
     color: inherit;
   }
 
-  .secondary,
-  .swap a,
-  .foot a {
+  .secondary {
     font-weight: 600;
-    text-decoration-color: var(--igan-magenta);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
 
-  @property --shadow-at {
-    syntax: "<percentage>";
-    inherits: false;
-    initial-value: 60%;
-  }
-
-  /* igan.dev's hero: the logo's magenta ground and its long shadow, cut by the slash. */
+  /* igan.dev's hero (`.igan-hero`): the copy, and yuga running beside it. */
   .hero {
-    position: relative;
-    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
     align-items: center;
     gap: 3rem;
-    padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(6rem, 13vw, 10rem);
-    background: linear-gradient(
-      135deg,
-      var(--igan-magenta) calc(var(--shadow-at) - 0.5px),
-      var(--igan-shadow) calc(var(--shadow-at) + 0.5px)
-    );
-    color: var(--igan-black);
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
   }
 
   .hero-copy {
@@ -274,56 +211,6 @@ const format = "ddd D MMM, HH:mm:ss";
 
   .install {
     max-width: 24rem;
-  }
-
-  .managers {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .managers button {
-    padding: 0.3rem 0.75rem;
-    border: 0;
-    border-radius: 0.5rem 0 0 0;
-    background: transparent;
-    /* NOTE: White, not black: text this small needs 4.5:1, which black on the magenta misses. */
-    color: var(--igan-white);
-    opacity: 0.75;
-    font: 600 0.875rem var(--igan-code);
-    cursor: pointer;
-  }
-
-  .managers button:hover {
-    opacity: 1;
-  }
-
-  .managers button[aria-pressed="true"] {
-    opacity: 1;
-    background: var(--igan-black);
-    color: var(--igan-white);
-  }
-
-  .install pre {
-    margin: 0;
-    padding: 0.85rem 1rem;
-    overflow-x: auto;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    border-radius: 0 0 0.6rem 0;
-    font-family: var(--igan-code);
-    font-size: 0.9375rem;
-  }
-
-  .install pre:not([data-manager="pnpm"]),
-  :global(html[data-manager]) .install pre[data-manager="pnpm"] {
-    display: none;
-  }
-
-  :global(html[data-manager="pnpm"]) .install pre[data-manager="pnpm"],
-  :global(html[data-manager="npm"]) .install pre[data-manager="npm"],
-  :global(html[data-manager="yarn"]) .install pre[data-manager="yarn"],
-  :global(html[data-manager="bun"]) .install pre[data-manager="bun"] {
-    display: block;
   }
 
   .actions {
@@ -380,7 +267,7 @@ const format = "ddd D MMM, HH:mm:ss";
     overflow-x: auto;
     padding-bottom: 1rem;
     border-bottom: 2px solid var(--igan-magenta);
-    color: #a3a3a3;
+    color: var(--igan-gray-3);
     white-space: nowrap;
     line-height: 1.6;
   }
@@ -401,7 +288,7 @@ const format = "ddd D MMM, HH:mm:ss";
   }
 
   .clock dl div + div {
-    border-top: 1px solid #262626;
+    border-top: 1px solid var(--igan-gray-5);
   }
 
   .clock dt {
@@ -422,44 +309,16 @@ const format = "ddd D MMM, HH:mm:ss";
     min-height: 1.55em;
   }
 
-  .slash {
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: clamp(3rem, 9vw, 7rem);
-    fill: var(--igan-black);
-  }
-
   .swap {
-    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 5vw, 4rem);
-  }
-
-  h2 {
-    margin: 0 0 1.5rem;
-    font-family: var(--igan-display);
-    font-weight: 700;
-    font-size: var(--igan-step-3);
-    letter-spacing: -0.03em;
-    color: var(--igan-magenta);
+    padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
   }
 
   .swap pre {
-    max-width: 46rem;
-    margin: 0 0 3.5rem;
-    padding: 1.25rem 1.5rem;
-    overflow-x: auto;
-    border-left: 3px solid var(--igan-magenta);
-    background: #0d0d0d;
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
-    font-family: var(--igan-code);
-    font-size: 0.9375rem;
-    line-height: 1.7;
+    margin-bottom: 3.5rem;
   }
 
   .gone {
-    color: #8a8a8a;
+    color: var(--igan-gray-3);
     text-decoration: line-through;
     text-decoration-color: var(--igan-magenta);
     text-decoration-thickness: 2px;
@@ -485,38 +344,12 @@ const format = "ddd D MMM, HH:mm:ss";
 
   .points p {
     margin: 0;
-    color: #c9c9c9;
+    color: var(--igan-gray-2);
   }
 
   .points code {
     font-family: var(--igan-code);
     font-size: 0.9em;
-  }
-
-  .foot {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
-    border-top: 4px solid var(--igan-magenta);
-    color: var(--igan-blush);
-    font-size: 0.9375rem;
-  }
-
-  .foot p {
-    margin: 0;
-  }
-
-  .igan {
-    display: block;
-    width: 1.75rem;
-    color: var(--igan-magenta);
-  }
-
-  .igan :global(svg) {
-    display: block;
-    width: 100%;
-    height: auto;
   }
 
   @media (max-width: 52rem) {

@@ -4,38 +4,41 @@
  */
 :root,
 :root[data-theme="dark"] {
-  --sl-color-accent-low: #3d0018;
+  --sl-color-accent-low: var(--igan-magenta-low);
   --sl-color-accent: var(--igan-magenta);
   --sl-color-accent-high: var(--igan-blush);
 
-  /* Neutral greys, from the reports page (vitest.igan.dev): no tint against the magenta. */
-  --sl-color-white: #fff;
-  --sl-color-gray-1: #ededed;
-  --sl-color-gray-2: #c9c9c9;
-  --sl-color-gray-3: #a3a3a3;
-  --sl-color-gray-4: #6b6b6b;
-  --sl-color-gray-5: #262626;
-  --sl-color-gray-6: #0d0d0d;
-  --sl-color-black: #000;
+  /* igan's neutral greys: no tint against the magenta. */
+  --sl-color-white: var(--igan-white);
+  --sl-color-gray-1: var(--igan-gray-1);
+  --sl-color-gray-2: var(--igan-gray-2);
+  --sl-color-gray-3: var(--igan-gray-3);
+  --sl-color-gray-4: var(--igan-gray-4);
+  --sl-color-gray-5: var(--igan-gray-5);
+  --sl-color-gray-6: var(--igan-gray-6);
+  --sl-color-black: var(--igan-black);
 
-  --sl-color-bg: #000;
-  --sl-color-bg-nav: #000;
-  --sl-color-bg-sidebar: #000;
-  --sl-color-hairline: #262626;
-  --sl-color-hairline-light: #262626;
-  --sl-color-hairline-shade: #262626;
+  --sl-color-bg: var(--igan-black);
+  --sl-color-bg-nav: var(--igan-black);
+  --sl-color-bg-sidebar: var(--igan-black);
+  --sl-color-hairline: var(--igan-gray-5);
+  --sl-color-hairline-light: var(--igan-gray-5);
+  --sl-color-hairline-shade: var(--igan-gray-5);
 
   --sl-font: var(--igan-text);
   --sl-font-mono: var(--igan-code);
   --sl-text-base: 1.0625rem;
   --sl-line-height: 1.6;
 
-  --sl-color-text-accent: #ff4d8d;
+  --sl-color-text-accent: var(--igan-pink);
   --sl-color-text-invert: var(--igan-white);
 }
 
-/* Headings are the logo's type. */
-.sl-markdown-content :is(h1, h2, h3, h4),
+/*
+ * Headings are the logo's type. NOTE: Not in `.not-content` blocks (the front page), whose headings
+ * are igan's own (`.igan-section-title`).
+ */
+.sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)),
 h1#_top {
   font-family: var(--igan-display);
   letter-spacing: -0.025em;
@@ -47,12 +50,12 @@ h1#_top {
   font-size: clamp(2rem, 5vw, 3rem);
 }
 
-.sl-markdown-content h2 {
+.sl-markdown-content h2:not(:where(.not-content *)) {
   font-weight: 700;
   font-size: 1.6rem;
 }
 
-.sl-markdown-content h3 {
+.sl-markdown-content h3:not(:where(.not-content *)) {
   font-weight: 600;
   font-size: 1.2rem;
 }
@@ -72,6 +75,11 @@ header .social-icons::after {
  */
 :root:not([data-has-sidebar]) header .right-group {
   display: flex;
+}
+
+/* Without a sidebar to line up with, the bar lines up with the page, as igan.dev's does. */
+:root:not([data-has-sidebar]) {
+  --sl-nav-pad-x: var(--igan-gutter);
 }
 
 /* On a phone the front page's hero is the name, so the header keeps only the mark. */
@@ -158,7 +166,7 @@ header .social-icons::after {
 .starlight-aside--tip {
   --sl-color-asides-text-accent: var(--igan-blush);
   --sl-color-asides-border: var(--igan-magenta);
-  background: #1a0009;
+  background: var(--igan-magenta-dim);
 }
 
 .starlight-aside__title {
@@ -238,30 +246,6 @@ nav.sidebar button.sl-menu-button {
 
 nav.sidebar button.sl-menu-button:has(~ :popover-open) {
   background: var(--sl-color-gray-5);
-}
-
-/* Scrollbars in the theme: a thin magenta thumb on black, the page's and every block's. */
-:root {
-  scrollbar-color: var(--igan-magenta) var(--sl-color-black);
-  scrollbar-width: thin;
-}
-
-/* NOTE: For browsers without `scrollbar-color` (Safari before 26), which ignore it otherwise. */
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar {
-    width: 0.5rem;
-    height: 0.5rem;
-    background: var(--sl-color-black);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--igan-magenta);
-  }
-}
-
-::selection {
-  background: var(--igan-magenta);
-  color: var(--igan-white);
 }
 
 /*
@@ -364,4 +348,9 @@ starlight-tabs [role="tab"] {
     padding: 0.35rem 0.75rem 0.35rem 0;
     vertical-align: top;
   }
+}
+
+/* The 404 page's title, in magenta as on vitest.igan.dev's. */
+:root:has(.not-found) h1#_top {
+  color: var(--igan-magenta);
 }

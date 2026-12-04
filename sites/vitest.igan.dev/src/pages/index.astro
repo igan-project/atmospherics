@@ -5,19 +5,13 @@
  * the magenta hero with its long shadow and slash, pieces of the logo for the packages.
  */
 import "@igan/theme/theme.css";
-import mark from "@igan/theme/mark.svg?raw";
-
-const manager = `try {
-  const manager = localStorage.getItem("igan:manager");
-  if (manager) document.documentElement.dataset.manager = manager;
-} catch {}`;
-
-const managers = [
-  { name: "pnpm", command: "pnpm add -D @igan/vitest-report" },
-  { name: "npm", command: "npm install -D @igan/vitest-report" },
-  { name: "yarn", command: "yarn add -D @igan/vitest-report" },
-  { name: "bun", command: "bun add -d @igan/vitest-report" },
-];
+import "@igan/theme/page.css";
+import Bar from "@igan/theme/components/Bar.astro";
+import Footer from "@igan/theme/components/Footer.astro";
+import Install from "@igan/theme/components/Install.astro";
+import Preload from "@igan/theme/components/Preload.astro";
+import Run from "@igan/theme/components/Run.astro";
+import Slash from "@igan/theme/components/Slash.astro";
 
 const links = [
   { label: "README", href: "https://github.com/igan-project/vitest-report#readme" },
@@ -25,13 +19,12 @@ const links = [
   { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
 ];
 
-// NOTE: Real files and counts from yuga's report (https://vitest.igan.dev/yuga/), and the README's
-// example headline.
+// NOTE: Real files and counts, and the headline, from yuga's report of 4 December 2026
+// (https://vitest.igan.dev/yuga/): the same files as igan.dev's card.
 const files = [
   { name: "tests/unit/dst.test.ts", tests: 28 },
   { name: "tests/unit/iso.test.ts", tests: 26 },
   { name: "tests/unit/min-max.test.ts", tests: 29 },
-  { name: "tests/unit/format.test.ts", tests: 41 },
 ];
 
 // NOTE: Every package that publishes its reports here, at `/<path>/` (main's latest) and
@@ -69,6 +62,11 @@ export default defineConfig({
     reporters: ["default", vitestReport()],
   },
 });`;
+
+const site = "https://vitest.igan.dev";
+const title = "vitest-report: tests, benchmarks and size of every commit";
+const description =
+  "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page, and the reports igan's libraries publish with it.";
 ---
 
 <!doctype html>
@@ -77,27 +75,23 @@ export default defineConfig({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <script is:inline set:html={manager} />
+    <Preload />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>igan reports: tests, benchmarks and size of every commit</title>
-    <meta
-      name="description"
-      content="The test, benchmark and bundle size reports of igan's packages, from every commit, made with @igan/vitest-report."
-    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`${site}/`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={`${site}/`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <header class="bar">
-      <a class="site-title" href="/">
-        <span class="name">reports</span>
-        <span class="by" set:html={mark} aria-label="by igan" role="img" />
-      </a>
-      <nav aria-label="vitest-report">
-        {links.map(({ label, href }) => <a href={href}>{label}</a>)}
-      </nav>
-    </header>
+    <Bar name="vitest-report" label="vitest-report" links={links} compact />
 
     <main>
-      <section class="hero">
+      <section class="hero igan-hero">
         <div class="hero-copy">
           <h1>vitest-report</h1>
           <p class="lede">
@@ -107,47 +101,20 @@ export default defineConfig({
           </p>
 
           <div class="install">
-            <div class="managers" role="group" aria-label="Package manager">
-              {
-                managers.map(({ name }) => (
-                  <button type="button" data-manager={name}>
-                    {name}
-                  </button>
-                ))
-              }
-            </div>
-            {
-              managers.map(({ name, command }) => (
-                <pre data-manager={name} tabindex="0"><code>{command}</code></pre>
-              ))
-            }
+            <Install pkg="@igan/vitest-report" dev />
           </div>
         </div>
 
         <figure class="run igan-piece" aria-label="A report's headline and test files">
-          <figcaption>2,414 tests passing. Fastest in 136 of 177 benchmarks. 5.91 kB brotli.</figcaption>
-          {
-            files.map((file) => (
-              <div class="file">
-                <span class="file-name">{file.name}</span>
-                <span class="squares" aria-hidden="true">
-                  {Array.from({ length: file.tests }, () => (
-                    <i />
-                  ))}
-                </span>
-                <span class="file-count">{file.tests}</span>
-              </div>
-            ))
-          }
+          <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
+          <Run files={files} stack />
         </figure>
 
-        <svg class="slash" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-          <polygon points="0,100 1000,14 1000,100"></polygon>
-        </svg>
+        <Slash />
       </section>
 
       <section class="packages" aria-labelledby="packages">
-        <h2 id="packages">The reports</h2>
+        <h2 id="packages" class="igan-section-title">The reports</h2>
         <p class="note">
           Each page is main's latest run. Add a commit's hash for that commit's, from the last 30
           days: <code>/yuga/&lt;sha&gt;/</code>.
@@ -155,11 +122,11 @@ export default defineConfig({
         <ul>
           {
             packages.map((entry) => (
-              <li class="package">
-                <div class="igan-piece face">
+              <li class="igan-lift">
+                <div class="igan-piece igan-card">
                   <h3>{entry.name}</h3>
-                  <p class="package-id">{entry.package}</p>
-                  <p class="summary">{entry.summary}</p>
+                  <p class="igan-card-id">{entry.package}</p>
+                  <p>{entry.summary}</p>
                   <nav aria-label={`${entry.name} links`}>
                     <a href={`/${entry.path}/`}>REPORT</a>
                     {entry.links.map(({ label, href }) => (
@@ -174,156 +141,32 @@ export default defineConfig({
       </section>
 
       <section class="use" aria-labelledby="use">
-        <h2 id="use">Use it</h2>
-        <pre tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
+        <h2 id="use" class="igan-section-title">Use it</h2>
+        <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
         <p>
           Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
+            class="igan-link"
             href="https://github.com/igan-project/vitest-report#readme">README</a
           > covers benchmarks, profiles, bundle size and publishing the page from CI.
         </p>
       </section>
     </main>
 
-    <footer class="foot">
-      <span class="igan" set:html={mark} aria-hidden="true"></span>
-      <p>
-        vitest-report is an <a href="https://igan.dev">igan</a> package, MIT licensed. The sites live
-        in <a href="https://github.com/igan-project/atmospherics">atmospherics</a>.
-      </p>
-    </footer>
+    <Footer>
+      vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
+        href="https://github.com/igan-project/atmospherics">atmospherics</a
+      >.
+    </Footer>
   </body>
 </html>
 
-<script>
-  // NOTE: Picking a package manager switches the install command and is remembered (igan.dev and
-  // yuga.igan.dev share it). The CSS shows the command of `<html data-manager>` (pnpm when unset).
-  const root = document.documentElement;
-  const select = (manager: string) => {
-    root.dataset.manager = manager;
-    for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.manager === manager));
-    }
-  };
-
-  select(root.dataset.manager ?? "pnpm");
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>(".managers button")) {
-    button.addEventListener("click", () => {
-      select(button.dataset.manager!);
-      try {
-        localStorage.setItem("igan:manager", button.dataset.manager!);
-      } catch {}
-    });
-  }
-</script>
-
 <style>
-  :global(*),
-  :global(*::before),
-  :global(*::after) {
-    box-sizing: border-box;
-  }
-
-  :global(html) {
-    scrollbar-color: var(--igan-magenta) var(--igan-black);
-    scrollbar-width: thin;
-  }
-
-  :global(body) {
-    margin: 0;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    font-family: var(--igan-text);
-    font-size: var(--igan-step-0);
-    line-height: 1.55;
-  }
-
-  :global(::selection) {
-    background: var(--igan-magenta);
-    color: var(--igan-white);
-  }
-
-  a {
-    color: inherit;
-  }
-
-  /* yuga.igan.dev's top bar: the name in the logo's type with igan's mark, links underlined in magenta. */
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    height: 4rem;
-    padding: 0 clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .site-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-  }
-
-  .name {
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-
-  .by,
-  .igan {
-    display: block;
-    width: 1.5rem;
-    color: var(--igan-magenta);
-    line-height: 0;
-  }
-
-  .by :global(svg),
-  .igan :global(svg) {
-    width: 100%;
-    height: auto;
-  }
-
-  .bar nav {
-    display: flex;
-    gap: 1.25rem;
-  }
-
-  .bar nav a {
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  .bar nav a:hover {
-    color: var(--igan-magenta);
-  }
-
-  @property --shadow-at {
-    syntax: "<percentage>";
-    inherits: false;
-    initial-value: 60%;
-  }
-
-  /* igan.dev's hero: the logo's magenta ground and its long shadow, cut by the slash. */
   .hero {
-    position: relative;
-    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
     align-items: center;
     gap: 3rem;
-    padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(6rem, 13vw, 10rem);
-    background: linear-gradient(
-      135deg,
-      var(--igan-magenta) calc(var(--shadow-at) - 0.5px),
-      var(--igan-shadow) calc(var(--shadow-at) + 0.5px)
-    );
-    color: var(--igan-black);
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
   }
 
   .hero-copy {
@@ -354,61 +197,7 @@ export default defineConfig({
     max-width: 26rem;
   }
 
-  .managers {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  /* White, not black: text this small needs 4.5:1, which black on the magenta misses. */
-  .managers button {
-    padding: 0.3rem 0.75rem;
-    border: 0;
-    border-radius: 0.5rem 0 0 0;
-    background: transparent;
-    color: var(--igan-white);
-    opacity: 0.75;
-    font: 600 0.875rem var(--igan-code);
-    cursor: pointer;
-  }
-
-  .managers button:hover {
-    opacity: 1;
-  }
-
-  .managers button[aria-pressed="true"] {
-    opacity: 1;
-    background: var(--igan-black);
-  }
-
-  .install pre {
-    margin: 0;
-    padding: 0.85rem 1rem;
-    overflow-x: auto;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    border-radius: 0 0 0.6rem 0;
-    font: 0.9375rem var(--igan-code);
-  }
-
-  .install pre:not([data-manager="pnpm"]) {
-    display: none;
-  }
-
-  :global(html[data-manager]) .install pre[data-manager="pnpm"] {
-    display: none;
-  }
-
-  :global(html[data-manager="pnpm"]) .install pre[data-manager="pnpm"],
-  :global(html[data-manager="npm"]) .install pre[data-manager="npm"],
-  :global(html[data-manager="yarn"]) .install pre[data-manager="yarn"],
-  :global(html[data-manager="bun"]) .install pre[data-manager="bun"] {
-    display: block;
-  }
-
-  /*
-   * A report in miniature, a piece of the logo: its headline, then a row per file with a square per
-   * test, green as in the report.
-   */
+  /* A report in miniature, a piece of the logo: its headline, then the run. */
   .run {
     --igan-radius: 1.25rem;
     position: relative;
@@ -416,7 +205,6 @@ export default defineConfig({
     margin: 0;
     padding: 1.75rem 2rem 2rem;
     background: var(--igan-black);
-    color: #a3a3a3;
     font-size: 0.8125rem;
   }
 
@@ -431,71 +219,20 @@ export default defineConfig({
     line-height: 1.35;
   }
 
-  .file {
-    display: grid;
-    grid-template-columns: minmax(0, 11rem) 1fr 1.5rem;
-    align-items: center;
-    gap: 0.75rem;
+  .run :global(.file) {
     padding: 0.55rem 0;
-    font-family: var(--igan-code);
-  }
-
-  .file + .file {
-    border-top: 1px solid #262626;
-  }
-
-  .file-name {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .file-count {
-    text-align: right;
-  }
-
-  .squares {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
-  .squares i {
-    width: 7px;
-    height: 7px;
-    border-radius: 1px;
-    background: #3ccf8e;
-  }
-
-  .slash {
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: clamp(3rem, 9vw, 7rem);
-    fill: var(--igan-black);
   }
 
   .packages,
   .use {
-    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 5vw, 4rem);
-  }
-
-  h2 {
-    margin: 0 0 1rem;
-    font-family: var(--igan-display);
-    font-weight: 700;
-    font-size: var(--igan-step-3);
-    letter-spacing: -0.03em;
-    color: var(--igan-magenta);
+    padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
   }
 
   .note,
   .use p {
     max-width: 46rem;
     margin: 0 0 2rem;
-    color: #c9c9c9;
+    color: var(--igan-gray-2);
   }
 
   :is(.note, .use p) code {
@@ -503,14 +240,6 @@ export default defineConfig({
     font: 0.9375rem var(--igan-code);
   }
 
-  .use a {
-    font-weight: 600;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  /* igan.dev's library grid. */
   .packages ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
@@ -520,141 +249,13 @@ export default defineConfig({
     list-style: none;
   }
 
-  /*
-   * A package is a piece of the logo, as igan.dev's libraries are. Pointing at it lifts it along the
-   * slash and leaves its long shadow behind, in the shadow's magenta.
-   */
-  .package {
-    position: relative;
-    display: grid;
-  }
-
-  .package::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--igan-shadow);
-    border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
-    clip-path: var(--igan-piece-clip);
-  }
-
-  /* The links sit at the bottom, so they line up across cards of different heights. */
-  .face {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    padding: 2rem 2.25rem 2.25rem;
-    background: var(--igan-magenta);
-    color: var(--igan-black);
-  }
-
-  .package:hover .face,
-  .package:focus-within .face {
-    translate: -0.6rem -0.6rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .face {
-      transition: translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-  }
-
-  .face h3 {
-    margin: 0;
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: clamp(1.75rem, 7vw, var(--igan-step-3));
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
-  .package-id {
-    margin: 0.25rem 0 1rem;
-    font: 0.9375rem var(--igan-code);
-  }
-
-  .summary {
-    max-width: 38rem;
-    margin: 0 0 1.25rem;
-    color: var(--igan-white);
-  }
-
-  .face nav {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .face nav a {
-    font-weight: 600;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  .face nav a:hover {
-    color: var(--igan-white);
-  }
-
-  /* The docs' code blocks: a magenta edge, the top right corner cut. */
   .use pre {
-    max-width: 46rem;
-    margin: 0 0 1.5rem;
-    padding: 1.25rem 1.5rem;
-    overflow-x: auto;
-    border-left: 3px solid var(--igan-magenta);
-    background: #0d0d0d;
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
-    font: 0.9375rem/1.6 var(--igan-code);
-  }
-
-  .foot {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
-    border-top: 4px solid var(--igan-magenta);
-    color: var(--igan-blush);
-    font-size: 0.9375rem;
-  }
-
-  .foot p {
-    margin: 0;
-  }
-
-  .foot a {
-    font-weight: 600;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    margin-bottom: 1.5rem;
   }
 
   @media (max-width: 56rem) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .file {
-      grid-template-columns: minmax(0, 1fr) 1.5rem;
-    }
-
-    .squares {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-
-    .bar nav {
-      gap: 0.9rem;
-    }
-
-    .bar nav a {
-      font-size: 0.85rem;
-    }
-
-    .name {
-      display: none;
     }
   }
 </style>

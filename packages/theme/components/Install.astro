@@ -1,0 +1,117 @@
+---
+/*
+ * A package's install command in each package manager, under tabs to pick one. The pick is shared by
+ * every igan site (localStorage `igan:manager`) and set on `<html data-manager>` before this paints;
+ * pnpm until a visitor picks another, and without scripts.
+ */
+interface Props {
+  pkg: string;
+  /** A tool installed as a dev dependency. */
+  dev?: boolean;
+}
+
+const { pkg, dev = false } = Astro.props;
+
+const managers = [
+  { name: "pnpm", add: dev ? "pnpm add -D" : "pnpm add" },
+  { name: "npm", add: dev ? "npm install -D" : "npm install" },
+  { name: "yarn", add: dev ? "yarn add -D" : "yarn add" },
+  { name: "bun", add: dev ? "bun add -d" : "bun add" },
+];
+---
+
+<script is:inline>
+  try {
+    const manager = localStorage.getItem("igan:manager");
+    if (manager) document.documentElement.dataset.manager = manager;
+  } catch {}
+</script>
+
+<div class="igan-install">
+  <div class="managers" role="group" aria-label="Package manager">
+    {
+      managers.map(({ name }) => (
+        <button type="button" data-manager={name}>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  {
+    managers.map(({ name, add }) => (
+      <pre data-manager={name} tabindex="0"><code>{`${add} ${pkg}`}</code></pre>
+    ))
+  }
+</div>
+
+<script>
+  const root = document.documentElement;
+  const select = (manager: string) => {
+    root.dataset.manager = manager;
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.manager === manager));
+    }
+  };
+
+  select(root.dataset.manager ?? "pnpm");
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button")) {
+    button.addEventListener("click", () => {
+      select(button.dataset.manager!);
+      try {
+        localStorage.setItem("igan:manager", button.dataset.manager!);
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .managers {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  /* White, not black: text this small needs 4.5:1, which black on the magenta misses. */
+  .managers button {
+    padding: 0.3rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem 0 0 0;
+    background: transparent;
+    color: var(--igan-white);
+    opacity: 0.75;
+    font: 600 0.875rem var(--igan-code);
+    cursor: pointer;
+  }
+
+  .managers button:hover {
+    opacity: 1;
+  }
+
+  /* The picked one joins the command below it, like a tab. */
+  .managers button[aria-pressed="true"] {
+    opacity: 1;
+    background: var(--igan-black);
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    border-radius: 0 0 0.6rem 0;
+    background: var(--igan-black);
+    color: var(--igan-white);
+    font: 0.9375rem var(--igan-code);
+  }
+
+  pre:not([data-manager="pnpm"]),
+  :global(html[data-manager]) pre[data-manager="pnpm"] {
+    display: none;
+  }
+
+  :global(html[data-manager="pnpm"]) pre[data-manager="pnpm"],
+  :global(html[data-manager="npm"]) pre[data-manager="npm"],
+  :global(html[data-manager="yarn"]) pre[data-manager="yarn"],
+  :global(html[data-manager="bun"]) pre[data-manager="bun"] {
+    display: block;
+  }
+</style>

@@ -32,6 +32,12 @@ export default defineConfig({
       description:
         "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in.",
       favicon: "/favicon.svg",
+      // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
+      head: [
+        { tag: "meta", attrs: { name: "theme-color", content: "#000000" } },
+        { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
+        { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+      ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
       customCss: ["@igan/theme/theme.css", "./src/styles/yuga.css"],
@@ -41,6 +47,7 @@ export default defineConfig({
         ThemeSelect: "./src/components/Empty.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
+        Head: "./src/components/Head.astro",
       },
       expressiveCode: {
         themes: ["github-dark-default"],
@@ -49,6 +56,8 @@ export default defineConfig({
           borderColor: "transparent",
           codeFontFamily: "var(--igan-code)",
           uiFontFamily: "var(--igan-code)",
+          // NOTE: Colours, not igan's variables: expressive-code works out contrast from them. They
+          // are `--igan-gray-6` and `--igan-black`.
           codeBackground: "#0d0d0d",
           frames: {
             editorBackground: "#0d0d0d",

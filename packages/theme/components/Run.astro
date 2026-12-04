@@ -1,0 +1,103 @@
+---
+/*
+ * A test run the way vitest-report draws one: a row per file, a square per test, green when passing.
+ * Now and then one fails and passes again (not with reduced motion, and not while out of sight). The
+ * box around it is the page's.
+ */
+interface Props {
+  files: { name: string; tests: number }[];
+  /** On a phone, the squares go under the file's name. */
+  stack?: boolean;
+}
+
+const { files, stack = false } = Astro.props;
+---
+
+<div class:list={["igan-run", { stack }]}>
+  {
+    files.map((file) => (
+      <div class="file">
+        <span class="name">{file.name}</span>
+        <span class="squares" aria-hidden="true">
+          {Array.from({ length: file.tests }, () => (
+            <i />
+          ))}
+        </span>
+        <span class="count">{file.tests}</span>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const squares = [...document.querySelectorAll<HTMLElement>(".igan-run .squares i")];
+
+  if (squares.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => {
+      if (document.hidden || document.querySelectorAll(".igan-run .squares i.fail").length >= 2) return;
+
+      const square = squares[Math.floor(Math.random() * squares.length)]!;
+
+      square.classList.add("fail");
+      setTimeout(() => square.classList.remove("fail"), 1400);
+    }, 700);
+  }
+</script>
+
+<style>
+  .file {
+    display: grid;
+    /* NOTE: The name gives way first, at most 40% of a narrow run: the squares are the point. */
+    grid-template-columns: minmax(0, min(11rem, 40%)) 1fr 1.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3em 0;
+    color: var(--igan-gray-3);
+    font-family: var(--igan-code);
+    line-height: 1.2;
+  }
+
+  .file + .file {
+    border-top: 1px solid var(--igan-gray-5);
+  }
+
+  .name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .count {
+    text-align: right;
+  }
+
+  /* One row of squares, cut at the edge: a run, not a count. */
+  .squares {
+    display: flex;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .squares i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--igan-pass);
+  }
+
+  .squares i:global(.fail) {
+    background: var(--igan-fail);
+  }
+
+  @media (max-width: 30rem) {
+    .stack .file {
+      grid-template-columns: minmax(0, 1fr) 1.5rem;
+    }
+
+    .stack .squares {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>
