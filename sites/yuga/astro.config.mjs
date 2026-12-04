@@ -40,12 +40,12 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
-      customCss: ["@igan/theme/theme.css", "./src/styles/yuga.css"],
+      customCss: ["@igan/theme/theme.css", "@igan/theme/starlight.css", "./src/styles/yuga.css"],
       // NOTE: The igan look is dark only, so the theme picker is gone and the page is always dark.
       components: {
-        ThemeProvider: "./src/components/ThemeProvider.astro",
-        ThemeSelect: "./src/components/Empty.astro",
-        SiteTitle: "./src/components/SiteTitle.astro",
+        ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
+        ThemeSelect: "@igan/theme/components/starlight/Empty.astro",
+        SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",
       },

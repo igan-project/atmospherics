@@ -1,0 +1,13 @@
+---
+// NOTE: Replaces Starlight's social icons on the docs pages: the front page's links (see
+// `@igan/theme/components/starlight/Links.astro`), with DOCS marked.
+import Links from "@igan/theme/components/starlight/Links.astro";
+
+const links = [
+  { label: "DOCS", href: "/docs/", current: true },
+  { label: "METRICS", href: "/vitest-report/", wide: true },
+  { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
+];
+---
+
+<Links label="vitest-report" links={links} />

@@ -14,6 +14,7 @@ import Run from "@igan/theme/components/Run.astro";
 import Slash from "@igan/theme/components/Slash.astro";
 
 const links = [
+  { label: "DOCS", href: "/docs/" },
   { label: "METRICS", href: "/vitest-report/" },
   { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
   { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
@@ -48,7 +49,7 @@ const packages = [
     path: "vitest-report",
     summary: "The reporter behind these pages, reporting on its own tests.",
     links: [
-      { label: "DOCS", href: "https://vitest.igan.dev" },
+      { label: "DOCS", href: "/docs/" },
       { label: "METRICS", href: "/vitest-report/" },
       { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
     ],
@@ -147,8 +148,11 @@ const description =
         <p>
           Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
             class="igan-link"
-            href="https://github.com/igan-project/vitest-report#readme">README</a
-          > covers benchmarks, profiles, bundle size and publishing the page from CI.
+            href="/docs/">docs</a
+          > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
+            class="igan-link"
+            href="/docs/ci/">publishing the page from CI</a
+          >.
         </p>
       </section>
     </main>
