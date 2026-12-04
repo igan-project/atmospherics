@@ -1,0 +1,71 @@
+---
+/*
+ * Replaces Starlight's social icons on an igan docs site: the site's links, set like the other igan
+ * sites' bars (Bar.astro), with the section the page is in marked. Each site passes its own from its
+ * SiteLinks.astro override. A `wide` link leaves the header on a phone (it's in the docs menu).
+ */
+interface Props {
+  label: string;
+  links: { label: string; href: string; current?: boolean; wide?: boolean }[];
+}
+
+const { label, links } = Astro.props;
+---
+
+<nav aria-label={label}>
+  {
+    links.map(({ label, href, current, wide }) => (
+      <a href={href} class:list={{ wide }} aria-current={current ? "true" : undefined}>
+        {label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  a {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: var(--igan-magenta);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  a[aria-current] {
+    text-decoration-thickness: 5px;
+  }
+
+  /* Pointing at a link thickens its underline to the current section's weight. */
+  a:is(:hover, :focus-visible) {
+    color: var(--igan-magenta);
+    text-decoration-thickness: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
+    }
+  }
+
+  /* NOTE: On a phone the header holds the mark, search and three links: the `wide` ones stay in the docs menu. */
+  @media (max-width: 30rem) {
+    nav {
+      gap: 0.9rem;
+    }
+
+    a {
+      font-size: 0.85rem;
+    }
+
+    :global(header) .wide {
+      display: none;
+    }
+  }
+</style>

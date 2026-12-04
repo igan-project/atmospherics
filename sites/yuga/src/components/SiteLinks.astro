@@ -1,6 +1,8 @@
 ---
-// NOTE: Replaces Starlight's social icons: the same links on the front page and every docs page, set
-// like the other igan sites' bars (`@igan/theme/components/Bar.astro`). The section the page is in is marked.
+// NOTE: Replaces Starlight's social icons: the same links on the front page and every docs page (see
+// `@igan/theme/components/starlight/Links.astro`). The section the page is in is marked.
+import Links from "@igan/theme/components/starlight/Links.astro";
+
 const path = Astro.url.pathname;
 const links = [
   { label: "DOCS", href: "/start/install/", current: path !== "/" && !path.startsWith("/reference/") },
@@ -10,60 +12,4 @@ const links = [
 ];
 ---
 
-<nav aria-label="yuga">
-  {
-    links.map(({ label, href, current, wide }) => (
-      <a href={href} class:list={{ wide }} aria-current={current ? "true" : undefined}>
-        {label}
-      </a>
-    ))
-  }
-</nav>
-
-<style>
-  nav {
-    display: flex;
-    gap: 1.25rem;
-  }
-
-  a {
-    color: var(--sl-color-white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: underline;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  a[aria-current] {
-    text-decoration-thickness: 5px;
-  }
-
-  /* Pointing at a link thickens its underline to the current section's weight. */
-  a:is(:hover, :focus-visible) {
-    color: var(--igan-magenta);
-    text-decoration-thickness: 5px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    a {
-      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
-    }
-  }
-
-  /* NOTE: On a phone the header holds the mark, search and three links, METRICS stays in the docs menu. */
-  @media (max-width: 30rem) {
-    nav {
-      gap: 0.9rem;
-    }
-
-    a {
-      font-size: 0.85rem;
-    }
-
-    :global(header) .wide {
-      display: none;
-    }
-  }
-</style>
+<Links label="yuga" links={links} />

@@ -1,12 +1,13 @@
 ---
-// NOTE: yuga's name in the header, set in the logo's type, with igan's mark: yuga is an igan library.
-import Mark from "@igan/theme/components/Mark.astro";
+// NOTE: Replaces Starlight's site title: the library's name (Starlight's `title`) in the logo's type,
+// with igan's mark, as every igan library's docs have it.
+import Mark from "../Mark.astro";
 
-const base = import.meta.env.BASE_URL;
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
-<a class="site-title igan-split" href={base}>
-  <span class="name">yuga</span>
+<a class="site-title igan-split" href={siteTitleHref}>
+  <span class="name">{siteTitle}</span>
   <Mark class="by" label="by igan" />
 </a>
 
