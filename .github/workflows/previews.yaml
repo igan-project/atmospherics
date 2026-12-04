@@ -1,0 +1,41 @@
+name: Previews 🔗
+# NOTE: Workers Builds deploys a Worker Preview of every site for each branch (see
+# `plans/hosting.md`), but its checks only link to the dashboard. This puts the previews' URLs on the
+# pull request, in one comment.
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    # NOTE: Workers Builds doesn't build branches from forks, so they have no previews.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Comment 💬
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # The preview's name is the branch's, lowercased, every run of other characters a dash:
+          # `feat/motion` is `feat-motion`.
+          name=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+          marker='<!-- previews -->'
+          body="$marker
+          **Previews** of \`$BRANCH\`, live once each site's Workers Builds check passes:
+
+          | Site | Preview |
+          | - | - |
+          | igan.dev | https://$name.preview.igan.dev |
+          | yuga.igan.dev | https://$name.yuga.igan.dev |
+          | vitest.igan.dev | https://$name.vitest.igan.dev |"
+
+          # NOTE: A branch's name, so its previews', doesn't change: a reopened pull request keeps its comment.
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[].body' | grep -qF "$marker"; then
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+          fi
