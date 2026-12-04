@@ -31,12 +31,14 @@ every Worker deploys the same way:
 | --- | --- |
 | Build command | `pnpm --filter <site> build` |
 | Deploy command | `pnpm --filter <site> run deploy` (`wrangler deploy`) |
-| Preview command (non-production branches) | `pnpm --filter <site> run deploy:preview` (`wrangler preview`) |
+| Preview command (non-production branches) | `cd sites/<site> && npx wrangler preview` |
 | Root directory | The repository's root |
 
 Every other branch's build is a [Worker Preview](https://developers.cloudflare.com/workers/previews/):
-`wrangler preview` deploys it at a URL named after its branch, which `.github/workflows/previews.yaml` posts on the pull
-request. The custom domains are in each `wrangler.jsonc` (`routes`), with previews under them:
+`wrangler preview` deploys it at a URL named after its branch, and Workers Builds comments its
+URLs on the pull request. The Preview command calls `npx wrangler preview` itself: behind a `pnpm` script, the comment
+had no URLs.
+The custom domains are in each `wrangler.jsonc` (`routes`), with previews under them:
 
 | Site | Preview of a branch |
 | --- | --- |

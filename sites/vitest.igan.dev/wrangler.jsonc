@@ -1,7 +1,7 @@
 // vitest.igan.dev on Cloudflare Workers: the front page as static files, and every package's reports
 // from the `igan-reports` R2 bucket (see `worker/index.ts` and `plans/hosting.md`). Workers Builds
 // runs `pnpm --filter vitest.igan.dev build`, then `pnpm --filter vitest.igan.dev run deploy` on `main`
-// and `pnpm --filter vitest.igan.dev run deploy:preview` on other branches.
+// and `cd sites/vitest.igan.dev && npx wrangler preview` on other branches.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "igan-reports",
