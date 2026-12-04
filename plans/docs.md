@@ -8,7 +8,7 @@ One look and one repository (this one) for every igan site. `igan.dev` is about 
 | --- | --- | --- | --- |
 | igan | `igan.dev` | Landing page (`sites/igan.dev`) | Astro |
 | yuga | `yuga.igan.dev` | Docs (`sites/yuga`) | Astro + Starlight |
-| vitest-report and reports | `vitest.igan.dev` | Front page and vitest-report's docs at `/docs/` (`sites/vitest.igan.dev`); every package's reports from R2 ([`hosting.md`](hosting.md)) | Astro + Starlight, `@igan/vitest-report` |
+| vitest-report and reports | `vitest.igan.dev` | Front page and vitest-report's docs at `/docs/` and API reference at `/reference/` (`sites/vitest.igan.dev`); every package's reports from R2 ([`hosting.md`](hosting.md)) | Astro + Starlight, `@igan/vitest-report` |
 
 Every site imports `@igan/theme` (`packages/theme`): the palette, type, the mark and the logo's piece shape. Docs on Starlight also share `starlight.css` and the overrides in `components/starlight/` (the title, the header's links, dark only). A library's docs change nothing in the theme, they only add their own content.
 

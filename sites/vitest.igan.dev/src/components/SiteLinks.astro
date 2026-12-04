@@ -1,10 +1,11 @@
 ---
-// NOTE: Replaces Starlight's social icons on the docs pages: the front page's links (see
-// `@igan/theme/components/starlight/Links.astro`), with DOCS marked.
+// NOTE: Replaces Starlight's social icons: the same links on the front page and every docs page (see
+// `@igan/theme/components/starlight/Links.astro`), with DOCS marked in the docs.
 import Links from "@igan/theme/components/starlight/Links.astro";
 
 const links = [
-  { label: "DOCS", href: "/docs/", current: true },
+  { label: "DOCS", href: "/docs/", current: Astro.url.pathname.startsWith("/docs/") },
+  { label: "API", href: "/reference/", current: Astro.url.pathname.startsWith("/reference/") },
   { label: "METRICS", href: "/vitest-report/", wide: true },
   { label: "GITHUB", href: "https://github.com/igan-project/vitest-report" },
 ];

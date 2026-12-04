@@ -1,12 +1,27 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import { createStarlightTypeDocPlugin } from "starlight-typedoc";
+
+const [typeDoc] = createStarlightTypeDocPlugin();
+
+// NOTE: The API reference's sidebar, as yuga.igan.dev's: the main entry, then the others by name.
+const reference = {
+  label: "API reference",
+  collapsed: true,
+  items: [
+    { label: "@igan/vitest-report", link: "/reference/" },
+    { label: "size", link: "/reference/size/" },
+    { label: "profiler", link: "/reference/profiler/" },
+  ],
+};
+const dist = "node_modules/@igan/vitest-report/dist";
 
 export default defineConfig({
   site: "https://vitest.igan.dev",
   integrations: [
     // NOTE: vitest-report's docs, at `/docs/…` (src/content/docs/docs/). The Worker serves every other
     // path as a package's reports (`/<package>/…`), but static files are served before it runs, so
-    // `/docs/` is never a package's. The front page and 404 page are the site's own (src/pages/).
+    // `/docs/` and `/reference/` are never a package's. The front page and 404 page are the site's own (src/pages/).
     starlight({
       title: "vitest-report",
       description:
@@ -50,7 +65,36 @@ export default defineConfig({
           },
         },
       },
-      sidebar: ["docs", "docs/profiles", "docs/options", "docs/cli", "docs/ci", "docs/data"],
+      // NOTE: The API reference, from the published package's declarations, as yuga.igan.dev's is: a
+      // page per entry point (`@igan/vitest-report`, `/size`, `/profiler`; `/schema` only re-exports the
+      // main entry's data types).
+      plugins: [
+        typeDoc({
+          entryPoints: [`${dist}/index.d.ts`, `${dist}/size.d.ts`, `${dist}/profiler.d.ts`],
+          tsconfig: "./tsconfig.typedoc.json",
+          output: "reference",
+          typeDoc: {
+            skipErrorChecking: true,
+            entryFileName: "index.md",
+            outputFileStrategy: "modules",
+            disableSources: true,
+            hideBreadcrumbs: true,
+            hidePageHeader: true,
+            useCodeBlocks: true,
+            parametersFormat: "table",
+            interfacePropertiesFormat: "table",
+            classPropertiesFormat: "table",
+            typeDeclarationFormat: "table",
+            propertyMembersFormat: "table",
+            enumMembersFormat: "table",
+            indexFormat: "table",
+            expandParameters: false,
+            entryModule: "@igan/vitest-report",
+            plugin: ["./scripts/typedoc-import-names.mjs"],
+          },
+        }),
+      ],
+      sidebar: ["docs", "docs/profiles", "docs/cli", "docs/ci", reference],
     }),
   ],
 });

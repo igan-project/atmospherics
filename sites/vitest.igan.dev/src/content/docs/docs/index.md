@@ -64,3 +64,7 @@ The page has a flame graph of every benchmark with a [profiling pass](/docs/prof
 Vitest 5 runs benchmarks as tests in a benchmark project (`<project> (bench)`, created for `vitest bench` or `benchmark.enabled`). The reporter looks at each test module's project: modules from benchmark projects go to `benchmarks.json`, all others to `tests.json`. A run that has both kinds (`vitest run` with `benchmark.enabled: true`) writes both files.
 
 Failed tests, benchmarks that throw and files that fail to load are always written, so the page can list them. Keep failing runs from stopping your CI job before the deploy (`vitest run || true`) and let a separate job gate on the tests.
+
+## Options and data
+
+`vitestReport()` takes [`VitestReportOptions`](/reference/#vitestreportoptions), all optional. The page reads five JSON files next to it, `tests.json`, `benchmarks.json`, `sizes.json`, `profiles.json` and `meta.json`, whose types ([`TestsReport`](/reference/#testsreport), [`BenchmarksReport`](/reference/#benchmarksreport), [`SizesReport`](/reference/#sizesreport), [`ProfilesReport`](/reference/#profilesreport) and [`Meta`](/reference/#meta)) are exported from `@igan/vitest-report` and `@igan/vitest-report/schema`. Each has a `schema` name and a `version` (now `1`); the version changes only when a field is removed or changes meaning. The [API reference](/reference/) has every option and field.
