@@ -477,3 +477,87 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*
+ * The API reference (typedoc's pages, at `/reference/`) nests six heading levels deep: Classes › Yuga ›
+ * Accessors › $T › Get Signature › Returns. Each level is smaller than the one above, and the deep ones sit close to
+ * what they label, so a member reads as one block instead of a page of gaps. A member (h3) starts on
+ * a rule, the one break that carries meaning. Starlight wraps each heading in `.sl-heading-wrapper`.
+ * NOTE: A page is the reference's by its canonical URL: Starlight marks nothing else on every one.
+ */
+:root:has(link[rel="canonical"][href*="/reference/"]) .sl-markdown-content {
+  --sl-text-base: 1rem;
+
+  & h2 {
+    font-size: 1.6rem;
+  }
+
+  & .level-h3 {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  /* typedoc's rule before each member: the h3's own rule is the break. */
+  & hr {
+    display: none;
+  }
+
+  & .level-h2 + .level-h3 {
+    margin-top: 1rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  & h3 {
+    font-size: 1.3rem;
+  }
+
+  & .level-h4 {
+    margin-top: 1.5rem;
+  }
+
+  & h4 {
+    color: var(--sl-color-gray-2);
+    font-size: 1.05rem;
+  }
+
+  & .level-h5 {
+    margin-top: 1.25rem;
+  }
+
+  & h5 {
+    font-family: var(--igan-code);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  & .level-h6 {
+    margin-top: 0.75rem;
+  }
+
+  & h6 {
+    color: var(--sl-color-gray-3);
+    font-family: var(--igan-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  & :is(.level-h4, .level-h5, .level-h6) + * {
+    margin-top: 0.35rem;
+  }
+
+  & p {
+    margin-top: 0.6rem;
+  }
+
+  & table {
+    font-size: 0.875rem;
+  }
+
+  & :is(th, td) {
+    padding: 0.35rem 0.75rem 0.35rem 0;
+    vertical-align: top;
+  }
+}

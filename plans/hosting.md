@@ -69,8 +69,8 @@ The `igan-reports` Worker (`sites/vitest.igan.dev/worker/index.ts`) maps the URL
 - `/yuga/…` → `yuga/<latest>/…`, and the same for every other package.
 - Anything with a static file → that file. That covers the front page, which replaces
   `igan-project.github.io`'s and links every package's reports (one entry per package in
-  `src/pages/index.astro`), and vitest-report's docs at `/docs/` (Starlight). Static files are
-  served before the Worker runs, so `/docs/` is never read as a package.
+  `src/pages/index.astro`), and vitest-report's docs at `/docs/` and its API reference at `/reference/` (Starlight).
+  Static files are served before the Worker runs, so neither is ever read as a package.
 - Anything else → the site's 404 page.
 
 The Worker also runs a daily cron. It removes every commit whose `meta.json` date is older than 30
