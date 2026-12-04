@@ -35,7 +35,7 @@ every Worker deploys the same way:
 | Root directory | The repository's root |
 
 Every other branch's build is a [Worker Preview](https://developers.cloudflare.com/workers/previews/):
-`wrangler preview` deploys it at a URL named after its branch, which Workers Builds posts on the pull
+`wrangler preview` deploys it at a URL named after its branch, which `.github/workflows/previews.yaml` posts on the pull
 request. The custom domains are in each `wrangler.jsonc` (`routes`), with previews under them:
 
 | Site | Preview of a branch |
