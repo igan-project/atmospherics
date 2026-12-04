@@ -10,6 +10,9 @@
   // NOTE: The workers.dev address stays on beside the custom domain: every Worker Preview is served
   // under it (<branch>-<name>.<subdomain>.workers.dev).
   "workers_dev": true,
+  // NOTE: The custom domain, managed here rather than in the dashboard, and every branch's Worker
+  // Preview under it: <branch>.vitest.igan.dev.
+  "routes": [{ "pattern": "vitest.igan.dev", "custom_domain": true, "previews_enabled": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"

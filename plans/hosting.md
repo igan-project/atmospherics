@@ -36,7 +36,16 @@ every Worker deploys the same way:
 
 Every other branch's build is a [Worker Preview](https://developers.cloudflare.com/workers/previews/):
 `wrangler preview` deploys it at a URL named after its branch, which Workers Builds posts on the pull
-request. Each `wrangler.jsonc` has a `previews` block, which Worker Previews need even when empty:
+request. The custom domains are in each `wrangler.jsonc` (`routes`), with previews under them:
+
+| Site | Preview of a branch |
+| --- | --- |
+| `yuga.igan.dev` | `<branch>.yuga.igan.dev` |
+| `vitest.igan.dev` | `<branch>.vitest.igan.dev` |
+| `igan.dev` | `<branch>.preview.igan.dev` (a host of its own: a wildcard over `igan.dev` would sit beside `yuga.` and `vitest.`) |
+
+Cloudflare makes each wildcard DNS record and certificate with the first preview. The previews are
+on `<branch>-<name>.<subdomain>.workers.dev` as well. Each `wrangler.jsonc` has a `previews` block, which Worker Previews need even when empty:
 a preview doesn't inherit production's bindings, so `igan-reports` names its R2 bucket there again.
 In Cloudflare, each Worker needs **Settings → Build → Branch control → Enable Preview Builds**.
 
