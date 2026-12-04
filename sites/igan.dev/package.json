@@ -7,8 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler preview"
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@igan/theme": "workspace:*",
