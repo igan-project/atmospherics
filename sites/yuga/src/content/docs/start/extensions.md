@@ -1,0 +1,66 @@
+---
+title: Extensions and plugins
+description: How extensions and plugins install, and what each one adds.
+---
+
+Core is small on purpose. Everything else is one import each, so an app only ships what it uses.
+
+- An **extension** adds to instances or to what `yuga()` reads. Install it with `yuga.extend`.
+- A **plugin** adds to `yuga` itself. Install it with `yuga.plug`.
+
+```ts
+import { relativeTime } from "yugajs/extension/relative-time";
+import { duration } from "yugajs/plugin/duration";
+
+yuga.extend(relativeTime);
+yuga.plug(duration);
+
+yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
+```
+
+Install them once, at the entry of your app. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds. Coming from Day.js? [Migrate from Day.js](/migrate/from-dayjs/#plugins) maps each Day.js plugin to its yuga one.
+
+## Parsing
+
+| Extension | Adds |
+| --- | --- |
+| [`custom-parse-format`](/reference/extensions/custom-parse-format/) | `yuga(value, format, locale?)` |
+| [`iso`](/reference/extensions/iso/) | RFC 9557, week and ordinal dates, more ISO 8601 forms |
+| [`array-support`](/reference/extensions/array-support/) | `yuga([2024, 4, 15])` |
+| [`object-support`](/reference/extensions/object-support/) | `yuga({ year: 2024, month: 4 })`, objects in `set` and `add` |
+| [`big-int-support`](/reference/extensions/big-int-support/) | `yuga(1715768400000n)` |
+| [`plain-date-support`](/reference/extensions/plain-date-support/) | `Temporal.PlainDate` and `PlainDateTime` |
+| [`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/) | A locale's `preparse` and `postformat` |
+
+## Formatting and display
+
+| Extension | Adds |
+| --- | --- |
+| [`advanced-format`](/reference/extensions/advanced-format/) | `X`, `x`, `k`, `z`, `zzz`, `wo`, `gggg`, `GGGG` |
+| [`localized-format`](/reference/extensions/localized-format/) | `LT`, `LTS`, `L`, `LL`, `LLL`, `LLLL` and short forms |
+| [`relative-time`](/reference/extensions/relative-time/) | `fromNow`, `from`, `toNow`, `to` |
+| [`calendar`](/reference/extensions/calendar/) | `calendar()`: "Tomorrow at 2:05 PM" |
+| [`buddhist-era`](/reference/extensions/buddhist-era/) | The `BB` and `BBBB` tokens |
+| [`to-array`](/reference/extensions/to-array/) | `toArray()` |
+| [`to-object`](/reference/extensions/to-object/) | `toObject()` |
+
+## Units and queries
+
+| Extension | Adds |
+| --- | --- |
+| [`weeks`](/reference/extensions/weeks/) | `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
+| [`day-of-year`](/reference/extensions/day-of-year/) | `dayOfYear()` |
+| [`is-leap-year`](/reference/extensions/is-leap-year/) | `isLeapYear()` |
+| [`is-between`](/reference/extensions/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
+| [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
+| [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
+| [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
+
+## Plugins
+
+| Plugin | Adds |
+| --- | --- |
+| [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
+| [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
+| [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
+

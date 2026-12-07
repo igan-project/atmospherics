@@ -31,6 +31,7 @@ The design is igan.dev's, kept quiet so the docs read: the front page (`src/page
 - **Start**
   - Install and requirements (native Temporal or `temporal-polyfill`)
   - First steps: create, read, change, format
+  - Extensions and plugins: how they install, and a table per area of what each adds, linking to each one's page in the reference (the Day.js mapping is in Migrate)
 - **Guides**
   - Parsing: ISO 8601, loose strings, custom formats
   - Get and set
@@ -43,7 +44,6 @@ The design is igan.dev's, kept quiet so the docs read: the front page (`src/page
 - **Migrate**
   - From Day.js: what is the same, intentional differences, plugin to extension map
   - From Moment.js (a section of the Day.js page)
-- **Extensions and plugins**: one page with a table per area (what each adds, its Day.js equivalent), linking to each one's page in the reference
 - **Reference**: the API, written by hand: core at `/reference/`, and a page per extension and plugin (how it's imported and installed, an example, what it adds, how it differs from Day.js). Only the public API, none of yuga's internals. Every example is type-checked like the guides'
 - **Performance and size**: how yuga stays off Temporal on hot paths, linking to the reports page for current numbers. No sizes or ops/s written into the docs, they go stale on every change.
 

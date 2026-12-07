@@ -15,7 +15,7 @@ day.add(1, "month").format("dddd, MMMM D"); // "Saturday, June 15"
 day.isBefore("2024-06-01"); // true
 ```
 
-[Extensions](/extensions/) add to instances and [plugins](/extensions/#plugins) add to `yuga`. Each one's methods are on its own page.
+[Extensions](/start/extensions/) add to instances and [plugins](/start/extensions/#plugins) add to `yuga`. Each one's methods are on its own page.
 
 ## Create
 
@@ -122,7 +122,7 @@ yuga.extend(extension: Extension, config?): void
 yuga.plug(plugin: Plugin, config?): void
 ```
 
-Installs an [extension](/extensions/) or a [plugin](/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app.
+Installs an [extension](/start/extensions/) or a [plugin](/start/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app.
 
 ### `defineExtension()` and `definePlugin()`
 

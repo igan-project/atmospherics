@@ -15,6 +15,8 @@ const reference = {
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
+  // NOTE: The extensions and plugins page moved into Start.
+  redirects: { "/extensions": "/start/extensions/" },
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
@@ -62,7 +64,7 @@ export default defineConfig({
         },
       },
       sidebar: [
-        { label: "Start", items: ["start/install", "start/first-steps", { label: "Playground", link: "/playground/" }] },
+        { label: "Start", items: ["start/install", "start/first-steps", "start/extensions", { label: "Playground", link: "/playground/" }] },
         {
           label: "Guides",
           items: [
@@ -77,7 +79,6 @@ export default defineConfig({
           ],
         },
         "migrate/from-dayjs",
-        "extensions",
         "performance",
         reference,
       ],
