@@ -1,0 +1,7 @@
+# Cloudflare's headers for the static files (https://developers.cloudflare.com/workers/static-assets/headers/).
+# Astro names every file in /_astro/ by a hash of its content, so a changed file is a new URL: they are
+# cached for a year and never revalidated. Without this every page load asked again for each script,
+# stylesheet and font (Cloudflare's default is max-age=0, must-revalidate). Pages keep the default, so a
+# deploy shows at once.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

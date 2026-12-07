@@ -21,6 +21,10 @@ export default defineConfig({
     "/migrate/from-dayjs": "/start/from-dayjs/",
     "/performance": "/about/performance/",
   },
+  // NOTE: A page starts loading when the pointer rests on its link (or it's focused or tapped), and in
+  // browsers with speculation rules it's rendered ahead too, so a click shows it at once.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  experimental: { clientPrerender: true },
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
