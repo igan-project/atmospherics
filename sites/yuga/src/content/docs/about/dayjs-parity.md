@@ -216,13 +216,13 @@ Year tokens of years outside 0-9999 are ISO 8601 expanded years, the same as `to
 
 | Year  | `YYYY` (yugajs) | `YYYY` (Day.js) | `YY` (yugajs) | `YY` (Day.js) | `YY` (Moment.js) |
 | ----- | --------------- | --------------- | ------------- | ------------- | ---------------- |
-| -1    | `-000001`       | `00-1`          | `01`          | `-1`          | `-01`            |
+| -1    | `-000001`       | `00-1`          | `-01`         | `-1`          | `-01`            |
 | -100  | `-000100`       | `-100`          | `00`          | `00`          | `00`             |
 | 5     | `0005`          | `0005`          | `05`          | `5`           | `05`             |
 | 2024  | `2024`          | `2024`          | `24`          | `24`          | `24`             |
 | 10000 | `+010000`       | `10000`         | `00`          | `00`          | `00`             |
 
-`YY` is the last 2 digits of the `YYYY` year. The `YYYY` parse token reads expanded years too, so formatted dates parse back.
+`YY` is the last 2 digits of the year, with the sign of a negative one, the same as Moment.js. The `YYYY` parse token reads expanded years too, so formatted dates parse back.
 
 ## Localized formats
 
@@ -488,7 +488,7 @@ A constructor has one handler, setting one replaces it. Strings, numbers, dates,
     - Without an offset they parse as the wall clock in the instance's time zone (local, UTC or `tz`), the same as 4-digit years: `"-000001-01-01T10:00"` is exact in `yuga.utc` (Day.js is off by the system's local mean time, 4:56:02 in New York), and a date alone is midnight in that time zone (Day.js: UTC midnight). WebKit's `Date` reads `-000001` as the year 1.
     - With `Z` or an offset they parse at that offset, with the fraction read as ISO 8601 (`.5` is 500 ms, truncated to milliseconds), like 4-digit strings with an offset. Local strings keep Day.js's rule (`.5` is 5 ms).
     - `YYYY` writes years outside 0-9999 the same way (`-000001`, `-000100`, `+010000`), like `toISOString()` and Temporal, and the `YYYY` parse token reads them back. Day.js writes `"00-1"`, `"-100"` and `"10000"`.
-    - `YY` is the last 2 digits of that year: `"01"` for -1 (Day.js `"-1"`, Moment.js `"-01"`) and `"05"` for 5, like Moment.js (Day.js `"5"`).
+    - `YY` is the last 2 digits of the year with its sign, like Moment.js: `"-01"` for -1 (Day.js `"-1"`) and `"05"` for 5 (Day.js `"5"`).
 28. Leap seconds (`23:59:60`) are `23:59:59`, the same as Temporal (Day.js: the next minute, or invalid with `Z` or an offset in WebKit).
 29. Lowercase `t` (after the date) and `z` are read the same in every engine (Day.js follows the engine's `Date`: Firefox and WebKit reject them).
 30. Ordinal dates (`2024-136`) are invalid (Day.js reads them as `2025-01-06`). `yugajs/extension/iso` reads them, and week dates.
