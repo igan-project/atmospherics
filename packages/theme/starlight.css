@@ -362,6 +362,11 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
   display: none;
 }
 
+/* Under Starlight's top bar, which is its own height. */
+.igan-home .igan-fold {
+  min-height: calc(100svh - var(--sl-nav-height));
+}
+
 .igan-home {
   color: var(--igan-white);
   font-family: var(--igan-text);

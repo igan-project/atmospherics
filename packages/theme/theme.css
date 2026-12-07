@@ -140,6 +140,14 @@
 }
 
 /*
+ * A front page's content, everything above its footer: at least a screen tall under the top bar
+ * (Bar.astro's 4rem), so the footer always waits below the fold.
+ */
+.igan-fold {
+  min-height: calc(100svh - 4rem);
+}
+
+/*
  * A hero is the logo's ground: magenta with its long shadow at 135°, black type, cut at the bottom by
  * the slash (Slash.astro). Its padding is the page's own.
  */
