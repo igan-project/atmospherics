@@ -61,5 +61,5 @@ yuga.utc("2024-05-15 10:20").format(); // "2024-05-15T10:20:00Z"
 
 ## Next
 
-- Coming from Day.js? [Migrate from Day.js](/migrate/from-dayjs/): the calls are the same, under a new name.
+- Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/): the calls are the same, under a new name.
 - The [guides](/guides/parsing/) go through each area in detail.

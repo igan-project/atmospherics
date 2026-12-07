@@ -19,7 +19,7 @@ const pages = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
 
-    if (entry.isDirectory()) return entry.name === "reference" ? [] : pages(path);
+    if (entry.isDirectory()) return pages(path);
     return /\.mdx?$/.test(entry.name) ? [path] : [];
   });
 

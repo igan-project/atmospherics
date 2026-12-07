@@ -479,8 +479,8 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
 }
 
 /*
- * The API reference (typedoc's pages, at `/reference/`) nests six heading levels deep: Classes › Yuga ›
- * Accessors › $T › Get Signature › Returns. Each level is smaller than the one above, and the deep ones sit close to
+ * The API reference (at `/reference/`) is a page of members: a group (h2), then a member each (h3) with
+ * its signature and what it does. Each level is smaller than the one above, and the deep ones sit close to
  * what they label, so a member reads as one block instead of a page of gaps. A member (h3) starts on
  * a rule, the one break that carries meaning. Starlight wraps each heading in `.sl-heading-wrapper`.
  * NOTE: A page is the reference's by its canonical URL: Starlight marks nothing else on every one.
@@ -498,7 +498,7 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
     border-top: 1px solid var(--sl-color-hairline);
   }
 
-  /* typedoc's rule before each member: the h3's own rule is the break. */
+  /* A rule in the page: the h3's own rule is the break. */
   & hr {
     display: none;
   }

@@ -66,4 +66,4 @@ Without it, ordinal dates such as `2024-136` are invalid rather than read as a m
 
 ## Other inputs
 
-Arrays, objects, `bigint`s and `Temporal.PlainDate`s each have their own extension, so apps only load the ones they use: `array-support`, `object-support`, `big-int-support` and `plain-date-support`. See [Extensions and plugins](/extensions/).
+Arrays, objects, `bigint`s and `Temporal.PlainDate`s each have their own extension, so apps only load the ones they use: `array-support`, `object-support`, `big-int-support` and `plain-date-support`. See [Extensions and plugins](/start/extensions/).

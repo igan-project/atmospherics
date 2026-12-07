@@ -27,4 +27,4 @@ yuga().startOf("isoWeek"); // Monday, in every locale
 
 ## Durations
 
-With the `duration` plugin, `add` and `subtract` also take a duration. See [Durations](/guides/durations/).
+With the `duration` plugin, `add` and `subtract` also take a duration. See the [`duration` plugin](/reference/plugins/duration/).

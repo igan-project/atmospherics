@@ -21,7 +21,7 @@ The second argument compares by a unit: two instances are the same month when th
 yuga("2024-05-13").isSame("2024-05-12", "week"); // true in en, the week starts on Sunday
 ```
 
-`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of core in yuga. `isBetween` and `isToday` are extensions: see [Extensions and plugins](/extensions/).
+`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of core in yuga. `isBetween` and `isToday` are extensions: see [Extensions and plugins](/start/extensions/).
 
 ## Diff
 

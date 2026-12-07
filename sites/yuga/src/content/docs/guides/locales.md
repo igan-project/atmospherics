@@ -59,4 +59,4 @@ yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
 
 ## Differences from Day.js's locale files
 
-Names come from `Intl`, so in a few locales they differ from Day.js's hand-written files: a different abbreviation, or a capital letter. The [Day.js parity](https://github.com/igan-project/yuga/blob/main/docs/dayjs-parity.md#intl-versus-dayjss-locale-files) document lists every one tested.
+Names come from `Intl`, so in a few locales they differ from Day.js's hand-written files: a different abbreviation, or a capital letter. The [Day.js parity](/about/dayjs-parity/#intl-versus-dayjss-locale-files) document lists every one tested.

@@ -1,29 +1,26 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import { createStarlightTypeDocPlugin } from "starlight-typedoc";
-import { readdirSync } from "node:fs";
 
-const [typeDoc] = createStarlightTypeDocPlugin();
-const dist = "node_modules/yugajs/dist";
-
-// NOTE: The API reference's sidebar: core, then a group of extensions and one of plugins, by name (see
-// `scripts/typedoc-import-names.mjs` for where their pages are).
-const modules = (kind) =>
-  readdirSync(`${dist}/${kind}`, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map(({ name }) => ({ label: name, link: `/reference/${kind}s/${name}/` }));
+// NOTE: The API reference is written by hand (src/content/docs/reference/): core, then a group of
+// extensions and one of plugins, each listed by file name.
 const reference = {
   label: "API reference",
   collapsed: true,
   items: [
     { label: "yugajs", link: "/reference/" },
-    { label: "Extensions", collapsed: true, items: modules("extension") },
-    { label: "Plugins", collapsed: true, items: modules("plugin") },
+    { label: "Extensions", collapsed: true, items: [{ autogenerate: { directory: "reference/extensions" } }] },
+    { label: "Plugins", collapsed: true, items: [{ autogenerate: { directory: "reference/plugins" } }] },
   ],
 };
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
+  // NOTE: Pages that moved: extensions and the Day.js migration into Start, performance into About.
+  redirects: {
+    "/extensions": "/start/extensions/",
+    "/migrate/from-dayjs": "/start/from-dayjs/",
+    "/performance": "/about/performance/",
+  },
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
@@ -70,37 +67,17 @@ export default defineConfig({
           },
         },
       },
-      plugins: [
-        typeDoc({
-          entryPoints: [`${dist}/index.d.ts`, `${dist}/extension/*/index.d.ts`, `${dist}/plugin/*/index.d.ts`],
-          tsconfig: "./tsconfig.typedoc.json",
-          output: "reference",
-          typeDoc: {
-            skipErrorChecking: true,
-            entryFileName: "index.md",
-            // NOTE: A module on one page: its functions, types and interfaces, not a page each.
-            outputFileStrategy: "modules",
-            // NOTE: Compact pages: tables for parameters and properties, signatures as code, and no
-            // "Defined in" lines (they point into `dist`, not yuga's sources).
-            disableSources: true,
-            hideBreadcrumbs: true,
-            hidePageHeader: true,
-            useCodeBlocks: true,
-            parametersFormat: "table",
-            interfacePropertiesFormat: "table",
-            classPropertiesFormat: "table",
-            typeDeclarationFormat: "table",
-            propertyMembersFormat: "table",
-            enumMembersFormat: "table",
-            indexFormat: "table",
-            expandParameters: false,
-            entryModule: "yugajs",
-            plugin: ["./scripts/typedoc-import-names.mjs"],
-          },
-        }),
-      ],
       sidebar: [
-        { label: "Start", items: ["start/install", "start/first-steps", { label: "Playground", link: "/playground/" }] },
+        {
+          label: "Start",
+          items: [
+            "start/install",
+            "start/first-steps",
+            "start/extensions",
+            "start/from-dayjs",
+            { label: "Playground", link: "/playground/" },
+          ],
+        },
         {
           label: "Guides",
           items: [
@@ -111,14 +88,19 @@ export default defineConfig({
             "guides/format",
             "guides/locales",
             "guides/time-zones",
-            "guides/durations",
             "guides/temporal",
           ],
         },
-        "migrate/from-dayjs",
-        "extensions",
-        "performance",
         reference,
+        {
+          label: "About",
+          items: [
+            "about/performance",
+            "about/dayjs-parity",
+            // NOTE: Fetched from yuga's repository at build time (see `src/content.config.ts`).
+            "about/changelog",
+          ],
+        },
       ],
     }),
   ],
