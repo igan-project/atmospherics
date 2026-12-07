@@ -15,6 +15,11 @@ const reference = {
 
 export default defineConfig({
   site: "https://vitest.igan.dev",
+  // NOTE: A page starts loading when the pointer rests on its link or it's focused (and when it's touched
+  // or pressed, see the theme's Prefetch.astro), and in browsers with speculation rules it's rendered
+  // ahead too, so a click shows it at once.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  experimental: { clientPrerender: true },
   integrations: [
     // NOTE: vitest-report's docs, at `/docs/…` (src/content/docs/docs/). The Worker serves every other
     // path as a package's reports (`/<package>/…`), but static files are served before it runs, so
