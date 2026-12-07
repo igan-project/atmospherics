@@ -602,3 +602,25 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
   background: var(--igan-pink);
   clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
 }
+
+/* The marks' key: a small table of its own, a mark and what it means, not the page's width. */
+.sl-markdown-content table.igan-legend {
+  display: table;
+  width: auto;
+  border-left: 3px solid var(--igan-magenta);
+  background: var(--sl-color-gray-6);
+}
+
+.igan-legend td {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+}
+
+.igan-legend td:first-child {
+  padding-right: 0;
+  line-height: 1;
+}
+
+.igan-legend tr + tr td {
+  border-top: 1px solid var(--sl-color-hairline);
+}
