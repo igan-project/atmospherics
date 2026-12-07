@@ -69,71 +69,73 @@ export default defineConfig({
   }}
 >
   <div class="igan-home not-content">
-    <section class="igan-hero igan-home-hero">
-      <div class="hero-copy">
-        <h1>vitest-<br />report</h1>
-        <p class="lede">
-          A Vitest reporter for tests, benchmarks, CPU profiles and bundle size, on one static page
-          for every commit.
-        </p>
+    <div class="igan-fold">
+      <section class="igan-hero igan-home-hero">
+        <div class="hero-copy">
+          <h1>vitest-<br />report</h1>
+          <p class="lede">
+            A Vitest reporter for tests, benchmarks, CPU profiles and bundle size, on one static page
+            for every commit.
+          </p>
 
-        <div class="install">
-          <Install pkg="@igan/vitest-report" dev />
+          <div class="install">
+            <Install pkg="@igan/vitest-report" dev />
+          </div>
+
+          <p class="actions">
+            <span class="start igan-lift"><a class="primary igan-piece" href="/docs/">Get started</a></span>
+            <a class="secondary" href="/yuga/">See a report</a>
+          </p>
         </div>
 
-        <p class="actions">
-          <span class="start igan-lift"><a class="primary igan-piece" href="/docs/">Get started</a></span>
-          <a class="secondary" href="/yuga/">See a report</a>
+        <figure class="run igan-piece" aria-label="A report's headline and test files">
+          <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
+          <Run files={files} stack fill />
+        </figure>
+
+        <Slash />
+      </section>
+
+      <section class="packages igan-home-section" aria-labelledby="packages">
+        <h2 id="packages" class="igan-section-title">The reports</h2>
+        <p class="note">
+          Each page is main's latest run. Add a commit's hash for that commit's, from the last 30 days:
+          <code>/yuga/&lt;sha&gt;/</code>.
         </p>
-      </div>
+        <ul>
+          {
+            packages.map((entry) => (
+              <li class="igan-lift">
+                <div class="igan-piece igan-card">
+                  <h3>{entry.name}</h3>
+                  <p class="igan-card-id">{entry.package}</p>
+                  <p>{entry.summary}</p>
+                  <nav aria-label={`${entry.name} links`}>
+                    {entry.links.map(({ label, href }) => (
+                      <a href={href}>{label}</a>
+                    ))}
+                  </nav>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-      <figure class="run igan-piece" aria-label="A report's headline and test files">
-        <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
-        <Run files={files} stack fill />
-      </figure>
-
-      <Slash />
-    </section>
-
-    <section class="packages igan-home-section" aria-labelledby="packages">
-      <h2 id="packages" class="igan-section-title">The reports</h2>
-      <p class="note">
-        Each page is main's latest run. Add a commit's hash for that commit's, from the last 30 days:
-        <code>/yuga/&lt;sha&gt;/</code>.
-      </p>
-      <ul>
-        {
-          packages.map((entry) => (
-            <li class="igan-lift">
-              <div class="igan-piece igan-card">
-                <h3>{entry.name}</h3>
-                <p class="igan-card-id">{entry.package}</p>
-                <p>{entry.summary}</p>
-                <nav aria-label={`${entry.name} links`}>
-                  {entry.links.map(({ label, href }) => (
-                    <a href={href}>{label}</a>
-                  ))}
-                </nav>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="use igan-home-section" aria-labelledby="use">
-      <h2 id="use" class="igan-section-title">Use it</h2>
-      <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
-      <p>
-        Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
-          class="igan-link"
-          href="/docs/">docs</a
-        > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
-          class="igan-link"
-          href="/docs/ci/">publishing the page from CI</a
-        >.
-      </p>
-    </section>
+      <section class="use igan-home-section" aria-labelledby="use">
+        <h2 id="use" class="igan-section-title">Use it</h2>
+        <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
+        <p>
+          Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
+            class="igan-link"
+            href="/docs/">docs</a
+          > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
+            class="igan-link"
+            href="/docs/ci/">publishing the page from CI</a
+          >.
+        </p>
+      </section>
+    </div>
 
     <Footer>
       vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
