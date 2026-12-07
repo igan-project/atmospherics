@@ -96,9 +96,9 @@ export default defineConfig({
           label: "About",
           items: [
             "about/performance",
-            { label: "Test and benchmark reports", link: "https://vitest.igan.dev/yuga/", attrs: { target: "_blank" } },
-            { label: "Day.js parity", link: "https://github.com/igan-project/yuga/blob/main/docs/dayjs-parity.md", attrs: { target: "_blank" } },
-            { label: "Changelog", link: "https://github.com/igan-project/yuga/blob/main/CHANGELOG.md", attrs: { target: "_blank" } },
+            "about/dayjs-parity",
+            // NOTE: Fetched from yuga's repository at build time (see `src/content.config.ts`).
+            "about/changelog",
           ],
         },
       ],

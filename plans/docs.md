@@ -24,7 +24,7 @@ Later, once there is something to put there:
 
 ## yuga.igan.dev
 
-Starlight, with `@igan/theme` mapped onto Starlight's color and font variables (`sites/yuga/src/styles/yuga.css`), dark only. The content comes from yuga's README and `docs/dayjs-parity.md`, split by task rather than by Day.js's API list.
+Starlight, with `@igan/theme` mapped onto Starlight's color and font variables (`sites/yuga/src/styles/yuga.css`), dark only. The content comes from yuga's README and its Day.js parity document (now the site's own page, `about/dayjs-parity.md`), split by task rather than by Day.js's API list.
 
 The design is igan.dev's, kept quiet so the docs read: the front page (`src/pages/index.astro`, outside Starlight) is igan.dev's magenta hero and slash with "yuga" as big as the type goes and yuga running live in three time zones. The docs pages are black with magenta only where it means something: the current page in the sidebar (a piece cut at 45°), the rule under the header and under table heads, the edge of code blocks and links' underlines. Headings are Unbounded, text Archivo, code JetBrains Mono, and code blocks and asides are cut like the logo's pieces.
 
@@ -45,7 +45,8 @@ The design is igan.dev's, kept quiet so the docs read: the front page (`src/page
 - **Reference**: the API, written by hand: core at `/reference/`, and a page per extension and plugin (how it's imported and installed, an example, what it adds, how it differs from Day.js). Only the public API, none of yuga's internals. Every example is type-checked like the guides'
 - **About**
   - Performance and size: how yuga stays off Temporal on hot paths, linking to the reports page for current numbers. No sizes or ops/s written into the docs, they go stale on every change.
-  - Links out: the test and benchmark reports, the Day.js parity document and the changelog
+  - Day.js parity: every Day.js core API, its status and each difference, moved here from yuga's `docs/`
+  - Changelog: yuga's `CHANGELOG.md`, fetched from GitHub on every build
 
 ## Decisions
 

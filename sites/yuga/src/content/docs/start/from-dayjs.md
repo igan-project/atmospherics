@@ -80,7 +80,7 @@ The ones you're most likely to meet:
 - Month and weekday names come from `Intl`, not Day.js's locale files.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".
 
-The [Day.js parity](https://github.com/igan-project/yuga/blob/main/docs/dayjs-parity.md) document has every API, its status and all 32 differences, each tested against Day.js.
+The [Day.js parity](/about/dayjs-parity/) document has every API, its status and all 32 differences, each tested against Day.js.
 
 ## From Moment.js
 
