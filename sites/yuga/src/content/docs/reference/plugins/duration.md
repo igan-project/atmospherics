@@ -1,0 +1,132 @@
+---
+title: duration
+description: Lengths of time, Day.js's duration plugin.
+---
+
+Imported from `yugajs/plugin/duration`. Replaces Day.js's `duration` plugin.
+
+```ts
+import { duration } from "yugajs/plugin/duration";
+
+yuga.plug(duration);
+
+yuga.duration(90, "minutes").hours(); // 1
+yuga.duration({ hours: 1, minutes: 30 }).asMinutes(); // 90
+yuga.duration("P1DT2H").asHours(); // 26
+yuga.duration(Temporal.Duration.from({ hours: 2 })).asMinutes(); // 120
+yuga("2024-05-15").add(yuga.duration({ days: 1 })); // 2024-05-16
+```
+
+## Adds
+
+### `yuga.duration()`
+
+```ts nocheck
+yuga.duration(value?: DurationInput, unit?: Unit): Duration
+```
+
+A duration of a number of a unit (milliseconds by default), an object of parts (`{ hours: 1, minutes: 30 }`, any spelling of a unit), an ISO 8601 string, a `Temporal.Duration` or another duration.
+
+A number is balanced into parts: 90 minutes is 1 hour and 30 minutes. An object or a string keeps its parts as given: `yuga.duration({ minutes: 90 }).minutes()` is 90.
+
+### `yuga.isDuration()`
+
+```ts nocheck
+yuga.isDuration(value: unknown): value is Duration
+```
+
+Checks if a value is a duration.
+
+### `add()` and `subtract()` with a duration
+
+```ts nocheck
+add(duration: Duration): Yuga
+subtract(duration: Duration): Yuga
+```
+
+Adds a duration to an instance: the years and months, then the weeks and days, then the time, the same as adding each part.
+
+## `Duration`
+
+A length of time. It never changes: `add` and `subtract` return a new one. A week is 7 days, a month 365 / 12 days and a year 365 days, as in Day.js.
+
+### Parts
+
+```ts nocheck
+get(unit: Unit): number
+years(): number  // and months(), weeks(), days(), hours(), minutes(), seconds(), milliseconds()
+```
+
+A part of the duration. A number's parts are balanced, an object's are as given. `weeks()` is the days divided by 7.
+
+### Totals
+
+```ts nocheck
+as(unit: Unit): number
+asHours(): number  // and asYears(), asMonths(), asWeeks(), asDays(), asMinutes(), asSeconds(), asMilliseconds()
+valueOf(): number
+```
+
+The whole duration in a unit: `yuga.duration(90, "minutes").as("hours")` is 1.5. `valueOf()` is the milliseconds, so durations compare and subtract.
+
+### `add()` and `subtract()`
+
+```ts nocheck
+add(value: DurationInput, unit?: Unit): Duration
+subtract(value: DurationInput, unit?: Unit): Duration
+```
+
+A new duration with a value added or subtracted, balanced like a number.
+
+### Output
+
+```ts nocheck
+format(template?: string): string
+toISOString(): string
+toJSON(): string
+humanize(withSuffix?: boolean): string
+toTemporal(): Temporal.Duration
+```
+
+```ts
+const length = yuga.duration({ hours: 1, minutes: 30 });
+
+length.toISOString(); // "PT1H30M"
+length.format("H:mm"); // "1:30"
+length.toTemporal(); // Temporal.Duration PT1H30M
+```
+
+- `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
+- `toISOString` turns weeks into days, and is `"P0D"` when empty.
+- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
+
+### `humanize()`
+
+The duration in words, with the words and thresholds of the [`relative-time`](/reference/extensions/relative-time/) extension, which has to be installed too:
+
+```ts
+import { relativeTime } from "yugajs/extension/relative-time";
+
+yuga.extend(relativeTime);
+
+yuga.duration(2, "days").humanize(); // "2 days"
+yuga.duration(2, "hours").humanize(true); // "in 2 hours"
+yuga.duration(-2, "hours").humanize(true); // "2 hours ago"
+```
+
+### `locale()` and `clone()`
+
+```ts nocheck
+locale(): string
+locale(preset: string | Locale): Duration
+clone(): Duration
+```
+
+The duration's locale, the one `humanize` uses: the global locale when it was created.
+
+## Differences from Day.js
+
+- A duration can be made from another duration. Day.js gives `NaN`.
+- Adding a duration to an instance adds its weeks. Day.js drops them.
+- `format` writes `0` for a part the duration doesn't have. Day.js writes "undefined".
+- `humanize` measures months and years with their fixed lengths. Day.js measures them from today.

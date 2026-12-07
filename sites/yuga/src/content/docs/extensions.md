@@ -18,7 +18,7 @@ yuga.plug(duration);
 yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
 ```
 
-Install them once, at the entry of your app. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its exports in the API reference.
+Install them once, at the entry of your app. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds.
 
 ## Parsing
 

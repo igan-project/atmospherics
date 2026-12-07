@@ -1,0 +1,25 @@
+---
+title: is-leap-year
+description: Check for a leap year, Day.js's isLeapYear plugin.
+---
+
+Imported from `yugajs/extension/is-leap-year`. Replaces Day.js's `isLeapYear` plugin.
+
+```ts
+import { isLeapYear } from "yugajs/extension/is-leap-year";
+
+yuga.extend(isLeapYear);
+
+yuga("2024-01-01").isLeapYear(); // true
+yuga("2100-01-01").isLeapYear(); // false
+```
+
+## Adds
+
+### `isLeapYear()`
+
+```ts nocheck
+isLeapYear(): boolean
+```
+
+Checks if the instance's year, in its time zone, is a leap year. `false` when invalid.
