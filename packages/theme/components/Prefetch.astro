@@ -1,0 +1,22 @@
+---
+// NOTE: Astro's prefetch (the site's `prefetch` config) loads a page 80 ms after the pointer enters its
+// link. A touch screen has no pointer to enter a link, and a quick click can beat the 80 ms, so a page
+// is also loaded the moment a finger or a button goes down on its link: the 100 ms or more before the
+// click lands. `prefetch` skips a page it has loaded already.
+---
+
+<script>
+  import { prefetch } from "astro:prefetch";
+
+  for (const type of ["touchstart", "mousedown"]) {
+    document.addEventListener(
+      type,
+      (event) => {
+        const link = event.target instanceof Element ? event.target.closest("a") : null;
+
+        if (link?.href && link.dataset.astroPrefetch !== "false") prefetch(link.href, { ignoreSlowConnection: true });
+      },
+      { passive: true, capture: true }
+    );
+  }
+</script>

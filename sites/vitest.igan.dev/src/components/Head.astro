@@ -1,8 +1,11 @@
 ---
-// NOTE: Starlight's head, and the display type fetched with the page (see the theme's Preload.astro).
+// NOTE: Starlight's head, the display type fetched with the page (see the theme's Preload.astro), and
+// a page loaded as soon as its link is touched or pressed (Prefetch.astro).
 import Default from "@astrojs/starlight/components/Head.astro";
+import Prefetch from "@igan/theme/components/Prefetch.astro";
 import Preload from "@igan/theme/components/Preload.astro";
 ---
 
 <Default><slot /></Default>
 <Preload />
+<Prefetch />
