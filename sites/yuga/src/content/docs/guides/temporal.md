@@ -29,4 +29,4 @@ Use Temporal for what Day.js's API doesn't have, such as other calendars, and co
 
 ## Why it stays fast
 
-An instance holds milliseconds since the epoch, a time zone and a locale. Its `Temporal.ZonedDateTime` is only built the first time something needs it, so most code never builds one. See [Performance and size](/performance/).
+An instance holds milliseconds since the epoch, a time zone and a locale. Its `Temporal.ZonedDateTime` is only built the first time something needs it, so most code never builds one. See [Performance and size](/about/performance/).

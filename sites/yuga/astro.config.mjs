@@ -15,8 +15,12 @@ const reference = {
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
-  // NOTE: The extensions and plugins page moved into Start.
-  redirects: { "/extensions": "/start/extensions/" },
+  // NOTE: Pages that moved: extensions and the Day.js migration into Start, performance into About.
+  redirects: {
+    "/extensions": "/start/extensions/",
+    "/migrate/from-dayjs": "/start/from-dayjs/",
+    "/performance": "/about/performance/",
+  },
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
@@ -64,7 +68,16 @@ export default defineConfig({
         },
       },
       sidebar: [
-        { label: "Start", items: ["start/install", "start/first-steps", "start/extensions", { label: "Playground", link: "/playground/" }] },
+        {
+          label: "Start",
+          items: [
+            "start/install",
+            "start/first-steps",
+            "start/extensions",
+            "start/from-dayjs",
+            { label: "Playground", link: "/playground/" },
+          ],
+        },
         {
           label: "Guides",
           items: [
@@ -78,9 +91,16 @@ export default defineConfig({
             "guides/temporal",
           ],
         },
-        "migrate/from-dayjs",
-        "performance",
         reference,
+        {
+          label: "About",
+          items: [
+            "about/performance",
+            { label: "Test and benchmark reports", link: "https://vitest.igan.dev/yuga/", attrs: { target: "_blank" } },
+            { label: "Day.js parity", link: "https://github.com/igan-project/yuga/blob/main/docs/dayjs-parity.md", attrs: { target: "_blank" } },
+            { label: "Changelog", link: "https://github.com/igan-project/yuga/blob/main/CHANGELOG.md", attrs: { target: "_blank" } },
+          ],
+        },
       ],
     }),
   ],

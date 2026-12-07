@@ -50,4 +50,4 @@ night.add(1, "day").format(); // "2024-04-01T01:30:00+02:00"
 
 ## Fast in every time zone
 
-yuga reads the system's time zone and UTC off `Date`, and caches the offsets of other time zones between their transitions, so it doesn't build an `Intl` formatter or a `Temporal` value on each call. See [Performance and size](/performance/).
+yuga reads the system's time zone and UTC off `Date`, and caches the offsets of other time zones between their transitions, so it doesn't build an `Intl` formatter or a `Temporal` value on each call. See [Performance and size](/about/performance/).
