@@ -78,9 +78,17 @@ header .social-icons::after {
   display: flex;
 }
 
-/* Without a sidebar to line up with, the bar lines up with the page, as igan.dev's does. */
-:root:not([data-has-sidebar]) {
-  --sl-nav-pad-x: var(--igan-gutter);
+/*
+ * The front page's bar is the docs' bar: the same margins, and the search over the text's column as
+ * if there were a sidebar and a table of contents, so nothing moves going from one to the other.
+ */
+@media (min-width: 50rem) {
+  :root:not([data-has-sidebar]) header.header {
+    --sl-content-inline-start: var(--sl-sidebar-width);
+    --sl-content-width: 45rem;
+    --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+    --__toc-width: initial;
+  }
 }
 
 /* On a phone the front page's hero is the name, so the header keeps only the mark. */
@@ -560,4 +568,37 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
     padding: 0.35rem 0.75rem 0.35rem 0;
     vertical-align: top;
   }
+}
+
+/*
+ * The parity marks (yuga's Day.js parity page), squares as vitest-report draws tests: green when
+ * the same, a magenta piece cut along the slash when it differs, a hollow square when it's missing,
+ * a magenta plus when it's only in yugajs.
+ */
+:is(.igan-same, .igan-differs, .igan-missing, .igan-adds) {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}
+
+.igan-same {
+  background: var(--igan-pass);
+}
+
+.igan-differs {
+  border-radius: 2px 0 2px 2px;
+  background: var(--igan-magenta);
+  clip-path: polygon(0 0, 55% 0, 100% 45%, 100% 100%, 0 100%);
+}
+
+.igan-missing {
+  border: 2px solid var(--igan-fail);
+}
+
+.igan-adds {
+  border-radius: 0;
+  background: var(--igan-pink);
+  clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
 }
