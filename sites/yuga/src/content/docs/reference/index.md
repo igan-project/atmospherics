@@ -101,7 +101,7 @@ yuga.locale(): string
 yuga.locale(preset: string | Locale, object?: Locale): string
 ```
 
-Gets or sets the global locale, the one new instances use, and returns its name. A name is any BCP 47 tag, built from `Intl` the first time it's used, or a registered locale. A name with an object registers the object under that name. An unknown name keeps the current locale. See [Locales](/guides/locales/).
+Gets or sets the global locale, the one new instances use, and returns its name. A name is any BCP 47 tag, built from `Intl` the first time it's used, or a registered locale. A name with an object registers the object under that name. An unknown name keeps the current locale. At most 512 tags are built from `Intl`, so a tag from user input can't grow the list without end: a new tag past that is unknown. Locale objects you register aren't limited. See [Locales](/guides/locales/).
 
 ```ts
 yuga.locale("de");
@@ -122,7 +122,7 @@ yuga.extend(extension: Extension, config?): void
 yuga.plug(plugin: Plugin, config?): void
 ```
 
-Installs an [extension](/start/extensions/) or a [plugin](/start/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app.
+Installs an [extension](/start/extensions/) or a [plugin](/start/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app: installing one again does nothing, and a config given the second time is ignored.
 
 ### `defineExtension()` and `definePlugin()`
 
@@ -131,7 +131,7 @@ import { defineExtension } from "yugajs/extension";
 import { definePlugin } from "yugajs/plugin";
 ```
 
-Type helpers for writing your own. An extension gets its config and the instance class, and a plugin gets its config and `yuga`. Declare what you add on `yuga.Yuga` or `yuga.Factory` so it's typed:
+Type helpers for writing your own. An extension gets its config, the instance class and `yuga`. A plugin gets its config, `yuga` and the instance class. The class has `prototype` and `create(epoch, zone, locale?)`, which makes an instance without parsing. Declare what you add on `yuga.Yuga` or `yuga.Factory` so it's typed:
 
 ```ts
 import { defineExtension } from "yugajs/extension";
@@ -357,6 +357,8 @@ A locale object, the shape of Day.js's.
 | `name` | `string` | The lowercase name it's registered under. |
 | `months` | `string[]` | Month names, January first. |
 | `monthsShort` | `string[]` | Optional, the first 3 letters of `months` by default. |
+| `$months` | `string[]` | Optional, the month names used in a date, after a day (`D MMMM`): Russian's `мая` next to `май`. `months` by default. |
+| `$monthsShort` | `string[]` | Optional, the short month names used in a date. `monthsShort` by default. |
 | `weekdays` | `string[]` | Weekday names, Sunday first. |
 | `weekdaysShort` | `string[]` | Optional, the first 3 letters of `weekdays` by default. |
 | `weekdaysMin` | `string[]` | Optional, the first 2 letters of `weekdays` by default. |
