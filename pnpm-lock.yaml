@@ -209,8 +209,8 @@ importers:
         specifier: 1.0.9
         version: 1.0.9
       yugajs:
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -265,8 +265,8 @@ importers:
         specifier: 1.0.9
         version: 1.0.9
       yugajs:
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -2952,11 +2952,8 @@ packages:
   youch@4.1.0-beta.10:
     resolution: {integrity: sha512-rLfVLB4FgQneDr0dv1oddCVZmKjcJ6yX6mS4pU82Mq/Dt9a3cLZQ62pDBL4AUO+uVrCvtWz3ZFUL2HFAFJ/BXQ==}
 
-  yugajs@0.1.0:
-    resolution: {integrity: sha512-8S8/VN9y4O9hHRQH+j0kwE3/aKap6XukdPyR612Dub9KCpUELDxVfHC2vlyJVVlmkZmfhokHAeF9cOmNyyuh6w==}
-
-  yugajs@0.2.1:
-    resolution: {integrity: sha512-XGM0wWdLX4oXwK9/Jw8ws4LnWSWTlYr6xGUCTD3YlxH5ilPM8+c5AejHtOYA9oFubdtuRYCj0XKGEbssoFSZOA==}
+  yugajs@0.3.0:
+    resolution: {integrity: sha512-1R+XEInymu7/7kFeeK6KAcOl0oXrT9zfzvvjbB2czo+bPUdKL1dxLD7uazIB+HYY2RKHigLWrP2oCZh5f5aowg==}
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -5616,9 +5613,7 @@ snapshots:
       cookie: 1.1.1
       youch-core: 0.3.3
 
-  yugajs@0.1.0: {}
-
-  yugajs@0.2.1: {}
+  yugajs@0.3.0: {}
 
   zod@4.6.7: {}
 
