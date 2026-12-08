@@ -22,12 +22,14 @@ yuga("2024-05-15").add(yuga.duration({ days: 1 })); // 2024-05-16
 ### `yuga.duration()`
 
 ```ts nocheck
-yuga.duration(value?: DurationInput, unit?: Unit): Duration
+yuga.duration(value?: DurationInput, unit?: DurationUnit): Duration
 ```
 
 A duration of a number of a unit (milliseconds by default), an object of parts (`{ hours: 1, minutes: 30 }`, any spelling of a unit), an ISO 8601 string, a `Temporal.Duration` or another duration.
 
 A number is balanced into parts: 90 minutes is 1 hour and 30 minutes. An object or a string keeps its parts as given: `yuga.duration({ minutes: 90 }).minutes()` is 90.
+
+A duration has no quarters and no dates (the day of the month): they have no fixed length, the same as in Day.js, so `DurationUnit`, the type of a duration's units, leaves them out. Three months is `{ months: 3 }`.
 
 ### `yuga.isDuration()`
 
@@ -53,7 +55,7 @@ A length of time. It never changes: `add` and `subtract` return a new one. A wee
 ### Parts
 
 ```ts nocheck
-get(unit: Unit): number
+get(unit: DurationUnit): number
 years(): number  // and months(), weeks(), days(), hours(), minutes(), seconds(), milliseconds()
 ```
 
@@ -62,7 +64,7 @@ A part of the duration. A number's parts are balanced, an object's are as given.
 ### Totals
 
 ```ts nocheck
-as(unit: Unit): number
+as(unit: DurationUnit): number
 asHours(): number  // and asYears(), asMonths(), asWeeks(), asDays(), asMinutes(), asSeconds(), asMilliseconds()
 valueOf(): number
 ```
@@ -72,8 +74,8 @@ The whole duration in a unit: `yuga.duration(90, "minutes").as("hours")` is 1.5.
 ### `add()` and `subtract()`
 
 ```ts nocheck
-add(value: DurationInput, unit?: Unit): Duration
-subtract(value: DurationInput, unit?: Unit): Duration
+add(value: DurationInput, unit?: DurationUnit): Duration
+subtract(value: DurationInput, unit?: DurationUnit): Duration
 ```
 
 A new duration with a value added or subtracted, balanced like a number.

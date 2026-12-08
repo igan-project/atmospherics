@@ -18,7 +18,7 @@ yuga.plug(duration);
 yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
 ```
 
-Install them once, at the entry of your app. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds. Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/#plugins) maps each Day.js plugin to its yuga one.
+Install them once, at the entry of your app. Installing one again does nothing, and a config given the second time is ignored. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds. Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/#plugins) maps each Day.js plugin to its yuga one.
 
 ## Parsing
 

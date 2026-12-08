@@ -18,6 +18,8 @@ A locale gives:
 - the first day of the week, from `Intl.Locale#getWeekInfo` (see [Requirements](/start/install/#requirements));
 - the first week of the year.
 
+At most 512 locales are built out of `Intl`. A tag can come from user input, and every valid tag is a locale, so the list has a limit: a new tag past it is unknown, the same as an invalid one. Locales you register yourself aren't limited.
+
 ## The global locale
 
 `yuga.locale(name)` sets the locale of every new instance and returns its name. `instance.locale(name)` returns a copy in another locale.
@@ -43,6 +45,8 @@ yuga.locale("en-work", {
 
 yuga("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
 ```
+
+A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
 ## Localized formats
 
