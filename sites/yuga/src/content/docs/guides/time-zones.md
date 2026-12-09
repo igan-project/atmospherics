@@ -33,6 +33,8 @@ paris.offsetName(); // "GMT+2"
 paris.utcOffset(-300); // The same instant at -05:00.
 ```
 
+`yuga()` reads a string with an offset as that moment, in the system's time zone. The [`parse-zone`](/reference/plugins/parse-zone/) plugin keeps the offset written in it instead, Moment.js's `parseZone`.
+
 ## Changes of clocks
 
 Units of a day or longer move the wall clock, so they keep the time of day across a change of clocks. Shorter units move the instant:
@@ -43,6 +45,8 @@ const night = yuga.tz("2024-03-31 01:30", "Europe/Paris"); // The night clocks g
 night.add(1, "hour").format(); // "2024-03-31T03:30:00+02:00"
 night.add(1, "day").format(); // "2024-04-01T01:30:00+02:00"
 ```
+
+The [`is-dst`](/reference/extensions/is-dst/) extension checks if an instance is in daylight saving time, Moment.js's `isDST()`.
 
 ## The default time zone
 

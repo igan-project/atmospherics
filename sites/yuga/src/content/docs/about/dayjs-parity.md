@@ -352,6 +352,7 @@ The same comparison against Moment.js's locale files is in the same test file.
 | `.humanize(withSuffix?)`                                          | `.humanize(withSuffix?)`                                          | <span class="igan-differs" role="img" aria-label="Differs"></span> | Months and years use the fixed lengths (Day.js measures them from today); an invalid duration is "Invalid Date" (Day.js: "a month").            |
 | `instance.add(duration)`, `.subtract(duration)`                   | `instance.add(duration)`, `.subtract(duration)`                   | <span class="igan-differs" role="img" aria-label="Differs"></span> | **Intentional:** weeks are added (Day.js drops them), and every part is added once (see difference 23).                                         |
 | not in Day.js                                                     | `.toTemporal()`                                                   | <span class="igan-adds" role="img" aria-label="Added"></span>      | A `Temporal.Duration` of the parts. Whole years, months, weeks and days only (`RangeError` otherwise); time part fractions go to smaller parts. |
+| not in Day.js                                                     | `.toLocaleString(options?)`                                       | <span class="igan-adds" role="img" aria-label="Added"></span>      | With `yugajs/plugin/duration-format`: every part in words in the duration's locale, with `Intl.DurationFormat` ("1 hour, 30 minutes"). `humanize` is one rounded unit. |
 
 `humanize` reuses `relativeWords` of `yugajs/extension/relative-time`.
 
@@ -509,4 +510,9 @@ A constructor has one handler, setting one replaces it. `yuga.$.epoch(parsable)`
 - `.isToday()`, `.isTomorrow()` and `.isYesterday()` in one extension, `yugajs/extension/is-today` (three plugins in Day.js, in the system's time zone, see the intentional differences).
 - `diff(…, { exact: true })`, Temporal's calendar arithmetic.
 - A readable `console.log` in Node.js (`Yuga<2024-05-15T10:20:30.040-04:00 America/New_York>`).
+- Moment.js's `isDST()` in `yugajs/extension/is-dst`, and its `moment.parseZone` in `yugajs/plugin/parse-zone`: an instance at the offset written in a string.
+- `round`, `floor` and `ceil` to a unit or an increment of one in `yugajs/extension/round`, from dayjs-plugin-round and moment-round, rounded the same as Temporal.
+- `duration.toLocaleString()` in `yugajs/plugin/duration-format`, every part of a duration in words with `Intl.DurationFormat`.
+- Intervals in `yugajs/plugin/interval`, with Luxon's comparisons and set operations, splitting and `Intl` ranges ("May 15 – 17, 2024").
+- RFC 5545 recurrence rules (`RRULE`, `RDATE`, `EXDATE`) in `yugajs/plugin/recurrence`, expanded in wall-clock time in any time zone.
 - Size: about 7 kB brotli for core, and under 2 kB more with `custom-parse-format`, versus 2.8 kB for Day.js core alone and 6.2 kB for Day.js core with the 8 plugins that add the same features (`customParseFormat`, `utc`, `timezone`, `advancedFormat`, `isoWeek`, `quarterOfYear`, `isSameOrBefore`, `isSameOrAfter`), before locale files.
