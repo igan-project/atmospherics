@@ -10,6 +10,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
     "@igan/theme": "workspace:*",
     "astro": "7.4.14",
     "temporal-polyfill": "1.0.9",

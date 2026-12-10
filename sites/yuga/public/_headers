@@ -14,3 +14,11 @@
   Cache-Control: public, max-age=60
 /*/
   Cache-Control: public, max-age=60
+
+# Only the production host is indexed. A branch's Worker Preview (<branch>.yuga.igan.dev) and
+# the workers.dev addresses (the Worker's own, its previews' and its versions') serve the same pages, so
+# they're kept out of search results. A placeholder matches one label of the host, never the production one.
+https://:branch.yuga.igan.dev/*
+  X-Robots-Tag: noindex
+https://:name.:account.workers.dev/*
+  X-Robots-Tag: noindex
