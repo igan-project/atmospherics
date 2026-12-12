@@ -24,3 +24,5 @@ Format tokens for the year of the Buddhist Era, the year plus 543.
 | `BB` | The last 2 digits of the year |
 
 Day.js rewrites the template before formatting. Here they are tokens, with the same output, and brackets still escape them.
+
+The year is the ISO year plus 543 in any calendar: an instance in the Buddhist calendar of `calendar-systems` (`withCalendar("buddhist")`) formats 2024 as `2567` too.
