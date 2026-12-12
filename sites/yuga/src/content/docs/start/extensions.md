@@ -63,7 +63,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | Plugin | Adds |
 | --- | --- |
 | [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
-| [`duration-format`](/reference/plugins/duration-format/) | `duration.toLocaleString()` with `Intl.DurationFormat` |
+| [`duration-format`](/reference/plugins/duration-format/) | `duration.toLocaleString()` with `Intl.DurationFormat`, moment-duration-format's `format` |
 | [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
 | [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
 | [`parse-zone`](/reference/plugins/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |

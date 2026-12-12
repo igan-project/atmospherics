@@ -102,7 +102,7 @@ length.toTemporal(); // Temporal.Duration PT1H30M
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
 - `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
 
-The [`duration-format`](/reference/plugins/duration-format/) plugin adds `toLocaleString()`, every part in words in the duration's locale: "1 hour, 30 minutes".
+The [`duration-format`](/reference/plugins/duration-format/) plugin adds `toLocaleString()`, every part in words in the duration's locale: "1 hour, 30 minutes". It also replaces `format` with moment-duration-format's templates, whose tokens differ from these.
 
 ### `humanize()`
 

@@ -30,7 +30,8 @@ yuga.parseZone(parsable?: Parsable, format?: string | string[], locale?: string 
 Creates an instance at the offset written in a string, with the same arguments as `yuga.utc`. The instance is in a fixed offset time zone, `"+05:00"`, the same as `utcOffset(300)`. `Z`, `+00:00` and strings without an offset are in UTC, with the wall clock as written.
 
 - A fixed offset has no DST: `add` keeps it.
-- A string only `Date` reads keeps its `GMT+0530` or `UTC+0530` offset, or its RFC 2822 zone (`UT`, `GMT`, `Z`, `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`). Without one, its wall clock is read as written in UTC, whatever the system's time zone.
+- An RFC 2822 date, which core reads the same in every engine, keeps its zone's offset: `+0530`, the US names (`EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`), and `UT`, `GMT`, `Z` and the military letters in UTC.
+- A string only `Date` reads keeps its `GMT+0530` or `UTC+0530` offset, or a US zone name. Without one, its wall clock is read as written in UTC, whatever the system's time zone.
 - Anything but a string has no offset to keep: it's the same as `yuga(parsable)`.
 - An invalid string, an offset with seconds (`+05:30:15`) or an offset of a day or more gives an invalid instance. Nothing throws.
 
@@ -58,4 +59,3 @@ yuga.parseZone("2024-03-10T10:00:00-04:00[America/New_York]").tz(); // "America/
 - In strict parsing, an offset of `Z` or `-00:00` is invalid, since `format` writes UTC as `+00:00`.
 - Offsets past -12:00 and +14:00 are valid. Moment.js makes them invalid.
 - `utcOffset()` is rounded to 15 minutes, the same as Day.js.
-- The RFC 2822 `Z` zone (`"Mon, 01 Jan 2024 10:00:00 Z"`) is read by `Date`, and Safari's doesn't read it. Moment.js reads it everywhere.

@@ -49,6 +49,7 @@ samedi
 squarified
 Titlebar
 treemap
+trunc
 VEVENT
 vitest
 wght

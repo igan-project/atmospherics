@@ -93,3 +93,4 @@ Some Moment.js APIs and plugins that Day.js doesn't have are extensions or plugi
 | `isDST()` | `yugajs/extension/is-dst` |
 | `moment.parseZone()` | `yugajs/plugin/parse-zone`, with `yuga.plug` |
 | `moment-round`'s `round`, `floor`, `ceil` | `yugajs/extension/round` |
+| `moment-duration-format`'s `duration.format()` | `yugajs/plugin/duration-format`, with `yuga.plug` |

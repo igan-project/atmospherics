@@ -186,7 +186,7 @@ call.formatRange({ timeStyle: "short" }); // "10:00 AM – 12:30 PM"
 
 - `toISOString` is both ends' `toISOString()`, joined with a `/`. It throws a `RangeError` when an end is invalid, where `toJSON` is `null` and `toString` is `"Invalid Interval"`.
 - `format` formats both ends and joins them with the separator, `" – "` by default.
-- `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a custom locale whose name isn't a BCP 47 tag formats in English.
+- `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
 
 ## Differences from Luxon
 
