@@ -35,7 +35,21 @@ const types: Record<string, string> = {
 
 const latest = async (env: Env, name: string) => (await env.REPORTS.get(`${name}/latest`))?.text();
 
-const serve = async (request: Request, env: Env, key: string, cache: string): Promise<Response> => {
+/** The host whose reports are indexed: a Worker Preview's or workers.dev's are the same reports. */
+const production = "vitest.igan.dev";
+
+/**
+ * Serves a report's file. `noindex` keeps it out of search results: a commit's reports are copies of
+ * main's latest, or of a commit that's gone in 30 days. Only `/<package>/` is listed (see the sitemap).
+ * NOTE: `public/_headers` does the same for the static files on other hosts, but never reaches here.
+ */
+const serve = async (
+  request: Request,
+  env: Env,
+  key: string,
+  cache: string,
+  noindex = false,
+): Promise<Response> => {
   const object = await env.REPORTS.get(key, { onlyIf: request.headers });
 
   if (!object) return notFound(request, env);
@@ -45,6 +59,7 @@ const serve = async (request: Request, env: Env, key: string, cache: string): Pr
   object.writeHttpMetadata(headers);
   headers.set("etag", object.httpEtag);
   headers.set("cache-control", cache);
+  if (noindex || new URL(request.url).hostname !== production) headers.set("x-robots-tag", "noindex");
   if (!headers.has("content-type")) {
     headers.set("content-type", types[key.split(".").at(-1)!] ?? "application/octet-stream");
   }
@@ -93,7 +108,7 @@ const handle = async (request: Request, env: Env): Promise<Response> => {
     if (inside.length === 0) return Response.redirect(new URL(`/${name}/${first}/`, url).href, 301);
 
     // NOTE: A commit's reports don't change once it's published, apart from a rerun of its CI.
-    return serve(request, env, `${name}/${first}/${inside.join("/") || "index.html"}`, "public, max-age=3600");
+    return serve(request, env, `${name}/${first}/${inside.join("/") || "index.html"}`, "public, max-age=3600", true);
   }
 
   const sha = await latest(env, name);

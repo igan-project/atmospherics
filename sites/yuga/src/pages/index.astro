@@ -15,19 +15,39 @@ const zones = [
 ];
 
 const format = "ddd D MMM, HH:mm:ss";
+
+const description =
+  "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in, in about 7 kB.";
+
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "yugajs",
+  description,
+  url: "https://yuga.igan.dev/",
+  codeRepository: "https://github.com/igan-project/yuga",
+  sameAs: ["https://www.npmjs.com/package/yugajs"],
+  programmingLanguage: "TypeScript",
+  runtimePlatform: "JavaScript",
+  license: "https://opensource.org/licenses/MIT",
+  author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
 ---
 
 <StarlightPage
   frontmatter={{
     title: "yuga",
-    description:
-      "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in, in about 7 kB.",
+    description,
     template: "splash",
     editUrl: false,
     prev: false,
     next: false,
     // NOTE: Starlight titles a page "<title> | yuga", which on the front page would be "yuga | yuga".
-    head: [{ tag: "title", content: "yuga: dates and times on Temporal with the Day.js API" }],
+    head: [
+      { tag: "title", content: "yuga: dates and times on Temporal with the Day.js API" },
+      // NOTE: Structured data for search engines (https://schema.org): the library this site documents.
+      { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(structured) },
+    ],
   }}
 >
   <div class="igan-home not-content">

@@ -1,0 +1,5 @@
+# Every page may be crawled. The sitemap lists them (@astrojs/sitemap, built with the site).
+User-agent: *
+Allow: /
+
+Sitemap: https://yuga.igan.dev/sitemap-index.xml

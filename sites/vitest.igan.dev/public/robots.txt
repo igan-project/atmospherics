@@ -1,0 +1,7 @@
+# Every page may be crawled. The sitemap lists the docs and each package's latest reports; a commit's
+# own reports (`/<package>/<sha>/`) are crawlable but answered with `X-Robots-Tag: noindex` by the
+# Worker, as they are copies that go away after 30 days.
+User-agent: *
+Allow: /
+
+Sitemap: https://vitest.igan.dev/sitemap-index.xml
