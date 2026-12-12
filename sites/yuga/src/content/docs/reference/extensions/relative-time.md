@@ -88,7 +88,9 @@ yuga().subtract(1, "day").locale("fr").fromNow({ numeric: "auto" }); // "hier"
 
 ### Locales
 
-`en` has Day.js's English, "a few seconds ago". Other locales use `Intl.RelativeTimeFormat`, unless they have a `relativeTime` object, the shape of Day.js's:
+`en` has Day.js's English, "a few seconds ago", also in another calendar (`en-u-ca-hebrew`). Other locales use `Intl.RelativeTimeFormat`, unless they have a `relativeTime` object. A locale you registered without one, under a name `Intl` has no data for (`"custom"`), gets `en`'s words rather than the host's language.
+
+A `relativeTime` object has the shape of Day.js's:
 
 ```ts
 yuga.locale("en-short", {
