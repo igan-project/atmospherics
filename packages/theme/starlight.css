@@ -163,7 +163,7 @@ header .social-icons::after {
   border-left: 3px solid var(--igan-magenta);
 }
 
-/* Asides: the logo's piece, rounded top left and cut bottom right, on the shadow's colour. */
+/* Asides: the logo's piece, rounded top left and cut bottom right, on the shadow's color. */
 .starlight-aside {
   border: 0;
   border-left: 3px solid var(--sl-color-asides-border);

@@ -52,6 +52,7 @@ yuga runs on the native [`Temporal`](https://tc39.es/proposal-temporal/) and `In
 | --- | --- | --- |
 | `Temporal` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
 | `Intl.Locale#getWeekInfo` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
+| `Intl.DurationFormat` | Node.js 23+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) |
 
 The browser versions are the ones yuga's tests run in. Earlier versions may have the APIs too.
 
@@ -64,6 +65,7 @@ import { yuga } from "yugajs";
 
 - **`Temporal`** is needed by parsing strings, time zones and anything that reads an instance's `Temporal` value. Without it, importing yugajs works and `yuga()` still makes an instance, but those throw a `ReferenceError`.
 - **`Intl.Locale#getWeekInfo`** is only needed by locales built from a language tag (`yuga().locale("fr")`), which read the first day of the week from it. A [custom locale](/guides/locales/#your-own-locale) with its own `weekStart` doesn't need it.
+- **`Intl.DurationFormat`** is only needed by the [`duration-format`](/reference/plugins/duration-format/) plugin's `toLocaleString()`.
 
 ## Parsing formats
 

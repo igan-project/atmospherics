@@ -1,0 +1,204 @@
+---
+title: interval
+description: The time between two moments, with Luxon's Interval API and Intl ranges.
+---
+
+Imported from `yugajs/plugin/interval`. Inspired by [dayjs-plugin-time-interval](https://www.npmjs.com/package/dayjs-plugin-time-interval), with the API of Luxon's `Interval`. It installs the [`duration`](/reference/plugins/duration/) plugin too.
+
+```ts
+import { interval } from "yugajs/plugin/interval";
+
+yuga.plug(interval);
+
+const stay = yuga.interval("2024-05-15", "2024-05-17");
+
+stay.length("day"); // 2
+stay.contains("2024-05-16"); // true
+stay.contains("2024-05-17"); // false, the end isn't in it
+stay.formatRange(); // "May 15 – 17, 2024"
+stay.locale("fr").formatRange(); // "15–17 mai 2024"
+yuga.interval({ start: "2024-05-15", duration: { days: 2 } }).isSame(stay); // true
+```
+
+## Adds
+
+### `yuga.interval()`
+
+```ts nocheck
+yuga.interval(start: Parsable, end: Parsable): Interval
+yuga.interval(object: { start: Parsable; end: Parsable }): Interval
+yuga.interval(object: { start: Parsable; duration: DurationInput }): Interval
+yuga.interval(object: { duration: DurationInput; end: Parsable }): Interval
+yuga.interval(iso: string): Interval
+```
+
+An interval, the time from a start up to an end. It contains its start but not its end, the same as Luxon's `Interval`. It's made from two parsables, an object with two of `start`, `end` and `duration`, or an ISO 8601 interval:
+
+```ts
+yuga.interval("2024-05-15T10:00Z/2024-05-15T12:00Z");
+yuga.interval("2024-05-15T10:00Z/PT2H");
+yuga.interval("PT2H/2024-05-15T12:00Z");
+yuga.interval("2024-05-15T10:00Z/12:00"); // The end's missing parts are the start's.
+```
+
+A duration is anything [`yuga.duration`](/reference/plugins/duration/#yugaduration) takes, and a number is exact milliseconds. It's added the same as Luxon's `plus`: whole years, months, weeks and days on the wall clock, then the rest as time. Half a day is 12 hours, and a fraction of a month counts 30 days.
+
+The interval is in the time zone and locale of its start, and the end is moved into them.
+
+### `yuga.interval.merge()` and `yuga.interval.xor()`
+
+```ts nocheck
+yuga.interval.merge(intervals: Interval[]): Interval[]
+yuga.interval.xor(intervals: Interval[]): Interval[]
+```
+
+`merge` sorts the intervals by start and joins the ones that overlap or abut. `xor` is the time covered by exactly one of them, merged. Both leave out invalid intervals.
+
+### `yuga.isInterval()`
+
+```ts nocheck
+yuga.isInterval(value: unknown): value is Interval
+```
+
+Checks if a value is an interval.
+
+## `Interval`
+
+An interval never changes: its methods return a new one, and `start` and `end` are read-only.
+
+### Ends and length
+
+```ts nocheck
+readonly start: Yuga
+readonly end: Yuga
+length(unit?: Unit, float?: boolean): number
+duration(): Duration
+count(unit?: Unit | "isoWeek"): number
+isValid(): boolean
+isEmpty(): boolean
+```
+
+- `length` is `end.diff(start, unit, float)`, and `duration()` the length as a duration of milliseconds, so it adds back exactly.
+- `count` is the number of units the interval touches, milliseconds by default. January 31st up to February 1st is 1 month, since it ends before February.
+- An interval is valid when both ends are and the start isn't after the end. An empty one, whose start and end are the same moment, is valid. `length` and `count` are `NaN` when it's invalid.
+
+### Compare
+
+```ts nocheck
+contains(date: Parsable, unit?: Unit | "isoWeek"): boolean
+isBefore(date: Parsable): boolean
+isAfter(date: Parsable): boolean
+overlaps(other: Interval, unit?: Unit | "isoWeek"): boolean
+abuts(other: Interval): boolean
+engulfs(other: Interval): boolean
+isSame(other: Interval, unit?: Unit | "isoWeek"): boolean
+```
+
+- `isBefore` is true when the interval ends before or at the date, and `isAfter` when it starts after it.
+- `abuts` is true when one ends where the other starts, and `engulfs` when the other is inside this one, ends included.
+- With a unit, an interval covers the whole units it touches, in its time zone and locale: from the start of its start's unit up to the start of the unit after the last one it touches.
+
+```ts
+const night = yuga.interval("2024-05-15 23:00", "2024-05-16 01:00");
+
+night.contains("2024-05-16 05:00"); // false
+night.contains("2024-05-16 05:00", "day"); // true
+night.count("day"); // 2
+```
+
+### Combine
+
+```ts nocheck
+intersection(other: Interval): Interval | null
+union(other: Interval): Interval
+difference(...others: Interval[]): Interval[]
+```
+
+`intersection` is the time in both, `null` when they don't overlap. `union` runs from the earliest start to the latest end, the time between them included. `difference` is the parts of this interval none of the others cover.
+
+```ts
+const morning = yuga.interval("2024-05-15 09:00", "2024-05-15 11:00");
+const meeting = yuga.interval("2024-05-15 10:00", "2024-05-15 12:00");
+
+morning.intersection(meeting); // 10:00 to 11:00
+morning.union(meeting); // 09:00 to 12:00
+morning.difference(meeting); // [09:00 to 10:00]
+yuga.interval.xor([morning, meeting]); // [09:00 to 10:00, 11:00 to 12:00]
+```
+
+### Split
+
+```ts nocheck
+splitBy(value: number, unit?: Unit): Interval[]
+splitBy(duration: DurationInput): Interval[]
+splitAt(...dates: Parsable[]): Interval[]
+divideEqually(parts: number): Interval[]
+iterate(value: number, unit?: Unit): Generator<Yuga>
+iterate(duration: DurationInput): Generator<Yuga>
+```
+
+- `splitBy` cuts the interval into pieces of an amount of a unit (milliseconds by default) or of a duration, the last one cut at the end. The nth piece starts at the start plus n times the amount, so months keep their end: January 31st, February 29th, March 31st.
+- A step that lands on the previous one, on a day the time zone skips, is left out. An amount that doesn't move forward gives no pieces.
+- `splitAt` cuts the interval at the dates inside it.
+- `divideEqually` cuts it into equal parts, to the millisecond. It gives none when the interval is empty or invalid, or the count isn't finite. Every part is created at once.
+- `iterate` is the moments from the start at each step, up to the end and without it. It's lazy, so a loop can stop anywhere in a long interval.
+
+```ts
+yuga.interval("2024-01-31", "2024-05-01").splitBy(1, "month"); // Jan 31, Feb 29, Mar 31, Apr 30
+
+for (const day of yuga.interval("2024-05-15", "2024-05-18").iterate(1, "day")) {
+  day.format("D"); // "15", "16", "17"
+}
+```
+
+### Change
+
+```ts nocheck
+withStart(value: Parsable | ((start: Yuga) => Parsable)): Interval
+withEnd(value: Parsable | ((end: Yuga) => Parsable)): Interval
+tz(): string
+tz(zone: string, keepLocalTime?: boolean): Interval
+utc(keepLocalTime?: boolean): Interval
+local(keepLocalTime?: boolean): Interval
+locale(): string
+locale(preset: string | Locale): Interval
+```
+
+`withStart` and `withEnd` take a new end, or a function of the current one. `tz`, `utc`, `local` and `locale` move both ends, the same as an instance's. Without an argument, `tz()` and `locale()` are the start's.
+
+### Output
+
+```ts nocheck
+toISOString(): string
+toJSON(): string | null
+toString(): string
+format(template?: string, separator?: string): string
+formatRange(options?: Intl.DateTimeFormatOptions): string
+```
+
+```ts
+const call = yuga.interval(yuga.utc("2024-05-15 10:00"), yuga.utc("2024-05-15 12:30"));
+
+call.toISOString(); // "2024-05-15T10:00:00.000Z/2024-05-15T12:30:00.000Z"
+call.format("HH:mm"); // "10:00 – 12:30"
+call.formatRange({ timeStyle: "short" }); // "10:00 AM – 12:30 PM"
+```
+
+- `toISOString` is both ends' `toISOString()`, joined with a `/`. It throws a `RangeError` when an end is invalid, where `toJSON` is `null` and `toString` is `"Invalid Interval"`.
+- `format` formats both ends and joins them with the separator, `" – "` by default.
+- `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
+
+## Differences from Luxon
+
+- `splitAt` leaves out empty pieces. Luxon keeps them.
+- `splitBy` and `iterate` leave out a step that lands on the previous one, where Luxon makes an empty piece. A step that doesn't move forward gives nothing, where Luxon loops forever on a negative one.
+- `divideEqually` gives parts of whole milliseconds, at most one per millisecond.
+- `merge` and `xor` leave out invalid intervals, and `merge` joins an empty interval into the one it's in, whatever their order.
+- `intersection` of an invalid interval is `null`, and `union` is invalid. Luxon returns the interval itself.
+- Shortened ISO ends (`2024-02-15/03-14`) are read as ISO 8601 has them, and so is the decimal comma of a duration (`PT0,5H`).
+
+## Differences from dayjs-plugin-time-interval
+
+- `{ duration, end }` subtracts the duration from the end.
+- ISO intervals with a duration are read, and an empty interval is valid.
+- It has Luxon's set operations, counting, splitting and ranges, which the plugin doesn't.
