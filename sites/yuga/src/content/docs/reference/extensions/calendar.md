@@ -37,9 +37,11 @@ The instance in words relative to a reference time, now by default. The words de
 
 Each format is a template, or a function that gets now, has the instance as `this` and returns the text. Formats given here win over the locale's.
 
+This is calendar time, not calendar systems: `calendar-systems` puts an instance in another calendar with `withCalendar(id)` and reads it with `calendarId()`, so the two extensions can be installed together, in either order.
+
 ### Locales
 
-- `en` has Day.js's English formats.
+- `en` has Day.js's English formats, also in another calendar (`en-u-ca-hebrew`).
 - A locale with a `calendar` object uses it. A missing format is English's.
 - Any other locale is built from `Intl`: "today", "tomorrow" and "yesterday", the weekday name for the days around, then the time (`LT`), and the date (`L`) for anything farther. It reads less naturally than Day.js's locale files: `Intl` has no "at" or "last".
 
@@ -47,4 +49,6 @@ Each format is a template, or a function that gets now, has the instance as `thi
 yuga("2024-05-16T10:20").locale("fr").calendar("2024-05-15"); // "Demain 10:20"
 ```
 
-`LT` and `L` are [`localized-format`](/reference/extensions/localized-format/)'s templates, but it doesn't need to be installed.
+A locale `Intl` has no data for, such as one you registered as `"custom"`, is English rather than the host's language.
+
+`LT` and `L` are [`localized-format`](/reference/extensions/localized-format/)'s templates, but it doesn't need to be installed. Without it, `format("LT")` is still the literal `"LT"`.
