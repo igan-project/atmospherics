@@ -53,6 +53,21 @@ export default defineConfig({
     reporters: ["default", vitestReport()],
   },
 });`;
+
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "@igan/vitest-report",
+  description:
+    "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page.",
+  url: "https://vitest.igan.dev/",
+  codeRepository: "https://github.com/igan-project/vitest-report",
+  sameAs: ["https://www.npmjs.com/package/@igan/vitest-report"],
+  programmingLanguage: "TypeScript",
+  runtimePlatform: "JavaScript",
+  license: "https://opensource.org/licenses/MIT",
+  author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
 ---
 
 <StarlightPage
@@ -65,7 +80,11 @@ export default defineConfig({
     prev: false,
     next: false,
     // NOTE: Starlight titles a page "<title> | vitest-report", which here would be the name twice.
-    head: [{ tag: "title", content: "vitest-report: tests, benchmarks and size of every commit" }],
+    head: [
+      { tag: "title", content: "vitest-report: tests, benchmarks and size of every commit" },
+      // NOTE: Structured data for search engines (https://schema.org): the library this site documents.
+      { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(structured) },
+    ],
   }}
 >
   <div class="igan-home not-content">

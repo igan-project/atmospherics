@@ -48,6 +48,42 @@ const site = "https://igan.dev";
 const title = "igan: JavaScript libraries for dates, times and schedules";
 const description =
   "igan makes JavaScript libraries for dates, times and the schedules built on them, starting with yuga, a Temporal-based Day.js alternative.";
+
+// NOTE: Structured data for search engines (https://schema.org): igan as an organization, and each
+// library as the software it publishes.
+const structured = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${site}/#organization`,
+      name: "igan",
+      url: `${site}/`,
+      logo: `${site}/favicon.svg`,
+      sameAs: ["https://github.com/igan-project"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site}/#website`,
+      name: "igan",
+      url: `${site}/`,
+      description,
+      publisher: { "@id": `${site}/#organization` },
+    },
+    ...libraries.map((library) => ({
+      "@type": "SoftwareSourceCode",
+      name: library.package,
+      description: library.summary,
+      url: library.links.find(({ label }) => label === "DOCS")!.href,
+      sameAs: library.links.filter(({ label }) => label === "NPM").map(({ href }) => href),
+      codeRepository: `https://github.com/igan-project/${library.name}`,
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "JavaScript",
+      license: "https://opensource.org/licenses/MIT",
+      author: { "@id": `${site}/#organization` },
+    })),
+  ],
+};
 ---
 
 <!doctype html>
@@ -61,12 +97,15 @@ const description =
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={`${site}/`} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="igan" />
     <meta property="og:url" content={`${site}/`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`${site}/og.png`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(structured)} />
   </head>
   <body>
     <Bar name="igan" label="igan" links={[{ label: "GITHUB", href: "https://github.com/igan-project" }]} />
