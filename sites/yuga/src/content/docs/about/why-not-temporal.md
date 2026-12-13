@@ -58,9 +58,54 @@ yuga("2024-03-01").diff("2024-01-15", "month"); // 1
 yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.517…
 ```
 
+### Calendars
+
+Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `calendar-systems` extension gives an instance in any of them the whole Day.js API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
+
+```ts
+import { calendarSystems } from "yugajs/extension/calendar-systems";
+
+yuga.extend(calendarSystems);
+
+const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").withCalendar("hebrew");
+
+day.format("D MMMM YYYY"); // "7 Iyar 5784"
+day.startOf("month").format("D MMMM YYYY, HH:mm"); // "1 Iyar 5784, 00:00"
+day.endOf("year").format("D MMMM YYYY"); // "29 Elul 5784"
+yuga("2024-05-15").locale("fa-IR-u-ca-persian").format("D MMMM YYYY"); // "26 اردیبهشت 1403"
+```
+
+Most calendars are computed by yuga itself instead of building a `Temporal` date for every call, which is faster. Where WebKit's `Temporal` disagrees with V8's and SpiderMonkey's (some Hebrew, Islamic and Persian years), yuga gives the same dates in every browser.
+
+### Durations
+
+Temporal's `Duration` holds parts, but with calendar units it can't do much without a date to measure against: it can't total them or add two together. yuga's durations work on their own, and come with the formatting and the differences around them:
+
+```ts
+import { duration } from "yugajs/plugin/duration";
+import { durationFormat } from "yugajs/plugin/duration-format";
+import { preciseDiff } from "yugajs/extension/precise-diff";
+
+yuga.plug(duration);
+yuga.plug(durationFormat);
+yuga.extend(preciseDiff);
+
+Temporal.Duration.from({ months: 1 }).total({ unit: "days" }); // RangeError
+yuga.duration({ months: 1 }).asDays(); // 30.416…
+
+Temporal.Duration.from({ hours: 1 }).add({ months: 1 }); // RangeError
+yuga.duration({ hours: 1 }).add({ months: 1 }).toISOString(); // "P1MT1H"
+
+yuga.duration(90, "minutes").locale("fr").humanize(true); // "dans 2 heures"
+yuga.duration(3661, "seconds").format("h [hrs], m [min]"); // "1 hr, 1 min"
+yuga.preciseDiff(yuga("2024-01-01"), yuga("2025-03-04")); // "1 year 2 months 3 days"
+```
+
+See the [`duration`](/reference/plugins/duration/) plugin.
+
 ### The Day.js API
 
-Code written for Day.js or Moment.js moves over with an import change, along with its plugins, such as relative time and calendar. Rewriting it by hand for Temporal means changing every call site. See [Move from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
+Moving from Day.js or Moment.js takes some work, but far less than moving to Temporal. You swap the import and the `dayjs` calls, delete the locale imports, and install the extension that replaces each plugin. Your own Day.js plugins need porting, and a few edge cases behave differently on purpose. The methods, format tokens and units stay the same, so past the rename most call sites are left as they are. Moving to Temporal means rewriting every one of them. See [Migrate from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
 
 ### Speed on the common paths
 
@@ -69,8 +114,6 @@ A `Temporal.ZonedDateTime` is slow to create. A yuga instance holds milliseconds
 ## When to use Temporal by itself
 
 - **New code with no Day.js or Moment.js in it**, where Temporal's API is all you need and you'd rather have no dependency.
-- **Other calendars**, such as Hebrew, Islamic or Japanese. yuga uses the ISO calendar.
 - **Dates and times that aren't instants.** `Temporal.PlainDate`, `PlainTime` and `PlainYearMonth` have no time zone. A yuga instance is always an instant in a time zone.
-- **Durations to keep as values**, to add, compare or round, not only to print.
 
 You don't have to choose one or the other. `yuga(zonedDateTime)` takes a Temporal value in, and `toTemporal()` gives one back. See [Working with Temporal](/guides/temporal/).
