@@ -86,6 +86,12 @@ declare module "yugajs" {
 
 These are the calendar's: `year()`, `month()`, `date()`, `daysInMonth()` and their setters, `add`, `subtract`, `startOf`, `endOf`, `isSame` and `diff` by day, week, month, quarter and year, `format` and parsing with [`custom-parse-format`](/reference/extensions/custom-parse-format/). `MMM` and `MMMM` are `Intl`'s names of the calendar's months in the instance's locale, `N` and `NNNN` the era and `yyyy` the year of the era. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) give the calendar's day of the year and leap year, installed before or after.
 
+The 13th month of the Coptic and Ethiopic years has its name too:
+
+```ts
+yuga("2023-09-07").chronology("coptic").format("MMMM"); // "Nasie"
+```
+
 These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek()`, `weekYear()`, the `w` and `W` tokens), `toPlainDate()`, `toTemporal()`, `toString()`, `format()` without a template, and the dates of the `recurrence` plugin.
 
 - A parsed `YY` is a year of the ISO century: `"03"` is the year 2003 of the calendar. Use `YYYY`.
