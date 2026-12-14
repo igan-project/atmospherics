@@ -28,7 +28,7 @@ yuga(parsable: Parsable, format: string | string[], locale?: string | Locale, st
 yuga(parsable: Parsable, format: string | string[], strict: boolean): Yuga
 ```
 
-Creates an instance, now by default. Strings without a format are ISO 8601, or Day.js's loose `YYYY-MM-DD HH:mm:ss.SSS`, in the system's time zone. A value yuga can't read gives an invalid instance instead of throwing.
+Creates an instance, now by default. Strings without a format are ISO 8601, RFC 2822 (`"Wed, 15 May 2024 10:20:00 GMT"`), or Day.js's loose `YYYY-MM-DD HH:mm:ss.SSS`, in the system's time zone. A value yuga can't read gives an invalid instance instead of throwing.
 
 ```ts
 yuga("2024-05-15 10:20");
@@ -42,7 +42,7 @@ The forms with a format need the [`custom-parse-format`](/reference/extensions/c
 ### `yuga.utc()`
 
 ```ts nocheck
-yuga.utc(parsable?: Parsable, format?: string, locale?: string | Locale | boolean, strict?: boolean): Yuga
+yuga.utc(parsable?: Parsable, format?: string | string[], locale?: string | Locale | boolean, strict?: boolean): Yuga
 ```
 
 Creates an instance in UTC: `yuga(parsable, { utc: true })`. Day.js's `dayjs.utc`.
@@ -56,7 +56,7 @@ yuga.tz.guess(): string
 yuga.tz.setDefault(zone?: string): void
 ```
 
-Creates an instance in a time zone, Day.js's `dayjs.tz`. Wall-clock values, such as strings without an offset or plain Temporal values, are read in the zone. Moments, such as numbers, dates, instants or strings with an offset, keep their moment. An unknown zone throws a `RangeError`.
+Creates an instance in a time zone, Day.js's `dayjs.tz`. Wall-clock values, such as strings without an offset or plain Temporal values, are read in the zone. Moments, such as numbers, dates, instants or strings with an offset, keep their moment. An unknown zone gives an invalid instance, and `setDefault` ignores it.
 
 `guess()` is the system's time zone. `setDefault(zone)` sets the time zone of new instances that don't set one, and `setDefault()` goes back to the system's.
 
@@ -241,10 +241,10 @@ Compares with a parsable. With a unit, compares by that unit in the instance's t
 ### `isValid()`
 
 ```ts nocheck
-isValid(): boolean
+isValid(): this is Yuga.Valid
 ```
 
-Whether the instance is a real moment.
+Whether the instance is a real moment. In TypeScript it narrows the instance to `yuga.Yuga.Valid`, whose `toTemporal()`, `toInstant()`, `toPlainDate()` and `toJSON()` aren't `null`.
 
 ### `diff()`
 
@@ -317,7 +317,7 @@ isUTC(): boolean
 offsetName(type?: "short" | "long"): string
 ```
 
-Whether the instance is in UTC, and the name of its time zone at its moment in `en-US`: `"EDT"` or `"Eastern Daylight Time"`.
+Whether the instance is in UTC, and the name of its time zone at its moment in `en-US`: `"EDT"` or `"Eastern Daylight Time"`. `"Invalid Date"` when invalid.
 
 ## Convert
 
@@ -326,15 +326,15 @@ Whether the instance is in UTC, and the name of its time zone at its moment in `
 | `valueOf()` | Milliseconds since the epoch, `NaN` when invalid |
 | `unix()` | Seconds since the epoch, floored |
 | `toDate()` | A `Date` |
-| `toTemporal()` | A `Temporal.ZonedDateTime` in the instance's time zone |
-| `toInstant()` | A `Temporal.Instant` |
-| `toPlainDate()` | A `Temporal.PlainDate` of the date in the instance's time zone |
-| `toISOString(keepOffset?)` | `"2024-05-15T10:00:00.000Z"`, or at the instance's offset with `keepOffset` |
+| `toTemporal()` | A `Temporal.ZonedDateTime` in the instance's time zone, `null` when invalid |
+| `toInstant()` | A `Temporal.Instant`, `null` when invalid |
+| `toPlainDate()` | A `Temporal.PlainDate` of the date in the instance's time zone, `null` when invalid |
+| `toISOString(keepOffset?)` | `"2024-05-15T10:00:00.000Z"`, or at the instance's offset with `keepOffset`. `"Invalid Date"` when invalid |
 | `toJSON()` | The ISO string, `null` when invalid |
 | `toString()` | `Date`'s string in the instance's time zone |
 | `toUTCString()` | `"Wed, 15 May 2024 10:00:00 GMT"`, Day.js's `toString()` |
 
-The Temporal methods throw a `RangeError` when the instance is invalid. See [Temporal](/guides/temporal/).
+Nothing here throws for an invalid instance. See [Temporal](/guides/temporal/).
 
 ## Types
 
@@ -346,7 +346,7 @@ What `yuga()` reads: `undefined` (now), a string, a number of milliseconds, a `D
 
 ### `Unit`
 
-`millisecond`, `second`, `minute`, `hour`, `day`, `date`, `week`, `month`, `quarter` and `year`, in the singular, the plural or short (`ms`, `s`, `m`, `h`, `d`, `D`, `w`, `M`, `Q`, `y`). Units are case-insensitive except `D` and `M`.
+`millisecond`, `second`, `minute`, `hour`, `day`, `date`, `week`, `month`, `quarter` and `year`, in the singular, the plural or short (`ms`, `s`, `m`, `h`, `d`, `D`, `w`, `M`, `Q`, `y`). Units are case-insensitive except `D` and `M`. A missing unit is the method's default, and an unknown one makes the result invalid: an invalid instance, `NaN` or `false`.
 
 ### `Locale`
 

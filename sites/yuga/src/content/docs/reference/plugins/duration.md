@@ -46,7 +46,7 @@ add(duration: Duration): Yuga
 subtract(duration: Duration): Yuga
 ```
 
-Adds a duration to an instance: the years and months, then the weeks and days, then the time, the same as adding each part.
+Adds a duration to an instance: the years and months together, then the weeks and days, then the time. The end of a month is clamped once, after the years and months, the same as Temporal: February 29, 2020 plus 1 year and 1 month is March 29, 2021.
 
 ## `Duration`
 
@@ -100,7 +100,7 @@ length.toTemporal(); // Temporal.Duration PT1H30M
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
-- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
+- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It's `null` otherwise.
 
 ### `humanize()`
 
@@ -130,5 +130,6 @@ The duration's locale, the one `humanize` uses: the global locale when it was cr
 
 - A duration can be made from another duration. Day.js gives `NaN`.
 - Adding a duration to an instance adds its weeks. Day.js drops them.
+- Adding years and months to the end of a month clamps once. Day.js clamps after the years and again after the months, so it can end a day earlier (March 28, 2021 for the example above).
 - `format` writes `0` for a part the duration doesn't have. Day.js writes "undefined".
 - `humanize` measures months and years with their fixed lengths. Day.js measures them from today.

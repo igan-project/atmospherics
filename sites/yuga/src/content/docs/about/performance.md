@@ -18,9 +18,9 @@ Every commit, pull requests included, has its own report at `https://vitest.igan
 
 `Temporal` is exact but slow to create, so yuga keeps it off the paths code runs most:
 
-- An instance is milliseconds since the epoch, a time zone and a locale. Its `Temporal.ZonedDateTime` is built only when something needs it, such as `toTemporal()` or calendar arithmetic across a change of clocks.
+- An instance is milliseconds since the epoch, a time zone and a locale. Its `Temporal.ZonedDateTime` is built only when something needs it, such as `toTemporal()`.
 - The system's time zone and UTC are read off `Date`.
-- Other time zones use offsets cached between their transitions, so `tz()` doesn't build an `Intl` formatter on each call.
+- Other time zones use offsets cached between their transitions, so `tz()` doesn't build an `Intl` formatter on each call. A wall clock next to a change of clocks, such as `hour(2)` on the night clocks go forward, is resolved with the cached offsets on either side of it.
 - Units (`year()`, `month()`…) are computed once, on the first read, and kept.
 - Locales are built from `Intl` on first use, one list of names at a time.
 
