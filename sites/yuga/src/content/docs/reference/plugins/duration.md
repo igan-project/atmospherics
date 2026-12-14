@@ -96,10 +96,12 @@ const length = yuga.duration({ hours: 1, minutes: 30 });
 length.toISOString(); // "PT1H30M"
 length.format("H:mm"); // "1:30"
 length.toTemporal(); // Temporal.Duration PT1H30M
+console.log(length); // Duration<PT1H30M>
 ```
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
+- `console.log` and `util.inspect` print a duration readably in Node.js, Deno and Bun, as its `toISOString()` in `Duration<…>`.
 - `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
 
 The [`duration-format`](/reference/plugins/duration-format/) plugin adds `toLocaleString()`, every part in words in the duration's locale: "1 hour, 30 minutes". It also replaces `format` with moment-duration-format's templates, whose tokens differ from these.
