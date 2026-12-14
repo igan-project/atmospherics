@@ -100,7 +100,7 @@ length.toTemporal(); // Temporal.Duration PT1H30M
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
-- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
+- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It returns `null` otherwise.
 
 ### `humanize()`
 
@@ -132,6 +132,8 @@ yuga.duration(45, "minutes").humanize({ round: false, withSuffix: true }); // "i
 ```
 
 With `round: false`, the duration is balanced first: `{ minutes: 90 }` is "an hour" and 2 weeks is "14 days". Under a second is "a few seconds" in `en`, and "0 seconds" in locales built from `Intl`.
+
+A threshold's unit (`d`) can be spelled any way, `"days"`, `"d"` or `"w"`, as in `fromNow`.
 
 ### `locale()` and `clone()`
 
