@@ -25,4 +25,4 @@ dayOfYear(value: number): Yuga
 
 The day of the year in the instance's time zone, 1 to 366. With a value, it moves to that day of the year: `add(value - dayOfYear(), "day")`.
 
-In another calendar (`calendar-systems`) it is the day of that calendar's year, whichever of the two extensions is installed first.
+In another calendar (`chronology`) it is the day of that calendar's year, whichever of the two extensions is installed first.

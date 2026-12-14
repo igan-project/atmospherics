@@ -37,7 +37,7 @@ The instance in words relative to a reference time, now by default. The words de
 
 Each format is a template, or a function that gets now, has the instance as `this` and returns the text. Formats given here win over the locale's.
 
-This is calendar time, not calendar systems: `calendar-systems` puts an instance in another calendar with `withCalendar(id)` and reads it with `calendarId()`, so the two extensions can be installed together, in either order.
+This is calendar time, not calendar systems: `chronology` puts an instance in another calendar with `chronology(id)` and reads it with `chronology()`, so the two extensions can be installed together, in either order.
 
 ### Locales
 

@@ -33,4 +33,4 @@ Format tokens. `Q` and `Do` are in core already, and `w`, `ww`, `W` and `WW` are
 | `z` | The short time zone name, in `en-US` |
 | `zzz` | The long time zone name, in `en-US` |
 
-`gggg` and `GGGG` are the years of weeks of ISO dates, the same as [`weeks`](/reference/extensions/weeks/)' `weekYear()` and `isoWeekYear()`, also for an instance in another calendar (`calendar-systems`).
+`gggg` and `GGGG` are the years of weeks of ISO dates, the same as [`weeks`](/reference/extensions/weeks/)' `weekYear()` and `isoWeekYear()`, also for an instance in another calendar (`chronology`).

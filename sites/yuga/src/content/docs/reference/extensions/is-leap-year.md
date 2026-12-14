@@ -24,4 +24,4 @@ isLeapYear(): boolean
 
 Checks if the instance's year, in its time zone, is a leap year. `false` when invalid.
 
-In another calendar (`calendar-systems`) it is that calendar's leap year (a Hebrew year with 13 months), whichever of the two extensions is installed first.
+In another calendar (`chronology`) it is that calendar's leap year (a Hebrew year with 13 months), whichever of the two extensions is installed first.
