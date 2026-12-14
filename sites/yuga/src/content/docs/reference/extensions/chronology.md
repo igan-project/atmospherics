@@ -1,0 +1,94 @@
+---
+title: chronology
+description: Instances in the Hebrew, Islamic, Persian, Chinese, Japanese and every other calendar Temporal has.
+---
+
+Imported from `yugajs/extension/chronology`. Puts an instance in another calendar, its chronology, with the whole Day.js API in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here.
+
+```ts
+import { chronology } from "yugajs/extension/chronology";
+
+yuga.extend(chronology);
+
+const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
+
+day.format("D MMMM YYYY"); // "7 Iyar 5784"
+day.year(); // 5784
+day.startOf("month").format("D MMMM YYYY, HH:mm"); // "1 Iyar 5784, 00:00"
+day.add(1, "month").format("D MMMM YYYY"); // "7 Sivan 5784"
+day.locale("he").format("D MMMM YYYY"); // "7 אייר 5784", still Hebrew
+yuga("2024-05-15").locale("fa-u-ca-persian").format("D MMMM YYYY"); // "26 اردیبهشت 1403"
+```
+
+The calendars are `Temporal`'s: Persian, Islamic (`islamic-umalqura`, `islamic-civil`, `islamic-tbla`), Hebrew, Chinese, Dangi, Japanese, Buddhist, ROC, Coptic, Ethiopic and Indian, with no tables of their own. Most are computed by yuga rather than with a `Temporal` date on every call, which is faster. Where WebKit's `Temporal` disagrees with V8's and SpiderMonkey's (some Hebrew, Islamic and Persian years), yuga gives their dates in every browser.
+
+## Adds
+
+### `chronology()`
+
+```ts nocheck
+chronology(): Chronology
+chronology(id: Chronology): Yuga
+```
+
+Gets the instance's calendar, `"iso8601"` by default, or returns the same moment in another one. Ids are `Temporal`'s, and its aliases are read too (`"islamicc"` is `"islamic-civil"`). An unknown id is ignored: the copy keeps the instance's calendar.
+
+The calendar is apart from the locale. `locale("he")` changes the language and keeps the calendar, and `locale()` is the language only (`"he"`, never `"he-u-ca-hebrew"`).
+
+### `monthCode()`
+
+```ts nocheck
+monthCode(): string
+```
+
+The code of the month, the same in every year: `"M05L"` is a leap month. `month()` is the position in the year, 0-based like core's, so Adar I is month 5 and Iyar month 8 in a Hebrew leap year.
+
+```ts
+yuga("2024-03-01").chronology("hebrew").monthCode(); // "M05L"
+yuga("2024-03-01").chronology("hebrew").format("MMMM"); // "Adar I"
+```
+
+### `yuga.chronology()`
+
+```ts nocheck
+yuga.chronology(id?: Chronology): Chronology
+```
+
+Sets the calendar of new instances and returns the one in use, ISO by default. `yuga.chronology("iso8601")` goes back. Setting the global locale keeps it, unless the locale's tag names a calendar.
+
+### The `chronology` option
+
+```ts
+yuga("1403/02/26", { format: "YYYY/MM/DD", chronology: "persian" }); // 2024-05-15, read as a Persian date
+```
+
+The calendar of a new instance. Without it an instance is in the calendar of its locale's tag, then of the instance it's created from, then the global one.
+
+### Locale tags
+
+A locale tag that names a calendar sets the chronology, for an instance, the global locale and the option: `locale("he-u-ca-hebrew")` is the language `"he"` in the Hebrew calendar. Other keys stay in the locale: `"de-u-nu-arab-ca-hebrew"` is `"de-u-nu-arab"`. Without the extension the calendar of a tag is ignored.
+
+### `Chronology`
+
+`yuga.Chronology` is the type of an id, the keys of `yuga.Chronologies`: `Intl`'s calendars and their aliases. An extension that adds calendars adds their ids to it:
+
+```ts
+declare module "yugajs" {
+  namespace yuga {
+    interface Chronologies {
+      "my-calendar": true;
+    }
+  }
+}
+```
+
+## In another calendar
+
+These are the calendar's: `year()`, `month()`, `date()`, `daysInMonth()` and their setters, `add`, `subtract`, `startOf`, `endOf`, `isSame` and `diff` by day, week, month, quarter and year, `format` and parsing with [`custom-parse-format`](/reference/extensions/custom-parse-format/). `MMM` and `MMMM` are `Intl`'s names of the calendar's months in the instance's locale, `N` and `NNNN` the era and `yyyy` the year of the era. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) give the calendar's day of the year and leap year, installed before or after.
+
+These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek()`, `weekYear()`, the `w` and `W` tokens), `toPlainDate()`, `toTemporal()`, `toString()`, `format()` without a template, and the dates of the `recurrence` plugin.
+
+- A parsed `YY` is a year of the ISO century: `"03"` is the year 2003 of the calendar. Use `YYYY`.
+- Month names of another calendar aren't parsed (`"26 اردیبهشت 1403"`): use numbers.
+- `diff(…, "year")` is the calendar's months over 12, and `{ exact: true }` counts ISO months.
+- Not `calendar()`: that is the [`calendar`](/reference/extensions/calendar/) extension's "Tomorrow at 2:05 PM". Both can be installed.

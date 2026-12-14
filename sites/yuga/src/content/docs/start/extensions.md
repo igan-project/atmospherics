@@ -55,6 +55,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
+| [`chronology`](/reference/extensions/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
 
 ## Plugins
 
