@@ -65,5 +65,6 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
 | [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
 | [`parse-format`](/reference/plugins/parse-format/) | `yuga.parseFormat()` |
+| [`shift`](/reference/plugins/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
 | [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
 
