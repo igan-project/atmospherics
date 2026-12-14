@@ -39,7 +39,7 @@ See [Parsing](/guides/parsing/).
 
 ### Start and end of a unit
 
-Temporal's only one is `startOfDay()`. yuga has `startOf` and `endOf` for every unit, from the year down to the second:
+Temporal has `startOfDay()`, and `round()` down to the hour. yuga has `startOf` and `endOf` for every unit, from the year down to the second:
 
 ```ts
 yuga.tz("2024-05-15 10:20", "Asia/Tokyo").startOf("month").format();
@@ -60,14 +60,14 @@ yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.517…
 
 ### Calendars
 
-Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `calendar-systems` extension gives an instance in any of them the whole Day.js API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
+Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole Day.js API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
 
 ```ts
-import { calendarSystems } from "yugajs/extension/calendar-systems";
+import { chronology } from "yugajs/extension/chronology";
 
-yuga.extend(calendarSystems);
+yuga.extend(chronology);
 
-const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").withCalendar("hebrew");
+const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
 
 day.format("D MMMM YYYY"); // "7 Iyar 5784"
 day.startOf("month").format("D MMMM YYYY, HH:mm"); // "1 Iyar 5784, 00:00"
