@@ -29,7 +29,7 @@ toLocaleString(options?: Intl.DurationFormatOptions): string
 
 The whole duration in words, every part, in the duration's locale with `Intl.DurationFormat`. [`humanize`](/reference/plugins/duration/#humanize) is one rounded unit instead: "2 hours".
 
-The options are `Intl.DurationFormat`'s: `style` (`"short"` by default, `"long"`, `"narrow"` or `"digital"`), the style and display of each unit (`hours`, `hoursDisplay`…) and `fractionalDigits`. Invalid options throw, the same as `Intl`.
+The options are `Intl.DurationFormat`'s: `style` (`"short"` by default, `"long"`, `"narrow"` or `"digital"`), the style and display of each unit (`hours`, `hoursDisplay`…) and `fractionalDigits`. Options `Intl` rejects (`{ style: "bogus" }`) are the default ones. Nothing throws.
 
 ```ts
 yuga.duration({ weeks: 2, days: 3 }).toLocaleString({ style: "long" }); // "2 weeks, 3 days"
@@ -73,7 +73,7 @@ yuga.duration(123, "minutes").format(); // "2:03:00"
 | `*` | Before a token, trimming stops at it: `"h [hrs], *m [min]"`. |
 | `__` and `_` | The unit's name in the duration's locale from `Intl.NumberFormat`, long and short: `"h __"` is `"2 hours"`, `"h _"` is `"2 hr"`. |
 
-- Only the units in the template are shown. The rest is carried into them, and the last one is rounded to `precision` decimals (0 by default).
+- Only the units in the template are shown. The rest is carried into them, and the last one is rounded to `precision` decimals (0 by default). A rounding carries into the larger units: 59.6 seconds in `"h:mm:ss"` is `"1:00"`.
 - Units that are zero are trimmed from the start: 50 minutes in `"h [hrs], m [min]"` is `"50 mins"`. A unit name written in the template agrees with its value, `"1 hr"` and `"2 hrs"`.
 - Without a template it picks one by the size of the duration: `"2:03:00"`, `"3 months, 9 days"`.
 - The template can be a function, called with the settings as `this`, where `this.duration` is the duration.
@@ -93,7 +93,7 @@ The settings, as the last argument or instead of the template:
 | `useGrouping` | Thousands separators, `true` by default. |
 | `usePlural` | A unit name in the template agrees with the value, `true` by default. |
 | `useLeftUnits` | The text on the left of a token is its unit (`"[hours:] h"`). |
-| `useSignificantDigits` | `precision` counts significant digits. |
+| `useSignificantDigits` | `precision` counts significant digits, rounding the total once: `duration(59_600).format("h:mm:ss", { precision: 1, useSignificantDigits: true })` is `"1"`. |
 | `forceLength` | Pads the largest unit to the length of its token. |
 | `trunc` | Rounds down rather than to the nearest. |
 | `userLocale` | The locale of the numbers and unit names, the duration's by default. |
@@ -108,4 +108,4 @@ The settings, as the last argument or instead of the template:
 
 ### Requirements
 
-`Intl.DurationFormat` is native in Node.js 23, Chrome 129, Safari 16.4 and Firefox 136, and later. Where it's missing, `toLocaleString` throws a `TypeError` that says so. Load [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) for older runtimes, see [Requirements](/start/install/#requirements).
+`Intl.DurationFormat` is native in Node.js 23, Chrome 129, Safari 16.4 and Firefox 136, and later. Where it's missing, `toLocaleString` is `format()`, the largest units (`"1:30:00"`), and its options are ignored. Load [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) for older runtimes, see [Requirements](/start/install/#requirements).

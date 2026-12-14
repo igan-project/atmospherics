@@ -46,7 +46,7 @@ Round down or up. `floor(unit)` is `startOf(unit)`. `ceil` is the first start of
 
 - Units shorter than a day round the wall clock, the same as Temporal's `ZonedDateTime#round`. The increment has to divide the next larger unit evenly: 15 minutes or 6 hours, not 7 minutes or 24 hours.
 - Days, weeks, months, quarters and years round to the nearer of the start of the unit and the next one's, by elapsed time. A day is as long as it is, 23 or 25 hours when clocks change. Their increment is 1. `"week"` starts on the locale's first day and `"isoWeek"` on Monday, the same as `startOf`. `"date"` and `"day"` are the same unit.
-- An increment the unit doesn't allow, an unknown unit or an unknown direction throws a `RangeError`.
+- An increment the unit doesn't allow, an unknown unit or an unknown direction is an invalid instance. Nothing throws.
 - The instance keeps its time zone and locale, and an invalid instance stays invalid.
 
 ```ts
@@ -61,8 +61,8 @@ yuga("2024-05-15 10:07").ceil("isoWeek"); // Monday 2024-05-20 00:00
 - `ceil("day")` and `ceil("week")` round up. The plugin returns the instance unchanged.
 - `ceil("month")` and `ceil("year")` of the first at midnight stay there. The plugin moves to the next one.
 - `round("month")` and `round("year")` round to the nearer start. The plugin moves to the last day of the previous month.
-- `round("date")` on a day the clocks change measures elapsed time: 11:30 is the middle of a 23-hour day. The plugin rounds at 12:00.
+- `round("date")` on a day the clocks change measures elapsed time: 12:30 is the middle of a 23-hour day, and 11:30 of a 25-hour one. The plugin rounds at 12:00.
 
 ## Differences from moment-round
 
-An increment that doesn't divide the next larger unit throws, the same as Temporal: moment-round's `floor(16, "hours")` is a `RangeError`.
+An increment that doesn't divide the next larger unit is an invalid instance, where Temporal throws a `RangeError`: moment-round's `floor(16, "hours")` is invalid here.

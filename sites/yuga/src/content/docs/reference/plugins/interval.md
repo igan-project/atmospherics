@@ -41,7 +41,9 @@ yuga.interval("PT2H/2024-05-15T12:00Z");
 yuga.interval("2024-05-15T10:00Z/12:00"); // The end's missing parts are the start's.
 ```
 
-A duration is anything [`yuga.duration`](/reference/plugins/duration/#yugaduration) takes, and a number is exact milliseconds. It's added the same as Luxon's `plus`: whole years, months, weeks and days on the wall clock, then the rest as time. Half a day is 12 hours, and a fraction of a month counts 30 days.
+With the [`iso`](/reference/extensions/iso/) extension, an end can have an RFC 9557 annotation too: `"2024-05-15T10:00:00+09:00[Japan]/12:00"` is in `Japan`. A short end takes the start's offset, and a `/` inside an annotation doesn't split the interval.
+
+A duration is anything [`yuga.duration`](/reference/plugins/duration/#yugaduration) takes, and a number is exact milliseconds. It's added the same as `add` does: whole years, months, weeks and days on the wall clock, then the rest as time, so the interval ends where `start.add(duration)` does. Half a day is 12 hours, and a fraction of a month counts 30 days.
 
 The interval is in the time zone and locale of its start, and the end is moved into them.
 
@@ -52,7 +54,7 @@ yuga.interval.merge(intervals: Interval[]): Interval[]
 yuga.interval.xor(intervals: Interval[]): Interval[]
 ```
 
-`merge` sorts the intervals by start and joins the ones that overlap or abut. `xor` is the time covered by exactly one of them, merged. Both leave out invalid intervals.
+`merge` sorts the intervals by start and joins the ones that overlap or abut. `xor` is the time covered by exactly one of them, merged. Both leave out invalid intervals. A part of `xor` has the time zone and locale of the interval it starts in.
 
 ### `yuga.isInterval()`
 
@@ -141,7 +143,8 @@ iterate(duration: DurationInput): Generator<Yuga>
 - A step that lands on the previous one, on a day the time zone skips, is left out. An amount that doesn't move forward gives no pieces.
 - `splitAt` cuts the interval at the dates inside it.
 - `divideEqually` cuts it into equal parts, to the millisecond. It gives none when the interval is empty or invalid, or the count isn't finite. Every part is created at once.
-- `iterate` is the moments from the start at each step, up to the end and without it. It's lazy, so a loop can stop anywhere in a long interval.
+- `iterate` is the moments from the start at each step, up to the end and without it. It's lazy, so a loop can stop anywhere in a long interval. An interval is iterable by day: `for (const day of stay)` is `stay.iterate(1, "day")`. An invalid, empty or reversed interval gives none.
+- `splitBy`, `divideEqually` and iterating make nothing past 100,000 pieces or days.
 
 ```ts
 yuga.interval("2024-01-31", "2024-05-01").splitBy(1, "month"); // Jan 31, Feb 29, Mar 31, Apr 30
@@ -184,7 +187,7 @@ call.format("HH:mm"); // "10:00 – 12:30"
 call.formatRange({ timeStyle: "short" }); // "10:00 AM – 12:30 PM"
 ```
 
-- `toISOString` is both ends' `toISOString()`, joined with a `/`. It throws a `RangeError` when an end is invalid, where `toJSON` is `null` and `toString` is `"Invalid Interval"`.
+- `toISOString` is both ends' `toISOString()`, joined with a `/`. When an end is invalid it is `"Invalid Date"`, where `toJSON` is `null` and `toString` is `"Invalid Interval"`.
 - `format` formats both ends and joins them with the separator, `" – "` by default.
 - `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
 

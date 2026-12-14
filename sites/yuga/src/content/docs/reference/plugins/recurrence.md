@@ -128,7 +128,7 @@ locale(): string
 locale(preset: string | Locale): Recurrence
 ```
 
-- `options` are the rule's options, normalized: lists sorted and without duplicates, `byDay` as RFC 5545's strings (`"-1FR"`), and every date an instance in the rule's time zone and locale. An invalid rule's are the options as given.
+- `options` are the rule's options, normalized: lists sorted and without duplicates, `byDay` as RFC 5545's strings (`"-1FR"`), `null` where a part is unset, and every date an instance in the rule's time zone and locale. An invalid rule's are the options as given.
 - `with` is a new rule with some options changed. `undefined` removes one.
 - `tz` is the same rule in another time zone, at the same moments: a 09:00 rule in New York is a 15:00 rule in Paris. With `keepLocalTime` it keeps the wall clock, and an all-day rule always keeps its dates.
 - `locale` gets the locale of the occurrences, or returns the rule with another one.
@@ -146,7 +146,8 @@ The iCalendar lines, which `yuga.recurrence` reads back. A time zone is a `TZID`
 
 Rules expand in wall-clock time, the same as rrule.js, so a weekly 09:00 rule stays at 09:00 across DST.
 
-- Dates that don't exist are left out, and don't count toward `count`: the 31st of a shorter month, February 29th in other years, a time the time zone skips.
+- Dates that don't exist are left out, and don't count toward `count`: the 31st of a shorter month, February 29th in other years.
+- A time the time zone skips moves forward by the length of the gap, as RFC 5545 asks: a daily 02:30 rule is at 03:30 on the day of the spring forward, and at 02:30 on the others.
 - A time the time zone repeats is the earlier one. Hourly and faster rules step in wall-clock time too, so at a fall back they skip the repeated hour.
 - A start in a time the time zone skips moves forward, 02:30 to 03:30, and the whole series with it.
 - A start at the later of a repeated time keeps its offset. `toString`'s `DTSTART;TZID=` has no offset, so read back it's the earlier one.
@@ -169,6 +170,8 @@ A rule can have no end, or parts that never match, such as February 30th. Querie
 - `maxIterations`: a search stops after this many periods in a row without an occurrence, 10,000 by default. A rule whose next date is further away than that reads as finished, and its `next()` is `null`.
 - `maxCandidates`: the same, for the days and times a search checks in a row, 1,000,000 by default.
 - `maxOccurrences`: `all()` and `count()` stop at this many occurrences, 100,000 by default.
+
+A rule no day matches, such as February 30th, is found when it's made, rather than by searching to these limits: its queries find nothing at once and its `count()` is 0, not `Infinity`. The same goes for a rule whose `until` ends it before any day matches.
 
 The same query on the same rule always stops at the same place. Occurrences end in the year 9999, the last RFC 5545 writes, and a date outside the years 0000 to 9999 makes an invalid rule.
 
