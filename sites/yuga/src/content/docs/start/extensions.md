@@ -43,6 +43,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`buddhist-era`](/reference/extensions/buddhist-era/) | The `BB` and `BBBB` tokens |
 | [`to-array`](/reference/extensions/to-array/) | `toArray()` |
 | [`to-object`](/reference/extensions/to-object/) | `toObject()` |
+| [`precise-diff`](/reference/extensions/precise-diff/) | `preciseDiff()`: "1 year 2 months 3 days" |
 
 ## Units and queries
 
@@ -51,6 +52,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`weeks`](/reference/extensions/weeks/) | `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
 | [`day-of-year`](/reference/extensions/day-of-year/) | `dayOfYear()` |
 | [`is-leap-year`](/reference/extensions/is-leap-year/) | `isLeapYear()` |
+| [`business-days`](/reference/extensions/business-days/) | `isBusinessDay()`, `businessAdd()`, `businessDiff()`, holidays |
 | [`is-between`](/reference/extensions/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
 | [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
@@ -62,5 +64,6 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | --- | --- |
 | [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
 | [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
+| [`parse-format`](/reference/plugins/parse-format/) | `yuga.parseFormat()` |
 | [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
 

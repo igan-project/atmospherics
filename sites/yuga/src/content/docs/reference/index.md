@@ -368,4 +368,4 @@ A locale object, the shape of Day.js's.
 | `ordinal` | `(number, token?) => string \| number` | The ordinal of a number, `"1st"`. |
 | `invalidDate` | `string` | Optional, `"Invalid Date"` by default. |
 
-Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)).
+Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)), and `businessDays` ([`business-days`](/reference/extensions/business-days/)).
