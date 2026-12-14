@@ -7,7 +7,7 @@ Imported from `yugajs/plugin/shift`. Replaces Moment.js's `moment-fquarter`.
 
 Fiscal and tax years, retail weeks, and business days that start at 06:00 all need the same thing: an instance whose periods start somewhere other than the calendar's. `yuga.shifted()` creates one, and `year()`, `quarter()`, `startOf()`, `add()`, `diff()` and the rest read the shifted periods.
 
-Install [`weeks`](/reference/extensions/weeks/) and [`chronology`](/reference/extensions/chronology/) before `shift`. `weeks` gives the shifted `w` tokens, and `chronology` the `chronology(id)` and `locale` methods that a shifted instance uses.
+Install [`weeks`](/reference/extensions/weeks/) and [`chronology`](/reference/extensions/chronology/) before `shift`. `shift` adds its own `w` and `ww` tokens and wraps `chronology(id)` and `locale()`, so installed after it, `weeks` would replace the shifted week tokens and `chronology` would give a shifted instance another calendar instead of an invalid one.
 
 ```ts nocheck
 import { yuga } from "yugajs";
@@ -135,10 +135,10 @@ Create the instance with the year shift, then read its periods. The first month 
 
 | `moment-fquarter` | `shift` |
 | --- | --- |
-| `date.fquarter().quarter` | `fiscal.quarter()` |
-| `date.fquarter().nextYear` | `fiscal.year()`, the calendar year it ends in |
-| `date.fquarter().year` | `fiscal.startOf("year").unshift().year()`, the calendar year it starts in |
-| `date.fquarter().start` and `.end` | `fiscal.startOf("quarter")` and `fiscal.endOf("quarter")`, `.unshift()` for plain instances |
+| `date.fquarter(10).quarter` | `fiscal.quarter()` |
+| `date.fquarter(10).nextYear` | `fiscal.year()`, the calendar year it ends in |
+| `date.fquarter(10).year` | `fiscal.startOf("year").unshift().year()`, the calendar year it starts in |
+| `date.fquarter(10).start` and `.end` | `fiscal.startOf("quarter")` and `fiscal.endOf("quarter")`, `.unshift()` for plain instances |
 
 ```ts nocheck
 const fiscal = yuga.shifted("2024-11-20", { year: "10-01" });
