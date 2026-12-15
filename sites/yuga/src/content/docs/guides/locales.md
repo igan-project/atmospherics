@@ -32,7 +32,7 @@ yuga.locale("en");
 
 ## Your own locale
 
-Register a locale object under a name. With its own `weekStart` it doesn't need `getWeekInfo`.
+Register a locale object under a name. With its own `weekStart` (0 is Sunday to 6) it doesn't need `getWeekInfo`. A `weekStart` out of 0 to 6, or a `yearStart` out of 1 to 7, is the default, Sunday and 1, and a literal out of range is a type error.
 
 ```ts
 yuga.locale("en-work", {
@@ -45,6 +45,8 @@ yuga.locale("en-work", {
 
 yuga("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
 ```
+
+What an extension asks `Intl` for (localized templates, relative time, time ranges) is in the locale's name when `Intl` has data for it, and in English otherwise: a locale named `"custom"` gets English templates, not the host's language.
 
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
@@ -59,6 +61,23 @@ yuga.extend(localizedFormat);
 
 yuga("2024-05-15").locale("de").format("LL"); // "15. Mai 2024"
 yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
+```
+
+## Calendars
+
+A locale is a language, in the ISO calendar. The [`chronology`](/reference/extensions/chronology/) extension puts an instance in another calendar, and a tag that names one (`"fa-u-ca-persian"`) sets it. Changing the locale keeps the calendar:
+
+```ts
+import { chronology } from "yugajs/extension/chronology";
+
+yuga.extend(chronology);
+
+const day = yuga("2024-05-15").locale("fa-u-ca-persian");
+
+day.format("D MMMM YYYY"); // "26 اردیبهشت 1403"
+day.locale(); // "fa"
+day.chronology(); // "persian"
+day.locale("en").format("D MMMM YYYY"); // "26 Ordibehesht 1403"
 ```
 
 ## Differences from Day.js's locale files

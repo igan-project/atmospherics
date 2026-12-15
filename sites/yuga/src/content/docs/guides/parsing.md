@@ -23,7 +23,10 @@ yuga("2024-05-15T10:20:30.123");
 yuga("20240515T102030"); // The basic format.
 yuga("2024-05-15T10:20:00Z"); // An instant.
 yuga("2024-05-15T10:20:00+02:00"); // An instant at +02:00.
+yuga("Wed, 15 May 2024 10:20:00 GMT"); // RFC 2822, as `Date#toUTCString()` writes it.
 ```
+
+RFC 2822 strings are read by yuga rather than `Date`, so they're the same in every engine: English names whatever the locale, the `GMT`, `UT`, `Z` and US time zone names (`EST`, `PDT`…), and two-digit years. A weekday that isn't the date's makes the string invalid.
 
 `yuga.utc(value)` and `yuga.tz(value, zone)` read the same strings as a wall clock in UTC or in that time zone:
 
