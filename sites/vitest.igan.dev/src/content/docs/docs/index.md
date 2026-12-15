@@ -6,9 +6,9 @@ description: Install @igan/vitest-report, add it to Vitest, and open the page of
 A [Vitest](https://vitest.dev) reporter that turns your test results, benchmarks and bundle size into one static page, ready to publish from CI.
 
 - **Headline:** one sentence on top, e.g. "2,414 tests passing. Fastest in 136 of 177 benchmarks. 5.91 kB brotli." It never calls a run with errors passing: errors outside tests (a hook that throws, an unhandled rejection) show up as "2,414 tests passing, 1 error outside tests."
-- **Tests:** one square per test, one strip per file, with every failure listed underneath, including files that fail to load, hooks that throw and unhandled errors.
+- **Tests:** one square per test, one strip per file, with every failure listed underneath, including files that fail to load, hooks that throw and unhandled errors. The files are grouped into collapsible folders by their relative paths, collapsed except a folder with a failing test or a file that failed to load, so a failure is never hidden.
 - **Bundle size:** a squarified treemap of the minified bundle, every byte traced through the source map to the file and declaration that produced it. It sits beside the tests on wide screens.
-- **Benchmarks:** one card per scenario, one section per top-level `describe`. Each card ranks the libraries with bars relative to the fastest, highlights yours, and says how much faster or slower it is than the fastest other one. Benchmarks that throw are listed at the top, with errors outside benchmarks counted apart ("1 benchmark failed, 2 errors outside benchmarks"). Filtering moves matches to the front and grays out the rest; it never hides anything. Without benchmark results the section isn't shown.
+- **Benchmarks:** one card per scenario, one section per top-level `describe`. Each card ranks the libraries with bars relative to the fastest, highlights yours, and says how much faster or slower it is than the fastest other one. Benchmarks that throw are listed at the top, with errors outside benchmarks counted apart ("1 benchmark failed, 2 errors outside benchmarks"). Each section is collapsible, and the search above them opens the sections with a match (library or benchmark names, case-insensitive) and hides the others. Without benchmark results the section isn't shown.
 - **Profiles:** with a profiling pass, every benchmark row gets a button that opens a CPU flame graph and an allocation flame graph of that function, to see why one library's case is slower than another's. Hover a frame for its share and time (or bytes) per call, click to zoom, switch between CPU and memory and between the libraries of the scenario.
 
 The page is a single HTML file and a small script with no dependencies (fonts come from Google Fonts). It follows light and dark mode and works on phones. igan's theme is the default, and every color, the logo, the links and the copy can be changed.
@@ -58,6 +58,34 @@ test("parse", async ({ bench }) => {
 The reporter never fails the run: a missing `sizes` file is a warning, and other write errors are logged. In watch mode the report keeps every file the session has run.
 
 The page has a flame graph of every benchmark with a [profiling pass](/docs/profiles/), and [publishes from CI](/docs/ci/).
+
+## Benchmark floor
+
+Every benchmark run pays for the harness itself, a cost that is in each task's time. It hides the difference between very fast tasks: two functions that take a few nanoseconds each look alike when the loop around them takes more. To see it, add a task that measures the harness, an empty function run the same way as the others, and name it in the [`floor`](/reference/#vitestreportoptions) option. It is off by default, and needs `@igan/vitest-report` 0.3.0 or later.
+
+```ts
+// vitest.config.ts
+reporters: ["default", vitestReport({ floor: "baseline" })],
+```
+
+```ts
+// a.bench.ts
+test("parse", async ({ bench }) => {
+  await bench.compare(
+    bench("baseline", () => {}),
+    bench("yugajs", () => yuga(date))
+  );
+});
+```
+
+A scenario with a task of that name is compared by net time per operation, `1 / hz` minus the floor's, and its row reads "harness floor". The page says "At the harness floor" when every task is within noise of it, and a verdict that compares net times says so ("net of the harness floor"). Without the option every scenario is compared by `hz`, whatever its tasks are called, so a task named `baseline` is an ordinary task.
+
+The noise rules:
+
+- A task's noise is the floor's absolute error plus its own (`1 / hz` times `rme`), or 2% of the floor's time, whichever is larger. A task whose net time is at or below its noise is clamped to it: its row reads "≤" and its speedup "at least".
+- Two tasks are "about as fast" when their net times differ by no more than their own errors added, or 2% of the floor's time.
+- The floor task is never picked as the rival or as the best, and a task without a usable rate is left out.
+- A floor task that is not the fastest in its scenario (or within noise of it) is an ordinary task, and the scenario is compared by `hz`: it is a slow reference implementation, not a measure of the harness.
 
 ## How a run is classified
 
