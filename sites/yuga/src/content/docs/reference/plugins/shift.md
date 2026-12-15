@@ -9,7 +9,7 @@ Fiscal and tax years, retail weeks, and business days that start at 06:00 all ne
 
 Install [`weeks`](/reference/extensions/weeks/) and [`chronology`](/reference/extensions/chronology/) before `shift`. `shift` adds its own `w` and `ww` tokens and wraps `chronology(id)` and `locale()`, so installed after it, `weeks` would replace the shifted week tokens and `chronology` would give a shifted instance another calendar instead of an invalid one.
 
-```ts nocheck
+```ts
 import { yuga } from "yugajs";
 import { weeks } from "yugajs/extension/weeks";
 import { chronology } from "yugajs/extension/chronology";
@@ -55,7 +55,7 @@ The same moment as an instance without shifts, itself when it has none.
 
 The year starts on April 6th, and is named by the calendar year it ends in.
 
-```ts nocheck
+```ts
 const tax = yuga.shifted("2024-05-15", { year: "04-06" }, { utc: true });
 
 tax.year(); // 2025
@@ -70,7 +70,7 @@ yuga.shifted("2024-04-06", { year: "04-06" }).year(); // 2025
 
 ## The US federal fiscal year
 
-```ts nocheck
+```ts
 const fiscal = yuga.shifted("2024-11-20", { year: "10-01" }, { utc: true });
 
 fiscal.year(); // 2025
@@ -85,7 +85,7 @@ fiscal.format("MMMM"); // "November"
 
 Times before 06:00 belong to the previous day.
 
-```ts nocheck
+```ts
 const shiftDay = yuga.shifted("2024-03-10T03:30:00", { day: "06:00" }, { utc: true });
 
 shiftDay.date(); // 9
@@ -99,7 +99,7 @@ A start that the time zone skips (a gap of a DST change) starts the day at the f
 
 ## A week that starts on Wednesday
 
-```ts nocheck
+```ts
 const retail = yuga.shifted("2024-05-16", { week: 3 });
 
 retail.startOf("week").unshift().format("YYYY-MM-DD dddd"); // "2024-05-15 Wednesday"
@@ -116,7 +116,7 @@ retail.isoWeek(); // 20
 - Names stay real: `MMMM` is the calendar month the shifted month starts in.
 - Input and output are the real instant. `format()` without a template, `toString()`, `toISOString()`, `valueOf()`, `toDate()` and the Temporal methods give the real moment, while a template shows the shifted numbers. The input is the real moment too (`"2025-01-02"` is January 2nd), and the setters and `add` take shifted values.
 
-```ts nocheck
+```ts
 const tax = yuga.shifted("2024-05-15", { year: "04-06" }, { utc: true });
 
 tax.format(); // "2024-05-15T00:00:00Z"
@@ -126,7 +126,7 @@ tax.unshift().format("YYYY-MM-DD"); // "2024-05-15"
 
 Nothing throws. An unknown key (`{ quarter: 1 }`), an invalid shift (`year: "02-30"`, `month: 0`, `day: "25:00"`, a `week` that isn't 0 to 6, anything but an object) and an input in a non-ISO calendar are an invalid instance.
 
-```ts nocheck
+```ts
 yuga.shifted("2024-01-20", { quarter: 1 }).isValid(); // false
 yuga.shifted("2024-01-20", { year: "02-30" }).isValid(); // false
 ```
@@ -142,7 +142,7 @@ Create the instance with the year shift, then read its periods. The first month 
 | `date.fquarter(10).year` | `fiscal.startOf("year").unshift().year()`, the calendar year it starts in |
 | `date.fquarter(10).start` and `.end` | `fiscal.startOf("quarter")` and `fiscal.endOf("quarter")`, `.unshift()` for plain instances |
 
-```ts nocheck
+```ts
 const fiscal = yuga.shifted("2024-11-20", { year: "10-01" });
 
 fiscal.quarter(); // 1

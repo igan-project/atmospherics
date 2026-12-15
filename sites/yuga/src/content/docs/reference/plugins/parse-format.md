@@ -5,7 +5,7 @@ description: Guess the format of a date string, Moment.js's moment-parseformat.
 
 Imported from `yugajs/plugin/parse-format`. Replaces Moment.js's `moment-parseformat`.
 
-```ts nocheck
+```ts
 import { parseFormat } from "yugajs/plugin/parse-format";
 
 yuga.plug(parseFormat);
@@ -26,7 +26,7 @@ yuga.parseFormat(text: string | number, options?: ParseFormatOptions): string | 
 
 Guesses the format of a date string. The format is made of core's `format` tokens, which [`custom-parse-format`](/reference/extensions/custom-parse-format/) reads, so `yuga(text, format).format(format)` gives `text` back:
 
-```ts nocheck
+```ts
 const text = "Thursday, February 6th, 2014 9:20pm";
 const format = yuga.parseFormat(text); // "dddd, MMMM Do, YYYY h:mma"
 
@@ -44,7 +44,7 @@ How it reads the string:
 - A fraction of 1 or 2 digits is `S` or `SS`. `custom-parse-format` reads them, but `format` only writes `SSS`, so those strings don't round-trip.
 - Leftover numbers after a date are the hour, minutes and seconds in turn: `14h30` is `H[h]mm`. A number after an explicit time (`10:20 30`) is the next clock field not yet placed (`ss`), or stays text when the hour, minute and second are all placed.
 
-```ts nocheck
+```ts
 yuga.parseFormat("Thursday at 9:20pm"); // "dddd [at] h:mma"
 yuga.parseFormat("14h30"); // "H[h]mm"
 yuga.parseFormat("10:20 30"); // "H:mm ss"
@@ -57,7 +57,7 @@ yuga.parseFormat(20240515); // "YYYYMMDD"
 
 `null` when nothing in the string is date-like, and for anything that isn't a string or a number. It never throws.
 
-```ts nocheck
+```ts
 yuga.parseFormat("hello"); // null
 yuga.parseFormat(""); // null
 yuga.parseFormat(null); // null
@@ -65,7 +65,7 @@ yuga.parseFormat(null); // null
 
 ### Options
 
-```ts nocheck
+```ts
 yuga.parseFormat("03/04/2024", { preferredOrder: "DMY" }); // "DD/MM/YYYY"
 yuga.parseFormat("03/04/2024", { preferredOrder: "MDY" }); // "MM/DD/YYYY"
 yuga.parseFormat("03/04/2024", { locale: "en-GB" }); // "DD/MM/YYYY"

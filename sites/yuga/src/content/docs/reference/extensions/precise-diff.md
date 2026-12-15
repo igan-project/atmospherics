@@ -5,7 +5,7 @@ description: The difference between two instances in several units, Moment.js's 
 
 Imported from `yugajs/extension/precise-diff`. Replaces Moment.js's `moment-precise-range-plugin`. It installs the [`duration`](/reference/plugins/duration/) plugin itself.
 
-```ts nocheck
+```ts
 import { preciseDiff } from "yugajs/extension/precise-diff";
 
 yuga.extend(preciseDiff);
@@ -31,7 +31,7 @@ The difference from `other` as a duration of years, months, days and the time, w
 
 It is signed like `diff`: positive when the instance is after `other`, negative when it is before.
 
-```ts nocheck
+```ts
 yuga("2025-03-01").preciseDiff("2024-01-31").toISOString(); // "P1Y1M1D"
 yuga("2024-01-31").preciseDiff("2025-03-01").toISOString(); // "-P1Y1M1D"
 yuga("2024-01-01 10:00").preciseDiff("2025-03-04 12:30:15").toISOString(); // "-P1Y2M3DT2H30M15S"
@@ -43,7 +43,7 @@ The duration is in the instance's locale, and `toLocaleString()` of the `duratio
 
 #### Options
 
-```ts nocheck
+```ts
 yuga("2025-03-04 12:30:15").preciseDiff("2024-01-01 10:00", { largest: "month" }).toISOString(); // "P14M3DT2H30M15S"
 yuga("2025-03-04 12:30:15").preciseDiff("2024-01-01 10:00", { smallest: "day" }).toISOString(); // "P1Y2M3D"
 yuga("2025-03-04 12:30:15")
@@ -70,7 +70,7 @@ preciseDiff(other: Parsable, object: true): PreciseDiffObject
 
 moment-precise-range-plugin's object: the difference in years, months, days, hours, minutes and seconds (the rest is cut off), none of them negative, and whether the instance is after `other`.
 
-```ts nocheck
+```ts
 yuga("2025-03-01").preciseDiff("2024-01-31", true);
 // { years: 1, months: 1, days: 1, hours: 0, minutes: 0, seconds: 0, firstDateWasLater: true }
 
@@ -88,7 +88,7 @@ yuga.preciseDiff(a: Parsable, b: Parsable): string
 
 The difference between two parsables in words, the English strings of `moment.preciseDiff`: years down to seconds, the parts that are 0 left out, and `""` when they are all 0. The sign is dropped.
 
-```ts nocheck
+```ts
 yuga.preciseDiff("2024-01-31", "2025-03-01"); // "1 year 1 month 1 day"
 yuga.preciseDiff("2025-03-01", "2024-01-31"); // "1 year 1 month 1 day"
 yuga.preciseDiff("2024-01-01", "2024-01-03"); // "2 days"
@@ -102,7 +102,7 @@ For other locales, use `preciseDiff(...).toLocaleString()` of the `duration-form
 
 Nothing throws. An invalid instance, an unknown unit (the quarter too), a smallest unit larger than the largest or an unknown rounding mode gives an invalid duration, which has `NaN` milliseconds and the ISO string `"P0D"`. Valid instances too, when Temporal can't count calendar units without leaving the range of dates (`largest: "hour"` or less always can). The object has `NaN` parts, and `yuga.preciseDiff` gives `""`.
 
-```ts nocheck
+```ts
 yuga("x").preciseDiff("2024-01-01").asMilliseconds(); // NaN
 yuga("2024-01-01").preciseDiff("2025-01-01", { largest: "quarter" }).asMilliseconds(); // NaN
 yuga("x").preciseDiff("2024-01-01", true).years; // NaN

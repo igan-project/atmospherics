@@ -5,7 +5,7 @@ description: Working days and holidays, Moment.js's moment-business-days.
 
 Imported from `yugajs/extension/business-days`. Replaces Moment.js's `moment-business-days`, with the weekend of the locale instead of always Saturday and Sunday.
 
-```ts nocheck
+```ts
 import { businessDays } from "yugajs/extension/business-days";
 
 yuga.extend(businessDays, { holidays: ["2024-05-20"] });
@@ -37,7 +37,7 @@ businessSubtract(n: number, unit?: Unit): Yuga
 
 Moves by working days, keeping the wall clock. The result is the `n`th working day after (before, when negative) the instance's day, counted from a non-working day too: the first step goes to the next working day. `0` is the instance, any other count ends on a working day. Fractions are truncated.
 
-```ts nocheck
+```ts
 yuga("2024-05-15").businessAdd(5).format("YYYY-MM-DD"); // "2024-05-23"
 yuga("2024-05-21").businessSubtract(1).format("YYYY-MM-DD"); // "2024-05-17"
 yuga("2024-05-18").businessAdd(0).format("YYYY-MM-DD"); // "2024-05-18"
@@ -49,7 +49,7 @@ Whole weeks are counted first, then the days left and the holidays, not a day at
 
 A unit other than `"day"` moves by that unit, counting only those that land on a working day:
 
-```ts nocheck
+```ts
 yuga("2024-05-15").businessAdd(1, "week").format("YYYY-MM-DD"); // "2024-05-22"
 ```
 
@@ -64,7 +64,7 @@ prevBusinessDay(): Yuga
 
 `businessAdd(1)` and `businessAdd(-1)`.
 
-```ts nocheck
+```ts
 yuga("2024-05-17").nextBusinessDay().format("YYYY-MM-DD"); // "2024-05-21"
 yuga("2024-05-21").prevBusinessDay().format("YYYY-MM-DD"); // "2024-05-17"
 ```
@@ -77,14 +77,14 @@ businessDiff(that?: Parsable, float?: boolean): number
 
 The working days between the instance and another one, not counting the end, signed like `diff` (positive when the instance is later). They are counted by calendar day in the instance's time zone, so Friday to Monday is 1 whatever the times of day. `NaN` when either is invalid.
 
-```ts nocheck
+```ts
 yuga("2024-05-24").businessDiff("2024-05-15"); // 6
 yuga("2024-05-15").businessDiff("2024-05-24"); // -6
 ```
 
 With `float`, the times of day count, but only on a working day:
 
-```ts nocheck
+```ts
 yuga("2024-05-27 06:00").businessDiff("2024-05-24 12:00", true); // 0.75
 yuga("2024-05-24 12:00").businessDiff("2024-05-27 06:00", true); // -0.75
 ```
@@ -97,7 +97,7 @@ businessDaysIntoMonth(): number
 
 The number of working days of the instance's month up to its day, itself included. A non-working day counts the days up to the one before. `NaN` when invalid.
 
-```ts nocheck
+```ts
 yuga("2024-05-24").businessDaysIntoMonth(); // 17
 yuga("2024-05-25").businessDaysIntoMonth(); // 17
 ```
@@ -111,7 +111,7 @@ monthBusinessWeeks(): Yuga[][]
 
 The working days of the instance's month, each at the start of its day, and the same by the locale's weeks (its `weekStart`), the days of each week together. A week without working days isn't in it. Both are empty when invalid.
 
-```ts nocheck
+```ts
 yuga("2024-05-15").monthBusinessDays().length; // 22
 yuga("2024-05-15")
   .monthBusinessWeeks()
@@ -123,7 +123,7 @@ The example has 2024-05-20 as a holiday, so the week of the 20th starts on the 2
 
 ### Config
 
-```ts nocheck
+```ts
 yuga.extend(businessDays, { workingDays: [0, 1, 2, 3, 4], holidays: (day) => day.month() === 11 && day.date() === 25 });
 
 yuga("2024-05-19").isBusinessDay(); // true, a Sunday
@@ -142,7 +142,7 @@ yuga("2024-12-24").businessAdd(1).format("YYYY-MM-DD"); // "2024-12-26"
 
 A locale's `businessDays` takes the same config and comes before the one given to `extend`, like Moment.js's `updateLocale`. It is read on the first use of the locale and kept, so it isn't watched.
 
-```ts nocheck
+```ts
 yuga.locale("he-IL");
 
 yuga("2024-05-17").isBusinessDay(); // false, a Friday
