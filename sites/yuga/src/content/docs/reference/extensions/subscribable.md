@@ -89,7 +89,7 @@ The stop function is disposable when the runtime has `Symbol.dispose`, so a subs
 
 Without `Symbol.dispose` the stop function works the same, and no polyfill is needed.
 
-The types name `Symbol.dispose`, so TypeScript needs it in `lib`: `"esnext"`, `"esnext.disposable"` or `"es2025"` or later (TypeScript 5.2 or later). Without it, `skipLibCheck` hides the error.
+The types name `Symbol.dispose`, so TypeScript needs it in `lib`: `"esnext"` or `"esnext.disposable"` (TypeScript 5.2 or later). Without it, `skipLibCheck` hides the error.
 
 #### Errors
 
