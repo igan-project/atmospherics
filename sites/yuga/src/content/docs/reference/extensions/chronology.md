@@ -70,6 +70,8 @@ A locale tag that names a calendar sets the chronology, for an instance, the glo
 
 ### `Chronology`
 
+For calendars `Temporal` doesn't know, see [`custom-chronology`](/reference/extensions/custom-chronology/).
+
 `yuga.Chronology` is the type of an id, the keys of `yuga.Chronologies`: `Intl`'s calendars and their aliases. An extension that adds calendars adds their ids to it:
 
 ```ts
