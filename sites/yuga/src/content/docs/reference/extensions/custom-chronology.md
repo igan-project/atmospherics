@@ -3,7 +3,7 @@ title: custom-chronology
 description: Register calendars Temporal and Intl don't know, such as a fiscal 4-4-5 calendar, and use them like the built-in chronologies.
 ---
 
-Imported from `yugajs/extension/custom-chronology`. Registers calendars that `Temporal` and `Intl` don't know: a fiscal 4-4-5 calendar, the Jalali calendar of `jalali-plugin-dayjs`, a historical or lunisolar one. A registered calendar works like a built-in one with [`chronology()`](/reference/extensions/chronology/). Install `chronology` first: without it, this extension does nothing.
+Imported from `yugajs/extension/custom-chronology`. Registers calendars that `Temporal` and `Intl` don't know: a fiscal 4-4-5 calendar, the Jalali calendar of `jalali-plugin-dayjs`, a historical or lunisolar one. A registered calendar works like a built-in one with [`chronology()`](/reference/extensions/chronology/). Install `chronology` first: without it, this extension does nothing and isn't installed, so extend it again once `chronology` is.
 
 ```ts nocheck
 import { chronology } from "yugajs/extension/chronology";
@@ -77,7 +77,7 @@ In a registered calendar `year()`, `month()`, `date()` and their setters, `daysI
 
 ## Never throws
 
-- A calendar function that throws, or returns anything that isn't a date (a `NaN`, a month below 1), makes the instance invalid: `format` gives `"Invalid Date"`, getters give `NaN`, and nothing reaches the caller.
-- A calendar missing a required function isn't registered. Neither are `gregory` and `iso8601`.
+- A calendar function that throws, or returns anything that isn't a date (a `NaN`, a month below 1), makes the instance invalid: `format` gives `"Invalid Date"`, getters give `NaN`, and nothing reaches the caller. A month code that isn't a string is none, and a year of more than 1000 months, or a span of years with one, is invalid (`NaN` for `diff`).
+- A calendar missing a required function isn't registered. Neither are `gregory` and `iso8601`. Ids are read case-insensitively (`chronology("FISCAL-445")` finds `fiscal-445`).
 - A calendar that throws in `names` gives the month's number and an empty era, never the names of another calendar.
 - Month names of a registered calendar aren't parsed (a limit of `custom-parse-format` in every chronology): parse numbers.
