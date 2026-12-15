@@ -100,6 +100,7 @@ export default defineConfig({
         {
           label: "About",
           items: [
+            "about/why-not-temporal",
             "about/performance",
             "about/dayjs-parity",
             // NOTE: Fetched from yuga's repository at build time (see `src/content.config.ts`).
