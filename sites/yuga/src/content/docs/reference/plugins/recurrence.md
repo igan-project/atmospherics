@@ -146,7 +146,7 @@ The iCalendar lines, which `yuga.recurrence` reads back. A time zone is a `TZID`
 
 `console.log` and `util.inspect` print a rule readably in Node.js, Deno and Bun, as its `toString()` in `Recurrence<…>`:
 
-```ts nocheck
+```ts
 console.log(payday);
 // Recurrence<DTSTART:20240101T090000
 // RRULE:FREQ=MONTHLY;COUNT=3;BYDAY=-1FR>
