@@ -32,7 +32,7 @@ yuga.locale("en");
 
 ## Your own locale
 
-Register a locale object under a name. With its own `weekStart` it doesn't need `getWeekInfo`.
+Register a locale object under a name. With its own `weekStart` (0 is Sunday to 6) it doesn't need `getWeekInfo`. A `weekStart` out of 0 to 6, or a `yearStart` out of 1 to 7, is the default, Sunday and 1, and a literal out of range is a type error.
 
 ```ts
 yuga.locale("en-work", {
