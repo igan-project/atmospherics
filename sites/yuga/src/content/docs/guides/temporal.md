@@ -20,10 +20,12 @@ yuga(Temporal.Instant.from("2024-05-15T10:20:00Z"));
 const day = yuga.tz("2024-05-15 10:20", "Asia/Tokyo");
 
 day.toTemporal(); // Temporal.ZonedDateTime
-day.toInstant().toString(); // "2024-05-15T01:20:00Z"
-day.toPlainDate().toString(); // "2024-05-15"
-day.toTemporal().toPlainTime().toString(); // "10:20:00"
+day.toInstant()?.toString(); // "2024-05-15T01:20:00Z"
+day.toPlainDate()?.toString(); // "2024-05-15"
+day.toTemporal()?.toPlainTime().toString(); // "10:20:00"
 ```
+
+They're `null` for an invalid instance, which has no date to convert.
 
 Use Temporal for what Day.js's API doesn't have, such as other calendars, and come back with `yuga(zonedDateTime)`.
 
