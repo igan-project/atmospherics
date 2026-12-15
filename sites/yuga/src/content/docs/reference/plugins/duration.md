@@ -86,7 +86,7 @@ A new duration with a value added or subtracted, balanced like a number.
 format(template?: string): string
 toISOString(): string
 toJSON(): string
-humanize(withSuffix?: boolean): string
+humanize(withSuffix?: boolean | HumanizeOptions): string
 toTemporal(): Temporal.Duration
 ```
 
@@ -100,7 +100,7 @@ length.toTemporal(); // Temporal.Duration PT1H30M
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
-- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It throws a `RangeError` otherwise.
+- `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It returns `null` otherwise.
 
 ### `humanize()`
 
@@ -115,6 +115,25 @@ yuga.duration(2, "days").humanize(); // "2 days"
 yuga.duration(2, "hours").humanize(true); // "in 2 hours"
 yuga.duration(-2, "hours").humanize(true); // "2 hours ago"
 ```
+
+Instead of the boolean, it takes an options object:
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `withSuffix` | `boolean` | Adds the "in" or "ago". |
+| `numeric` | `"auto" \| "always" \| "never"` | Words or counts, see [Words or counts](/reference/extensions/relative-time/#words-or-counts). The one `relative-time` was installed with by default. |
+| `round` | `boolean` | `false` skips the thresholds and gives the largest whole unit. `true` by default. |
+
+```ts
+yuga.duration(1, "minute").humanize({ numeric: "always" }); // "1 minute"
+yuga.duration(45, "minutes").humanize(); // "an hour"
+yuga.duration(45, "minutes").humanize({ round: false }); // "45 minutes"
+yuga.duration(45, "minutes").humanize({ round: false, withSuffix: true }); // "in 45 minutes"
+```
+
+With `round: false`, the duration is balanced first: `{ minutes: 90 }` is "an hour" and 2 weeks is "14 days". Under a second is "a few seconds" in `en`, and "0 seconds" in locales built from `Intl`.
+
+A threshold's unit (`d`) can be spelled any way, `"days"`, `"d"` or `"w"`, as in `fromNow`.
 
 ### `locale()` and `clone()`
 
