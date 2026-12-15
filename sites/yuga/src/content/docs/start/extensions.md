@@ -55,6 +55,8 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`business-days`](/reference/extensions/business-days/) | `isBusinessDay()`, `businessAdd()`, `businessDiff()`, holidays |
 | [`is-between`](/reference/extensions/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
 | [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
+| [`is-dst`](/reference/extensions/is-dst/) | `isDST()` |
+| [`round`](/reference/extensions/round/) | `round`, `floor`, `ceil` to a unit or an increment |
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
 
@@ -63,8 +65,12 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | Plugin | Adds |
 | --- | --- |
 | [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
+| [`duration-format`](/reference/plugins/duration-format/) | `duration.toLocaleString()` with `Intl.DurationFormat`, moment-duration-format's `format` |
 | [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
 | [`parse-format`](/reference/plugins/parse-format/) | `yuga.parseFormat()` |
 | [`shift`](/reference/plugins/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
 | [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
+| [`parse-zone`](/reference/plugins/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |
+| [`interval`](/reference/plugins/interval/) | `yuga.interval`, the time between two moments |
+| [`recurrence`](/reference/plugins/recurrence/) | `yuga.recurrence`, RFC 5545 recurrence rules |
 
