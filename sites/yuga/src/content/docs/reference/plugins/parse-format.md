@@ -30,8 +30,10 @@ Guesses the format of a date string. The format is made of core's `format` token
 const text = "Thursday, February 6th, 2014 9:20pm";
 const format = yuga.parseFormat(text); // "dddd, MMMM Do, YYYY h:mma"
 
-yuga(text, format).format(format) === text; // true
-yuga(text, format).format("YYYY-MM-DD HH:mm"); // "2014-02-06 21:20"
+if (format) {
+  yuga(text, format).format(format) === text; // true
+  yuga(text, format).format("YYYY-MM-DD HH:mm"); // "2014-02-06 21:20"
+}
 ```
 
 How it reads the string:
@@ -60,7 +62,6 @@ yuga.parseFormat(20240515); // "YYYYMMDD"
 ```ts
 yuga.parseFormat("hello"); // null
 yuga.parseFormat(""); // null
-yuga.parseFormat(null); // null
 ```
 
 ### Options
