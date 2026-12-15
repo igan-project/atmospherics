@@ -78,6 +78,8 @@ The options of `yuga.recurrence(options)`, RFC 5545's parts in camel case. A lis
 
 RFC 5545 has no part for `includeStart` or the limits, so `toString` leaves them out.
 
+A literal out of range is a type error: `byMonth` (1 to 12, `yuga.RecurrenceMonth`), `byHour` (0 to 23, `yuga.RecurrenceHour`), `byMinute` and `bySecond` (0 to 59, `yuga.RecurrenceSixty`), and the `weekday` of a `byDay` object (a `yuga.Weekday`, 0 to 6). Any `number` (a variable, a computed value) still type-checks, and a value out of range makes an [invalid rule](#invalid-rules) when it runs. `yuga.RecurrenceOptions` and `yuga.RecurrenceDay` take type parameters for these, `number` by default.
+
 ## `Recurrence`
 
 A rule never changes. Its occurrences are instances in the time zone and locale of its start, in order and without duplicates.
