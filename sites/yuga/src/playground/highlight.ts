@@ -1,5 +1,5 @@
 /*
- * Colours the playground's JavaScript as the docs' code blocks are coloured (expressive-code's
+ * Colors the playground's JavaScript as the docs' code blocks are coloured (expressive-code's
  * `github-dark-default`): a small tokenizer, enough for the code a playground holds, not a parser.
  */
 
