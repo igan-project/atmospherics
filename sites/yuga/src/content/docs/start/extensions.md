@@ -60,6 +60,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
 | [`chronology`](/reference/extensions/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
+| [`custom-chronology`](/reference/extensions/custom-chronology/) | Register calendars `Temporal` and `Intl` don't know, such as a fiscal 4-4-5 calendar |
 
 ## Plugins
 
