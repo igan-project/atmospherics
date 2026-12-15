@@ -85,3 +85,12 @@ The [Day.js parity](/about/dayjs-parity/) document has every API, its status and
 ## From Moment.js
 
 Day.js's API is Moment.js's, so the same steps apply. Where Day.js and Moment.js disagree, yuga mostly sides with Moment.js: `toISOString(true)` keeps the offset, `utcOffset("+05")` is `+05:00`, and changes of clocks keep the offset Moment.js keeps.
+
+Some Moment.js APIs and plugins that Day.js doesn't have are extensions or plugins in yuga:
+
+| Moment.js | yuga |
+| --- | --- |
+| `isDST()` | `yugajs/extension/is-dst` |
+| `moment.parseZone()` | `yugajs/plugin/parse-zone`, with `yuga.plug` |
+| `moment-round`'s `round`, `floor`, `ceil` | `yugajs/extension/round` |
+| `moment-duration-format`'s `duration.format()` | `yugajs/plugin/duration-format`, with `yuga.plug` |

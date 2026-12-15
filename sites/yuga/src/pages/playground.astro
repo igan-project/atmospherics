@@ -69,7 +69,7 @@ return now.add(1, "month").startOf("week");
   import type { Line, Result, Run } from "../playground/worker";
 
   const code = document.querySelector<HTMLTextAreaElement>("#code")!;
-  const colours = document.querySelector<HTMLElement>(".playground .highlight code")!;
+  const colors = document.querySelector<HTMLElement>(".playground .highlight code")!;
   const output = document.querySelector<HTMLOutputElement>(".playground .output")!;
   const status = document.querySelector<HTMLElement>(".playground .status")!;
   const example = code.dataset.example!;
@@ -90,11 +90,11 @@ return now.add(1, "month").startOf("week");
 
   // NOTE: The textarea's text is transparent over a coloured copy of it, which follows its scroll.
   const paint = () => {
-    colours.innerHTML = highlight(code.value);
+    colors.innerHTML = highlight(code.value);
   };
 
   code.addEventListener("scroll", () => {
-    colours.style.transform = `translate(${-code.scrollLeft}px, ${-code.scrollTop}px)`;
+    colors.style.transform = `translate(${-code.scrollLeft}px, ${-code.scrollTop}px)`;
   });
 
   paint();
