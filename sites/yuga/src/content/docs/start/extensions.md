@@ -57,6 +57,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`round`](/reference/extensions/round/) | `round`, `floor`, `ceil` to a unit or an increment |
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
+| [`chronology`](/reference/extensions/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
 
 ## Plugins
 

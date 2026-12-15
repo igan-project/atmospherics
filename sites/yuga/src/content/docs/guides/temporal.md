@@ -32,7 +32,7 @@ const day = yuga.tz("2024-05-15 10:20", "Asia/Tokyo");
 if (day.isValid()) day.toTemporal().toPlainTime().toString(); // "10:20:00"
 ```
 
-Use Temporal for what Day.js's API doesn't have, such as other calendars, and come back with `yuga(zonedDateTime)`.
+Use Temporal for what Day.js's API doesn't have, such as `PlainTime` or `PlainYearMonth`, and come back with `yuga(zonedDateTime)`. Other calendars have the whole API with the [`chronology`](/reference/extensions/chronology/) extension; `toTemporal()` is in the ISO calendar.
 
 ## Why it stays fast
 

@@ -131,7 +131,7 @@ import { defineExtension } from "yugajs/extension";
 import { definePlugin } from "yugajs/plugin";
 ```
 
-Type helpers for writing your own. An extension gets its config, the instance class and `yuga`. A plugin gets its config, `yuga` and the instance class. The class has `prototype` and `create(epoch, zone, locale?)`, which makes an instance without parsing. Declare what you add on `yuga.Yuga` or `yuga.Factory` so it's typed:
+Type helpers for writing your own. An extension gets its config, the instance class and `yuga`. A plugin gets its config, `yuga` and the instance class. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. Declare what you add on `yuga.Yuga` or `yuga.Factory` so it's typed:
 
 ```ts
 import { defineExtension } from "yugajs/extension";
@@ -286,7 +286,7 @@ locale(): string
 locale(preset: string | Locale, object?: Locale): Yuga
 ```
 
-Gets the instance's locale name, or returns a copy in another locale. The global locale doesn't change.
+Gets the instance's locale name, or returns a copy in another locale. The global locale doesn't change. The name is the language only: a tag that names a calendar (`"he-u-ca-hebrew"`) sets the instance's [chronology](/reference/extensions/chronology/) with that extension, and the calendar is ignored without it.
 
 ## Time zones
 

@@ -63,6 +63,23 @@ yuga("2024-05-15").locale("de").format("LL"); // "15. Mai 2024"
 yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
 ```
 
+## Calendars
+
+A locale is a language, in the ISO calendar. The [`chronology`](/reference/extensions/chronology/) extension puts an instance in another calendar, and a tag that names one (`"fa-u-ca-persian"`) sets it. Changing the locale keeps the calendar:
+
+```ts
+import { chronology } from "yugajs/extension/chronology";
+
+yuga.extend(chronology);
+
+const day = yuga("2024-05-15").locale("fa-u-ca-persian");
+
+day.format("D MMMM YYYY"); // "26 اردیبهشت 1403"
+day.locale(); // "fa"
+day.chronology(); // "persian"
+day.locale("en").format("D MMMM YYYY"); // "26 Ordibehesht 1403"
+```
+
 ## Differences from Day.js's locale files
 
 Names come from `Intl`, so in a few locales they differ from Day.js's hand-written files: a different abbreviation, or a capital letter. The [Day.js parity](/about/dayjs-parity/#intl-versus-dayjss-locale-files) document lists every one tested.
