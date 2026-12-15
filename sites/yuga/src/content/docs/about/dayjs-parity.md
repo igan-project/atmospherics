@@ -31,9 +31,9 @@ Each Day.js API has one of these marks:
 | Display           | 8                                                            | 4                                                                  | 0                                                                  |
 | Query             | 4                                                            | 0                                                                  | 0                                                                  |
 | Locale            | 4                                                            | 0                                                                  | 0                                                                  |
-| Plugin internals  | 0                                                            | 0                                                                  | 5                                                                  |
+| Plugin internals  | 0                                                            | 5                                                                  | 0                                                                  |
 
-Every Day.js core API is implemented. The only gap left is running Day.js plugins unchanged: they reach into Day.js's internals (`$d`, `$utils`, `$set`…), which yugajs doesn't have (see Plugin internals). The <span class="igan-differs" role="img" aria-label="Differs"></span> rows differ only in edge cases where yugajs follows Moment.js or Temporal instead of a Day.js quirk.
+Every Day.js core API is implemented. Day.js plugins don't run unchanged: they reach into Day.js's internals (`$d`, `$utils`, `$set`…), and yugajs has its own in `yuga.$` instead, so a plugin is ported rather than installed as-is (see Plugin internals). The other <span class="igan-differs" role="img" aria-label="Differs"></span> rows differ only in edge cases where yugajs follows Moment.js or Temporal instead of a Day.js quirk.
 
 ## Factory & statics
 
@@ -400,15 +400,15 @@ The bucket is the float day difference from the start of the reference's day, in
 
 ## Plugin internals
 
-Day.js plugins reach into the instance and its prototype. To run Day.js-style plugins unchanged, yugajs would need equivalents of:
+Day.js plugins reach into the instance and its prototype. Each has a yugajs counterpart that works differently, so plugins that use them are ported rather than run unchanged:
 
-| Day.js     | Status                                                             | What plugins use it for                                                                            |
-| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `$utils()` | <span class="igan-missing" role="img" aria-label="Missing"></span> | Unit normalizing, padding, month-difference and other helpers.                                     |
-| `$g()`     | <span class="igan-missing" role="img" aria-label="Missing"></span> | Shared getter/setter used by the unit methods.                                                     |
-| `$set()`   | <span class="igan-missing" role="img" aria-label="Missing"></span> | Mutating setter used inside `set`, `startOf` and plugins.                                          |
-| `init()`   | <span class="igan-missing" role="img" aria-label="Missing"></span> | Re-reads the fields from `$d`. yugajs has no equivalent: the fields are read from `$e` and `$z` on first use. |
-| `parse()`  | <span class="igan-missing" role="img" aria-label="Missing"></span> | Overridden by parsing plugins such as `customParseFormat` and `utc`.                               |
+| Day.js     | yugajs                           | Status                                                             | What plugins use it for                                                                                                                                             |
+| ---------- | -------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$utils()` | `yuga.$`                         | <span class="igan-differs" role="img" aria-label="Differs"></span> | Unit normalizing, padding, month-difference and other helpers. yugajs has `yuga.$.unit` and the others listed below. |
+| `$g()`     | `yuga.$.wall(instance)`, `set`   | <span class="igan-differs" role="img" aria-label="Differs"></span> | Shared getter/setter used by the unit methods. yugajs reads the fields from the wall clock, and `set` returns a new instance.                                       |
+| `$set()`   | `yuga.$.fromWall`, `Yuga.create` | <span class="igan-differs" role="img" aria-label="Differs"></span> | Mutating setter used inside `set`, `startOf` and plugins. yugajs instances never change, so these build a new one.                                                  |
+| `init()`   | None needed                      | <span class="igan-differs" role="img" aria-label="Differs"></span> | Re-reads the fields from `$d`. yugajs reads the fields from `$e` and `$z` on first use, so there is nothing to re-read.                                             |
+| `parse()`  | `yuga.$.hook`, `yuga.$.handlers` | <span class="igan-differs" role="img" aria-label="Differs"></span> | Overridden by parsing plugins such as `customParseFormat` and `utc`. yugajs extensions register on the parsing hooks below instead.                                 |
 
 yugajs exposes its internals through `yuga.$` (`zone`, `parse`, `epoch`, `handlers`, `hook`, `preparse`, `parseFormatted`, `parseFormat`, `parseTokens`, `parseString`, `zoneOf`, `postformat`, `unit`, `wall`, `fromWall`, `format`, `formatToken`, and `tokensMap` / `parseTwoDigitYear` with `custom-parse-format`) and `Yuga.create(epoch, zone?, locale?, temporal?)` instead, so Day.js plugins would need porting rather than running as-is.
 
