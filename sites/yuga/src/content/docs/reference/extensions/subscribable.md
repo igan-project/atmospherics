@@ -89,6 +89,8 @@ The stop function is disposable when the runtime has `Symbol.dispose`, so a subs
 
 Without `Symbol.dispose` the stop function works the same, and no polyfill is needed.
 
+The types name `Symbol.dispose`, so TypeScript needs it in `lib`: `"esnext"`, `"esnext.disposable"` or `"es2025"` or later (TypeScript 5.2 or later). Without it, `skipLibCheck` hides the error.
+
 #### Errors
 
 If a subscriber throws, the method still returns its result and the other subscribers are still called. The error is rethrown later with `queueMicrotask`, as `EventTarget` does, so it still reaches the console and error trackers. No yuga method throws.
