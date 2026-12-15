@@ -58,7 +58,7 @@ export default defineConfig({
           borderColor: "transparent",
           codeFontFamily: "var(--igan-code)",
           uiFontFamily: "var(--igan-code)",
-          // NOTE: Colours, not igan's variables: expressive-code works out contrast from them. They
+          // NOTE: Colors, not igan's variables: expressive-code works out contrast from them. They
           // are `--igan-gray-6` and `--igan-black`.
           codeBackground: "#0d0d0d",
           frames: {
