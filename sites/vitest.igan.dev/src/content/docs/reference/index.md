@@ -43,6 +43,7 @@ All options are optional.
 | `outDir` | `string` | `"vitest-report"` | The folder the page and its data files are written to, relative to the Vitest root. |
 | `title` | `string` | package.json `name`, or `"Vitest report"` | The page title, big in the header. |
 | `subject` | `string \| false` | package.json `name` | The `bench()` name to compare against the others. Its rows are highlighted and every scenario says how much faster or slower it is than the fastest other one. `false` compares nothing. |
+| `floor` | `string` | off | The `bench()` name of the task that measures the harness's own cost, e.g. `"baseline"` for `bench("baseline", () => {})`. A scenario with a task of that name is compared by net time per operation, with the floor's time taken off. Needs 0.3.0. See [Benchmark floor](/docs/#benchmark-floor). |
 | `theme` | [`ThemeOptions`](#themeoptions) | [`IGAN_THEME`](#igan_theme) | The page's colors. Light and dark mode both follow them. |
 | `logo` | `string \| false` | the igan banner | An image for the footer, relative to the Vitest root. `false` for none. |
 | `logoHref` | `string` | igan's GitHub for the banner, none for your own logo | Where the logo links to. |
