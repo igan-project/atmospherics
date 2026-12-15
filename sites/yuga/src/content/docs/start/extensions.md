@@ -74,4 +74,5 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`parse-zone`](/reference/plugins/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |
 | [`interval`](/reference/plugins/interval/) | `yuga.interval`, the time between two moments |
 | [`recurrence`](/reference/plugins/recurrence/) | `yuga.recurrence`, RFC 5545 recurrence rules |
+| [`observable`](/reference/plugins/observable/) | `yuga.every`, `rule.observe`: clocks and recurrence rules as observable sources |
 
