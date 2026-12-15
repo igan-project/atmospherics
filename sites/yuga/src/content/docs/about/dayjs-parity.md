@@ -473,7 +473,7 @@ A constructor has one handler, setting one replaces it. `yuga.$.epoch(parsable)`
 3. `diff` with an invalid date is `NaN` for every unit (Day.js gives `0` for months, quarters and years).
 4. Lowercase `q` is a quarter (Day.js core treats it as milliseconds).
 5. The literal text of a parsing format must match (Day.js and Moment.js skip separators).
-6. In the repeated hour of a DST fall back, `startOf` / `endOf` of `h`, `m` and `s` keep the instance's offset (Moment.js); Day.js moves to the first occurrence. They are Temporal's `round` with `"floor"`: across a 30-minute offset change (Lord Howe) the hour starts at the top of the wall-clock hour (01:30+10:30 starts at 01:00+11:00).
+6. In the repeated hour of a DST fall back, `startOf` / `endOf` of `h`, `m` and `s` keep the instance's offset (Moment.js); Day.js moves to the first occurrence. They are Temporal's `round` with `"floor"`: across a 30-minute offset change (Lord Howe) the hour starts at the top of the wall-clock hour (01:30+10:30 starts at 01:00+11:00). In an hour a DST gap only partly skips (Chatham, Lord Howe), the transition bounds the hour on the wall clock: `endOf("hour")` of 02:00 on 2024-09-29 in Pacific/Chatham is 02:44:59.999+12:45 and `startOf("hour")` of 03:50 is 03:45+13:45, so `start ≤ instant ≤ end` holds and `endOf` + 1 ms is the next hour's start. Moment.js and Day.js floor the wall clock and add an hour (the end is 03:59:59.999, the start 02:00).
 7. `add("M")` into a DST gap on the 1st of the target month keeps the time (Moment.js); Day.js moves it forward (a bug).
 8. Locale names come from `Intl` rather than locale files (see the table above).
 9. `utcOffset()` of an invalid instance is `NaN` in every time zone (Day.js's `utc` plugin gives `0` in UTC).
