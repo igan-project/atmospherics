@@ -362,10 +362,12 @@ A locale object, the shape of Day.js's.
 | `weekdays` | `string[]` | Weekday names, Sunday first. |
 | `weekdaysShort` | `string[]` | Optional, the first 3 letters of `weekdays` by default. |
 | `weekdaysMin` | `string[]` | Optional, the first 2 letters of `weekdays` by default. |
-| `weekStart` | `number` | Optional, the first day of the week, 0 is Sunday. |
-| `yearStart` | `number` | Optional, the days of the new year its first week needs, 1 by default. |
+| `weekStart` | `number` | Optional, the first day of the week, 0 is Sunday (`yuga.Weekday`, 0 to 6). An integer out of that range, a fraction, a string or `NaN` is 0. |
+| `yearStart` | `number` | Optional, the days of the new year its first week needs, 1 to 7, 1 by default. Anything else is 1. |
 | `meridiem` | `(hour, minute, isLowercase) => string` | Optional, `"AM"` / `"PM"` by default. |
 | `ordinal` | `(number, token?) => string \| number` | The ordinal of a number, `"1st"`. |
 | `invalidDate` | `string` | Optional, `"Invalid Date"` by default. |
+
+`yuga.locale(locale)` takes a `yuga.LocaleInput`: a `Locale` whose literal `weekStart` out of 0 to 6, or `yearStart` out of 1 to 7, is a type error. A variable of type `number` still type-checks.
 
 Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)).
