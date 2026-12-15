@@ -43,6 +43,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`buddhist-era`](/reference/extensions/buddhist-era/) | The `BB` and `BBBB` tokens |
 | [`to-array`](/reference/extensions/to-array/) | `toArray()` |
 | [`to-object`](/reference/extensions/to-object/) | `toObject()` |
+| [`precise-diff`](/reference/extensions/precise-diff/) | `preciseDiff()`: "1 year 2 months 3 days" |
 
 ## Units and queries
 
@@ -51,6 +52,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`weeks`](/reference/extensions/weeks/) | `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
 | [`day-of-year`](/reference/extensions/day-of-year/) | `dayOfYear()` |
 | [`is-leap-year`](/reference/extensions/is-leap-year/) | `isLeapYear()` |
+| [`business-days`](/reference/extensions/business-days/) | `isBusinessDay()`, `businessAdd()`, `businessDiff()`, holidays |
 | [`is-between`](/reference/extensions/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
 | [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
 | [`is-dst`](/reference/extensions/is-dst/) | `isDST()` |
@@ -66,6 +68,8 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`duration`](/reference/plugins/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
 | [`duration-format`](/reference/plugins/duration-format/) | `duration.toLocaleString()` with `Intl.DurationFormat`, moment-duration-format's `format` |
 | [`min-max`](/reference/plugins/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
+| [`parse-format`](/reference/plugins/parse-format/) | `yuga.parseFormat()` |
+| [`shift`](/reference/plugins/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
 | [`locale-data`](/reference/plugins/locale-data/) | `yuga.localeData`, `yuga.updateLocale` |
 | [`parse-zone`](/reference/plugins/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |
 | [`interval`](/reference/plugins/interval/) | `yuga.interval`, the time between two moments |

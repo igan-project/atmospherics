@@ -370,4 +370,4 @@ A locale object, the shape of Day.js's.
 
 `yuga.locale(locale)` takes a `yuga.LocaleInput`: a `Locale` whose literal `weekStart` out of 0 to 6, or `yearStart` out of 1 to 7, is a type error. A variable of type `number` still type-checks.
 
-Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)).
+Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)), and `businessDays` ([`business-days`](/reference/extensions/business-days/)).
