@@ -133,8 +133,10 @@ yuga("2024-12-24").businessAdd(1).format("YYYY-MM-DD"); // "2024-12-26"
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `workingDays` | `number[]` | The weekdays that are working days, 0 is Sunday. The locale's non-weekend days by default (`Intl.Locale#getWeekInfo()`): Monday to Friday in `en`, Sunday to Thursday in `he-IL`. A value that isn't a weekday (`-1`, `7`, `1.5`) is ignored. Without any working day nothing is a business day: `businessAdd` is invalid (but for 0) and the counts are 0. |
+| `workingDays` | `number[]` (`yuga.Weekday[]` in `BusinessDaysConfig<yuga.Weekday>`) | The weekdays that are working days, 0 is Sunday. The locale's non-weekend days by default (`Intl.Locale#getWeekInfo()`): Monday to Friday in `en`, Sunday to Thursday in `he-IL`. A value that isn't a weekday (`-1`, `7`, `1.5`) is ignored. Without any working day nothing is a business day: `businessAdd` is invalid (but for 0) and the counts are 0. |
 | `holidays` | `Parsable[]` or `(instance: Yuga) => boolean` | The days that are never working days, compared by calendar day in the time zone of the instance asked about. A list is read the same as `yuga(holiday)` and sorted once: a date (`"2024-12-25"`) is that calendar day, a `Date` or a number is its calendar day in the system's time zone. A function gets an instance at the wall clock of each day counted, for rules ("the fourth Thursday of November") or a library such as `date-holidays`. It is called for every day counted, so a span of more than 100,000 days (about 270 years) is `NaN`, an invalid instance for `businessAdd`. |
+
+`BusinessDaysConfig<yuga.Weekday>` types `workingDays` as weekdays, a literal out of 0 to 6 is a type error there. `yuga.extend(businessDays, config)` and a locale's `businessDays` aren't checked: `{ workingDays: [9] }` type-checks and the 9 is ignored when it runs.
 
 ### Locales
 

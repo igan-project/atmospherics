@@ -35,9 +35,11 @@ Creates an instance whose periods are shifted. `options` is the same as `yuga(in
 | Shift | Value | Meaning |
 | --- | --- | --- |
 | `year` | `"MM-DD"` | The first day of the year: `"04-06"` is the UK tax year, `"10-01"` the US federal fiscal year. |
-| `month` | `1` to `31` | The day of the month a month starts on. |
+| `month` | `yuga.DayOfMonth`, `1` to `31` | The day of the month a month starts on. |
 | `day` | `"HH:mm"` or `"HH:mm:ss"` | The time of day a day starts at. |
-| `week` | `0` to `6` | The weekday a week starts on, `0` is Sunday. The locale's `weekStart` by default. |
+| `week` | `yuga.Weekday`, `0` to `6` | The weekday a week starts on, `0` is Sunday. The locale's `weekStart` by default. |
+
+A literal `month` out of 1 to 31 or `week` out of 0 to 6 is a type error, while any `number` still type-checks. An invalid shift is an invalid instance when it runs, see [The rules](#the-rules).
 
 A shifted instance is a normal instance with the same API, so every method that takes a unit uses the shifted periods, and it keeps its shifts through `tz()`, `utc()` and `locale()`.
 
