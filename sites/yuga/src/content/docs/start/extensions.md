@@ -56,6 +56,7 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`is-between`](/reference/extensions/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
 | [`is-today`](/reference/extensions/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
 | [`is-dst`](/reference/extensions/is-dst/) | `isDST()` |
+| [`subscribable`](/reference/extensions/subscribable/) | `subscribe(callback, { deep })` to the instances made from an instance |
 | [`round`](/reference/extensions/round/) | `round`, `floor`, `ceil` to a unit or an increment |
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
