@@ -29,7 +29,7 @@ day.endOf("month").format("YYYY-MM-DD"); // "2024-08-28"
 calendars: Record<string, Calendar>;
 ```
 
-The calendars by id. A calendar missing one of `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear` isn't registered: its id is unknown, and `chronology(id)` ignores it like any unknown id. A registered id replaces a built-in calendar with the same id.
+The calendars by id. A calendar missing one of `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear` isn't registered: its id is unknown, and `chronology(id)` ignores it like any unknown id. A registered id replaces a built-in calendar with the same id (`persian`, `coptic`…), except `gregory` and `iso8601` in any casing: they are the ISO calendar the others are read from, so they are refused like any calendar that can't be registered.
 
 ## A calendar
 
@@ -73,11 +73,11 @@ declare module "yugajs" {
 
 ## What works
 
-In a registered calendar `year()`, `month()`, `date()` and their setters, `daysInMonth()`, `monthCode()`, `add`, `subtract`, `startOf`, `endOf` by month, quarter and year, `diff` in months, `format` (`MMMM`, `MMM`, `N`, `NNNN` and `yyyy` from the calendar's names, era and era year) and the parsing of numbers with [`custom-parse-format`](/reference/extensions/custom-parse-format/) (`yuga(text, { format, chronology })`) read the calendar. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) do too. The time, the day of the week, the weeks and `toString()` stay ISO, as in every chronology.
+In a registered calendar `year()`, `month()`, `date()` and their setters, `daysInMonth()`, `monthCode()`, `add`, `subtract`, `startOf`, `endOf` by month, quarter and year, `diff` in months and years (a year is the calendar's months, so a 10 or 13 month year counts as one), `format` (`MMMM`, `MMM`, `N`, `NNNN` and `yyyy` from the calendar's names, era and era year, a negative year with its sign first: `-0005`) and the parsing of numbers with [`custom-parse-format`](/reference/extensions/custom-parse-format/) (`yuga(text, { format, chronology })`) read the calendar. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) do too. The time, the day of the week, the weeks and `toString()` stay ISO, as in every chronology.
 
 ## Never throws
 
 - A calendar function that throws, or returns anything that isn't a date (a `NaN`, a month below 1), makes the instance invalid: `format` gives `"Invalid Date"`, getters give `NaN`, and nothing reaches the caller.
-- A calendar missing a required function isn't registered.
+- A calendar missing a required function isn't registered. Neither are `gregory` and `iso8601`.
 - A calendar that throws in `names` gives the month's number and an empty era, never the names of another calendar.
 - Month names of a registered calendar aren't parsed (a limit of `custom-parse-format` in every chronology): parse numbers.
