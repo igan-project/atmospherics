@@ -46,6 +46,8 @@ yuga.locale("en-work", {
 yuga("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
 ```
 
+What an extension asks `Intl` for (localized templates, relative time, time ranges) is in the locale's name when `Intl` has data for it, and in English otherwise: a locale named `"custom"` gets English templates, not the host's language.
+
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
 ## Localized formats
