@@ -42,7 +42,7 @@ Dates are plain objects with a `year`, a `month` from 1 and a `day` from 1. Ever
 | `addMonths(date, months)` | The date `months` months later (or earlier), its day clamped to the last day of the new month. |
 | `daysInMonth(year, month)` | The days in a month. |
 | `monthsInYear(year)` | The months in a year. |
-| `inLeapYear(year)` | Optional, for `isLeapYear()`. Without it a year is a leap year when it's longer than the year before or the one after it. |
+| `inLeapYear(year)` | Optional, for `isLeapYear()`. Without it the calendar has no leap years and `isLeapYear()` is `false`: supply it for a calendar that has them. |
 | `names(locale)` | Optional: `{ months, monthsShort?, eras? }`, the names for `MMMM`, `MMM`, `N` and `NNNN` in a locale (`"en"`). A month without a name is its number, an era without one is empty. |
 
 ```ts nocheck
@@ -73,7 +73,7 @@ declare module "yugajs" {
 
 ## What works
 
-In a registered calendar `year()`, `month()`, `date()` and their setters, `daysInMonth()`, `monthCode()`, `add`, `subtract`, `startOf`, `endOf` by month, quarter and year, `diff` in months and years (a year is the calendar's months, so a 10 or 13 month year counts as one), `format` (`MMMM`, `MMM`, `N`, `NNNN` and `yyyy` from the calendar's names, era and era year, a negative year with its sign first: `-0005`) and the parsing of numbers with [`custom-parse-format`](/reference/extensions/custom-parse-format/) (`yuga(text, { format, chronology })`) read the calendar. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) do too. The time, the day of the week, the weeks and `toString()` stay ISO, as in every chronology.
+In a registered calendar `year()`, `month()`, `date()` and their setters, `daysInMonth()`, `monthCode()`, `add`, `subtract`, `startOf`, `endOf` by month, quarter (in a year whose months aren't a multiple of 3 the last quarter is partial and ends with the year) and year, `diff` in months and years (a year is the calendar's months, so a 10 or 13 month year counts as one), `format` (`MMMM`, `MMM`, `N`, `NNNN` and `yyyy` from the calendar's names, era and era year, a negative year with its sign first: `-0005`) and the parsing of numbers with [`custom-parse-format`](/reference/extensions/custom-parse-format/) (`yuga(text, { format, chronology })`) read the calendar. [`day-of-year`](/reference/extensions/day-of-year/) and [`is-leap-year`](/reference/extensions/is-leap-year/) do too. The time, the day of the week, the weeks and `toString()` stay ISO, as in every chronology.
 
 ## Never throws
 
