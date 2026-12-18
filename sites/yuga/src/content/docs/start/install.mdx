@@ -50,11 +50,11 @@ yuga runs on the native [`Temporal`](https://tc39.es/proposal-temporal/) and `In
 
 | API | Native in | Polyfill |
 | --- | --- | --- |
-| `Temporal` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
-| `Intl.Locale#getWeekInfo` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
-| `Intl.DurationFormat` | Node.js 23+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) |
+| `Temporal` | Node.js 26+, Chrome 144, Firefox 139, Safari 27.3 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
+| `Intl.Locale#getWeekInfo` | Node.js 24+, Chrome 130, Firefox 153, Safari 17 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
+| `Intl.DurationFormat` | Node.js 23+, Chrome 129, Firefox 136, Safari 16.4 | [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) |
 
-The browser versions are the ones yuga's tests run in. Earlier versions may have the APIs too.
+These are the first versions that ship each API natively. CI tests the latest Chromium, Firefox and WebKit.
 
 ```ts nocheck
 // The entry of your app, before anything imports yugajs.
