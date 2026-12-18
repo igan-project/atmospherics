@@ -67,6 +67,12 @@ import { yuga } from "yugajs";
 - **`Intl.Locale#getWeekInfo`** is only needed by locales built from a language tag (`yuga().locale("fr")`), which read the first day of the week from it. A [custom locale](/guides/locales/#your-own-locale) with its own `weekStart` doesn't need it.
 - **`Intl.DurationFormat`** is only needed by the [`duration-format`](/reference/plugins/duration-format/) plugin's `toLocaleString()`.
 
+### Which polyfills you need
+
+- **`temporal-polyfill`** is needed in every browser before Temporal (Chrome below 144, Firefox below 139, Safari below 27.3) and in Node.js below 26. Safari 27.3 shipped on 2026-12-14, so for a public site it is effectively required today. The `/global` import defines `Temporal` only when it's missing, so it's safe to always include.
+- **`@formatjs/intl-locale`** is only needed for `Intl.Locale#getWeekInfo`, and only with locales built from a language tag. Of the engines with native `Temporal`, only Firefox 139 to 152 lacks it. Skip it if you use custom locales with `weekStart`, or don't support Firefox before 153.
+- **`@formatjs/intl-durationformat`** is optional. Every engine with native `Temporal` already has `Intl.DurationFormat`, so only old browsers running the `Temporal` polyfill lack it. There the `duration-format` plugin's `toLocaleString()` falls back to `format()`. Add the polyfill only for exact localized output on those browsers.
+
 ## Parsing formats
 
 Core parses ISO 8601 strings, Day.js's loose `YYYY-MM-DD HH:mm` strings, dates, numbers and Temporal values. Strings in your own format need the `custom-parse-format` extension, the same as Day.js's `customParseFormat` plugin:
