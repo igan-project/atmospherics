@@ -50,11 +50,11 @@ yuga runs on the native [`Temporal`](https://tc39.es/proposal-temporal/) and `In
 
 | API | Native in | Polyfill |
 | --- | --- | --- |
-| `Temporal` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
-| `Intl.Locale#getWeekInfo` | Node.js 26+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
-| `Intl.DurationFormat` | Node.js 23+, Chromium 159, Firefox 159, Safari 27.2 | [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) |
+| `Temporal` | Node.js 26+, Chrome 144, Firefox 139, Safari 27.3 | [`temporal-polyfill`](https://www.npmjs.com/package/temporal-polyfill) |
+| `Intl.Locale#getWeekInfo` | Node.js 24+, Chrome 130, Firefox 153, Safari 17 | [`@formatjs/intl-locale`](https://www.npmjs.com/package/@formatjs/intl-locale) |
+| `Intl.DurationFormat` | Node.js 23+, Chrome 129, Firefox 136, Safari 16.4 | [`@formatjs/intl-durationformat`](https://www.npmjs.com/package/@formatjs/intl-durationformat) |
 
-The browser versions are the ones yuga's tests run in. Earlier versions may have the APIs too.
+These are the first versions that ship each API natively. CI tests the latest Chromium, Firefox and WebKit.
 
 ```ts nocheck
 // The entry of your app, before anything imports yugajs.
@@ -66,6 +66,12 @@ import { yuga } from "yugajs";
 - **`Temporal`** is needed by parsing strings, time zones and anything that reads an instance's `Temporal` value. Without it, importing yugajs works and `yuga()` still makes an instance, but those throw a `ReferenceError`.
 - **`Intl.Locale#getWeekInfo`** is only needed by locales built from a language tag (`yuga().locale("fr")`), which read the first day of the week from it. A [custom locale](/guides/locales/#your-own-locale) with its own `weekStart` doesn't need it.
 - **`Intl.DurationFormat`** is only needed by the [`duration-format`](/reference/plugins/duration-format/) plugin's `toLocaleString()`.
+
+### Which polyfills you need
+
+- **`temporal-polyfill`** is needed in every browser before Temporal (Chrome below 144, Firefox below 139, Safari below 27.3) and in Node.js below 26. Safari 27.3 shipped on 2026-12-14, so for a public site it is effectively required today. The `/global` import defines `Temporal` only when it's missing, so it's safe to always include.
+- **`@formatjs/intl-locale`** is only needed for `Intl.Locale#getWeekInfo`, and only with locales built from a language tag. Of the engines with native `Temporal`, only Firefox 139 to 152 lacks it. Skip it if you use custom locales with `weekStart`, or don't support Firefox before 153.
+- **`@formatjs/intl-durationformat`** is optional. Every engine with native `Temporal` already has `Intl.DurationFormat`, so only old browsers running the `Temporal` polyfill lack it. There the `duration-format` plugin's `toLocaleString()` falls back to `format()`. Add the polyfill only for exact localized output on those browsers.
 
 ## Parsing formats
 
