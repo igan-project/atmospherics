@@ -103,7 +103,7 @@ yuga.preciseDiff(yuga("2024-01-01"), yuga("2025-03-04")); // "1 year 2 months 3 
 
 See the [`duration`](/reference/plugins/duration/) plugin.
 
-### The Day.js API
+### Moving from Day.js
 
 Moving from Day.js or Moment.js takes some work, but far less than moving to Temporal. You swap the import and the `dayjs` calls, delete the locale imports, and install the extension that replaces each plugin. Your own Day.js plugins need porting, and a few edge cases behave differently on purpose. The methods, format tokens and units stay the same, so past the rename most call sites are left as they are. Moving to Temporal means rewriting every one of them. See [Migrate from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
 
