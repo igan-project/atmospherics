@@ -154,6 +154,47 @@ console.log(payday);
 // RRULE:FREQ=MONTHLY;COUNT=3;BYDAY=-1FR>
 ```
 
+### In words
+
+```ts nocheck
+humanize(options?: { start?: boolean; zone?: boolean }): string
+```
+
+The rule in words, rrule-temporal's `toText`, in the rule's locale (`rule.locale("fr")`). Weekday and month names, ordinals, units (the words of the [relative time](/reference/extensions/relative-time/) units), times (`LT`) and dates (`LL`) come from the locale. An invalid rule is `"Invalid Recurrence"`.
+
+```ts
+const rule = yuga.recurrence(
+  { freq: "weekly", interval: 2, byDay: ["MO", "WE"], count: 10 },
+  yuga.tz("2025-01-06 09:30", "America/New_York")
+);
+
+rule.humanize(); // "every 2 weeks on Monday and Wednesday at 9:30 AM EST for 10 times"
+rule.humanize({ start: true, zone: false });
+// "every 2 weeks on Monday and Wednesday at 9:30 AM starting from January 6, 2025 for 10 times"
+```
+
+- `start` adds the date of the start (`false` by default).
+- `zone` adds the time zone's abbreviation after the times (`true` by default).
+
+The connecting words ("every", "on", "at", "until", "and"…) are English by default. A locale translates them in its `recurrence`, any it leaves out stay English. `every` can be a function of the interval and the unit (`"y"`, `"M"`, `"w"`, `"d"`, `"h"`, `"m"` or `"s"`) for languages where it agrees with the unit, and `startingFrom` has the date as `%s`:
+
+```ts nocheck
+yuga.locale("x-fr", {
+  name: "x-fr",
+  // months, weekdays, ordinal, relativeTime, formats…
+  recurrence: {
+    every: (interval, unit) => (interval > 1 ? "tous les" : "chaque"),
+    on: "le",
+    and: "et",
+    at: "à",
+    until: "jusqu'au",
+    startingFrom: "à partir du %s",
+  },
+});
+```
+
+Locales built from `Intl` have no `recurrence`, so their text mixes the locale's names, units, times and dates with English connecting words.
+
 ## Time zones
 
 Rules expand in wall-clock time, the same as rrule.js, so a weekly 09:00 rule stays at 09:00 across DST.
@@ -211,4 +252,5 @@ broken.next(); // null
 - Minutely and secondly rules step in wall-clock time, so they skip the repeated hour at a fall back. rrule-temporal steps them in exact time and has the repeated times twice.
 - `byWeekNo` in a yearly rule is the days of the calendar year in those weeks, the same as rrule.js. A yearly rule with only `byWeekNo` is on the start's weekday, the same as rrule-temporal.
 - Values out of range, unknown parts and both `COUNT` and `UNTIL` make an invalid rule. rrule-temporal drops them.
-- A rule with only `RDATE` and no `RRULE`, more than one `RRULE`, and the rule in words (`toText`) aren't supported.
+- A rule with only `RDATE` and no `RRULE` and more than one `RRULE` aren't supported.
+- `humanize` is `toText`. It writes a time on the hour as `9:00 AM` (the locale's `LT`) where `toText` writes `9 AM`, "2nd last Friday" where `toText` writes "last Friday" for any negative position, the positive positions before the negative ones, and `week starts on` for a week start other than Monday. It has no `RSCALE` and takes its words from the locale rather than its own table.
