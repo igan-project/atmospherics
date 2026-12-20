@@ -67,7 +67,7 @@ At most 512 locales are built out of `Intl` per page or process. A tag can come 
 
 Past it, a new tag is unknown, the same as an invalid one: `yuga.locale(tag)` keeps the current global locale, and `instance.locale(tag)` keeps the instance's. Locales you register yourself aren't counted or limited, and a locale already built always resolves.
 
-In development (when `process.env.NODE_ENV` isn't `"production"`), the first tag refused logs a `console.warn`, once per process:
+In development builds, the first tag refused logs a `console.warn`, once per process. A development build is one where your bundler or runtime sets `process.env.NODE_ENV` to anything but `"production"`; a plain `<script>` without a bundler has no such variable and doesn't warn. The tag is shown lowercased, as yuga reads it:
 
 ```text
 yugajs: 512 locales were already built out of Intl, so "xx-yy" is unknown and the locale stays as it was. Register the locales you need with yuga.locale(name, object).
