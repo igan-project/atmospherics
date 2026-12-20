@@ -55,18 +55,18 @@ yuga("2024-05-15").businessAdd(1, "week").format("YYYY-MM-DD"); // "2024-05-22"
 
 Invalid stays invalid. Days are counted by weekday arithmetic, so a calendar day that a time zone skipped counts as a day. From a non-working day, a unit that keeps the weekday (`"week"`) never lands on a working day, and the result is invalid.
 
-### `nextBusinessDay()` and `prevBusinessDay()`
+### `nextBusinessDay()` and `previousBusinessDay()`
 
 ```ts nocheck
 nextBusinessDay(): Yuga
-prevBusinessDay(): Yuga
+previousBusinessDay(): Yuga
 ```
 
 `businessAdd(1)` and `businessAdd(-1)`.
 
 ```ts
 yuga("2024-05-17").nextBusinessDay().format("YYYY-MM-DD"); // "2024-05-21"
-yuga("2024-05-21").prevBusinessDay().format("YYYY-MM-DD"); // "2024-05-17"
+yuga("2024-05-21").previousBusinessDay().format("YYYY-MM-DD"); // "2024-05-17"
 ```
 
 ### `businessDiff()`

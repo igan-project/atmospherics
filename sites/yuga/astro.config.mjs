@@ -122,6 +122,9 @@ export default defineConfig({
             "about/why-not-temporal",
             "about/performance",
             "about/dayjs-parity",
+            "about/yuga-vs-dayjs",
+            "about/yuga-vs-luxon",
+            "about/yuga-vs-date-fns",
             // NOTE: Fetched from yuga's repository at build time (see `src/content.config.ts`).
             "about/changelog",
           ],
