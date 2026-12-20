@@ -39,6 +39,15 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "theme-color", content: "#000000" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+        // NOTE: Cloudflare Web Analytics: page views without cookies. The token names the site, it isn't secret.
+        {
+          tag: "script",
+          attrs: {
+            type: "module",
+            src: "https://static.cloudflareinsights.com/beacon.min.js",
+            "data-cf-beacon": '{"token": "5cc24af006c94bd8b1e5c0c72e286113"}',
+          },
+        },
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
