@@ -176,24 +176,24 @@ rule.humanize({ start: true, zone: false });
 - `start` adds the date of the start (`false` by default).
 - `zone` adds the time zone's abbreviation after the times (`true` by default).
 
-The connecting words ("every", "on", "at", "until", "and"…) are English by default. A locale translates them in its `recurrence`, any it leaves out stay English. `every` can be a function of the interval and the unit (`"y"`, `"M"`, `"w"`, `"d"`, `"h"`, `"m"` or `"s"`) for languages where it agrees with the unit, and `startingFrom` has the date as `%s`:
+The connecting words ("every", "on", "at", "until", "and"…) are English by default. A locale translates them in its `recurrence`, and each word it leaves out stays English. `every` can be a function of the interval and the unit (`"y"`, `"M"`, `"w"`, `"d"`, `"h"`, `"m"` or `"s"`) for languages where it agrees with the unit, and `startingFrom` has the date as `%s`. Add them to a locale built from `Intl` by passing a partial object to `yuga.locale`, which merges it over the locale of that name:
 
 ```ts nocheck
-yuga.locale("x-fr", {
-  name: "x-fr",
-  // months, weekdays, ordinal, relativeTime, formats…
+yuga.locale("fr", {
   recurrence: {
-    every: (interval, unit) => (interval > 1 ? "tous les" : "chaque"),
+    every: (interval, unit) => (interval > 1 ? (unit === "w" ? "toutes les" : "tous les") : "chaque"),
     on: "le",
     and: "et",
     at: "à",
     until: "jusqu'au",
+    for: "pendant",
+    times: "fois",
     startingFrom: "à partir du %s",
   },
 });
 ```
 
-Locales built from `Intl` have no `recurrence`, so their text mixes the locale's names, units, times and dates with English connecting words.
+Without it, a locale built from `Intl` reads its names, units, times and dates in its language and the connecting words in English: `"every 2 mois on 2 mardi in mars"`. yuga has no built-in translations of them.
 
 ## Time zones
 
@@ -253,4 +253,4 @@ broken.next(); // null
 - `byWeekNo` in a yearly rule is the days of the calendar year in those weeks, the same as rrule.js. A yearly rule with only `byWeekNo` is on the start's weekday, the same as rrule-temporal.
 - Values out of range, unknown parts and both `COUNT` and `UNTIL` make an invalid rule. rrule-temporal drops them.
 - A rule with only `RDATE` and no `RRULE` and more than one `RRULE` aren't supported.
-- `humanize` is `toText`. It writes a time on the hour as `9:00 AM` (the locale's `LT`) where `toText` writes `9 AM`, "2nd last Friday" where `toText` writes "last Friday" for any negative position, the positive positions before the negative ones, and `week starts on` for a week start other than Monday. It has no `RSCALE` and takes its words from the locale rather than its own table.
+- `humanize` is `toText`. It writes a time on the hour as `9:00 AM` (the locale's `LT`) where `toText` writes `9 AM`, "2nd to last Friday" where `toText` writes "last Friday" for any negative position, the positive positions before the negative ones, and `week starts on` for a week start other than Monday. It has no `RSCALE` and takes its words from the locale rather than its own table.

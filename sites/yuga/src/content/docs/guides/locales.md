@@ -50,6 +50,13 @@ What an extension asks `Intl` for (localized templates, relative time, time rang
 
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
+A partial object over a name changes only what it has. The locale of that name, registered or built from `Intl`, is the base, and its names stay as they were:
+
+```ts nocheck
+yuga.locale("fr", { weekStart: 0 });
+yuga("2024-05-15").locale("fr").format("dddd"); // "mercredi"
+```
+
 ## Localized formats
 
 `L`, `LL`, `LT` and the other localized templates come with the `localized-format` extension, built from `Intl`:
