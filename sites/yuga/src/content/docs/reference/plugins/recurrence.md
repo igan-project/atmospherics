@@ -193,6 +193,8 @@ yuga.locale("fr", {
 });
 ```
 
+A word that isn't a string is English's, and a second `yuga.locale(name, { recurrence })` replaces the whole `recurrence` entry, not word by word. A floating rule (no time zone) shows no zone abbreviation, and a rule with more than 100 times (long `byHour`, `byMinute` and `bySecond` lists) cuts the list at 100.
+
 Without it, a locale built from `Intl` reads its names, units, times and dates in its language and the connecting words in English: `"every 2 mois on 2 mardi in mars"`. yuga has no built-in translations of them.
 
 ## Time zones

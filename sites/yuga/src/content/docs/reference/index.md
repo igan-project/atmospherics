@@ -101,7 +101,7 @@ yuga.locale(): string
 yuga.locale(preset: string | Locale, object?: Locale): string
 ```
 
-Gets or sets the global locale, the one new instances use, and returns its name. A name is any BCP 47 tag, built from `Intl` the first time it's used, or a registered locale. A name with a full locale object registers it under that name. A name with a partial object (without `months`, `weekdays` and `ordinal`) merges it over the locale of that name, registered or built from `Intl`, and registers the result: `yuga.locale("fr", { weekStart: 1 })`. An unknown name keeps the current locale. At most 512 tags are built from `Intl`, so a tag from user input can't grow the list without end: a new tag past that is unknown. Locale objects you register aren't limited. See [Locales](/guides/locales/).
+Gets or sets the global locale, the one new instances use, and returns its name. A name is any BCP 47 tag, built from `Intl` the first time it's used, or a registered locale. A name with a full locale object registers it under that name. A name with a partial object (without `months`, `weekdays` and `ordinal`) merges it over the locale of that name, registered or built from `Intl`, and registers the result (its `name` is ignored, the name is the key; only a plain object merges): `yuga.locale("fr", { weekStart: 1 })`. An unknown name keeps the current locale. At most 512 tags are built from `Intl`, so a tag from user input can't grow the list without end: a new tag past that is unknown. Locale objects you register aren't limited. See [Locales](/guides/locales/).
 
 ```ts
 yuga.locale("de");
