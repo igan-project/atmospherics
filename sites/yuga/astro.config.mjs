@@ -1,5 +1,6 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import starlightLlmsTxt from "starlight-llms-txt";
 
 // NOTE: The API reference is written by hand (src/content/docs/reference/): core, then a group of
 // extensions and one of plugins, each listed by file name.
@@ -48,6 +49,14 @@ export default defineConfig({
             "data-cf-beacon": '{"token": "5cc24af006c94bd8b1e5c0c72e286113"}',
           },
         },
+      ],
+      // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
+      plugins: [
+        starlightLlmsTxt({
+          projectName: "yuga",
+          description:
+            "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in.",
+        }),
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
@@ -103,6 +112,7 @@ export default defineConfig({
             "guides/locales",
             "guides/time-zones",
             "guides/temporal",
+            "guides/temporal-cheat-sheet",
           ],
         },
         reference,
