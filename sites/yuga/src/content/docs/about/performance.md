@@ -3,7 +3,7 @@ title: Performance and size
 description: How yuga keeps Temporal off its hot paths, and where to find the current numbers.
 ---
 
-yuga is about 7 kB minified and brotlied, with time zones and every `Intl` locale included. Each extension adds only its own code.
+yuga is about 9 kB minified and brotlied, with time zones and every `Intl` locale included. Each extension adds only its own code.
 
 The exact numbers change with every commit, so they aren't written here. The [reports page](https://vitest.igan.dev/yuga/) has, for the latest commit on `main`:
 
