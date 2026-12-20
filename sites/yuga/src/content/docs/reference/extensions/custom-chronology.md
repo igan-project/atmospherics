@@ -136,9 +136,13 @@ To type the ids, add them to `yuga.Chronologies` by declaration merging, as the 
 A calendar function that throws, or returns a value that isn't a date, makes the instance invalid (`"Invalid Date"`, `NaN` getters), and never throws:
 
 ```ts nocheck
-yuga.extend(customChronology, {
-  calendars: { broken: { ...fiscal, fieldsOf: () => { throw new Error("no") } } },
-});
+// registered in the `calendars` option with the others
+const broken: Calendar = {
+  ...fiscal,
+  fieldsOf: () => {
+    throw new Error("no");
+  },
+};
 
 const date = yuga("2024-08-12").chronology("broken");
 

@@ -147,7 +147,7 @@ for (const date of workdays.iterate("2024-03-01")) {
 }
 ```
 
-## Duration
+### Duration
 
 A rule with a `duration` has occurrences that last. Each is a window, `[start, start + duration)`, and `rule.duration` is the duration (a [`Duration`](/reference/plugins/duration/) when that plugin is installed, an ISO 8601 string otherwise, `null` when unset).
 
@@ -157,7 +157,7 @@ const standup = yuga.recurrence(
   "2024-01-01 09:00"
 );
 
-standup.duration?.toISOString(); // "PT30M"
+standup.duration?.toISOString(); // "PT30M", with the duration plugin installed (the interval plugin installs it)
 standup.contains("2024-01-01 09:10"); // true, inside the 09:00 window
 standup.contains("2024-01-01 09:40"); // false
 standup.toString(); // "DTSTART:20240101T090000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR\nDURATION:PT30M"
@@ -180,7 +180,7 @@ rule.between("2024-01-02 00:30", "2024-01-02 01:00").length; // 0
 
 - `intervals` takes the occurrences that overlap the range, so one that started before it counts, and one that only touches it doesn't (`inclusive` counts it). `between` takes the ones that start in it. It's `maxOccurrences` at most, and none without a `duration` or for a range it can't read.
 
-## Conflicts
+### Conflicts
 
 `rule.conflicts(other)` tells whether two rules share an instant. With a `duration` on the rules, it's whether their windows overlap, and a window that ends where the other starts doesn't.
 

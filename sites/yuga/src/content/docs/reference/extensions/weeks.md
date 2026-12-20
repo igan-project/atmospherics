@@ -69,4 +69,4 @@ The number of ISO weeks in the year.
 
 `w` and `ww` format the locale's week, and also parse with [`custom-parse-format`](/reference/extensions/custom-parse-format/). `W` and `WW` format the ISO week.
 
-When a date is parsed with a week that doesn't contain it, the date is invalid, where the week used to win: `"2024-05-15 21"` in `"YYYY-MM-DD ww"` is invalid, while `"2024-05-15 20"` is May 15th. A month with a week and no day reads the first day of the month in that week.
+When a date is parsed with a week that doesn't contain it, the date is invalid, where the week used to win: `"2024-05-15 21"` in `"YYYY-MM-DD ww"` is invalid, while `"2024-05-15 20"` is May 15th. A month with a week and no day reads the first day of that week that is in the month, and is invalid when the week has no day of the month: `"2024-01 02"` in `"YYYY-MM ww"` is January 7th, and `"2024-01 20"` is invalid.
