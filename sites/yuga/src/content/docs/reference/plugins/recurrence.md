@@ -91,17 +91,17 @@ next(after?: Parsable, inclusive?: boolean): Yuga | null
 previous(before?: Parsable, inclusive?: boolean): Yuga | null
 between(from: Parsable, to: Parsable, inclusive?: boolean): Yuga[]
 all(limit?: number): Yuga[]
-occurrences(from?: Parsable): Generator<Yuga>
+iterate(from?: Parsable): Generator<Yuga>
 [Symbol.iterator](): Generator<Yuga>
-includes(date: Parsable): boolean
+contains(date: Parsable, unit?: Unit | "isoWeek"): boolean
 count(): number
 isValid(): boolean
 ```
 
 - `next` is the first occurrence after a date and `previous` the last one before it, now by default, `null` when there's none. With `inclusive`, an occurrence at the date itself counts, and at either date for `between`.
 - `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maxOccurrences`.
-- `occurrences` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
-- `includes` checks if a date is an occurrence, at the same moment.
+- `iterate` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
+- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. An occurrence's duration doesn't count, only its start.
 - `count` is the number of occurrences, `maxOccurrences` at most, and `Infinity` for a rule without an end.
 - An invalid date finds nothing: `next("not a date")` is `null`.
 
@@ -113,9 +113,10 @@ const workdays = yuga.recurrence(
 
 workdays.all(3); // Jan 1, 2 and 3 at 09:00
 workdays.previous("2024-01-08"); // Friday Jan 5 at 09:00
-workdays.includes("2024-01-06 09:00"); // false, a Saturday
+workdays.contains("2024-01-06 09:00"); // false, a Saturday
+workdays.contains("2024-01-05 17:30", "day"); // true, Friday has an occurrence
 
-for (const date of workdays.occurrences("2024-03-01")) {
+for (const date of workdays.iterate("2024-03-01")) {
   if (date.isAfter("2024-03-08")) break;
 }
 ```
@@ -192,7 +193,7 @@ The same query on the same rule always stops at the same place. Occurrences end 
 Text or options it can't read make an "Invalid Recurrence", the same as an invalid date. Nothing throws:
 
 - `isValid()` is `false`, `toString()` is `"Invalid Recurrence"` and `toJSON()` is `null`.
-- Queries find nothing: `next()` and `previous()` are `null`, `all()`, `between()` and iterating are empty, `includes()` is `false` and `count()` is 0.
+- Queries find nothing: `next()` and `previous()` are `null`, `all()`, `between()` and iterating are empty, `contains()` is `false` and `count()` is 0.
 - `with`, `tz` and `locale(preset)` return it, still invalid.
 
 Unknown lines (`BEGIN:VEVENT`) and parts, values out of range (`BYHOUR=25`), both `COUNT` and `UNTIL`, a second `RRULE`, an nth weekday with `BYWEEKNO`, `VALUE=PERIOD` and RFC 7529's `RSCALE` and `SKIP` make an invalid rule.
