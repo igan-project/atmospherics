@@ -18,8 +18,6 @@ A locale gives:
 - the first day of the week, from `Intl.Locale#getWeekInfo` (see [Requirements](/start/install/#requirements));
 - the first week of the year.
 
-At most 512 locales are built out of `Intl`. A tag can come from user input, and every valid tag is a locale, so the list has a limit: a new tag past it is unknown, the same as an invalid one. Locales you register yourself aren't limited.
-
 ## The global locale
 
 `yuga.locale(name)` sets the locale of every new instance and returns its name. `instance.locale(name)` returns a copy in another locale.
@@ -62,6 +60,20 @@ yuga.extend(localizedFormat);
 yuga("2024-05-15").locale("de").format("LL"); // "15. Mai 2024"
 yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
 ```
+
+## The limit of 512
+
+At most 512 locales are built out of `Intl` per page or process. A tag can come from user input, and every valid tag is a locale, so without a limit a stream of tags would use memory without end.
+
+Past it, a new tag is unknown, the same as an invalid one: `yuga.locale(tag)` keeps the current global locale, and `instance.locale(tag)` keeps the instance's. Locales you register yourself aren't counted or limited, and a locale already built always resolves.
+
+In development (when `process.env.NODE_ENV` isn't `"production"`), the first tag refused logs a `console.warn`, once per process:
+
+```text
+yugajs: 512 locales were already built out of Intl, so "xx-yy" is unknown and the locale stays as it was. Register the locales you need with yuga.locale(name, object).
+```
+
+Production bundles drop the warning, and it has no option to turn it off. To fix it, register the locales you need with an object (see [Your own locale](#your-own-locale)), or validate the tags from users against a list you support before you pass them in.
 
 ## Calendars
 
