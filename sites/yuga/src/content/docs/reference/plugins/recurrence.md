@@ -51,7 +51,7 @@ With `strict` set to `true` these are an invalid rule, where reading leniently a
 - `UNTIL` that isn't in the form of `DTSTART`: a date with a date-time start, a date-time with a date start, not in UTC when the start is in UTC or has a `TZID`, in UTC when the start is floating.
 - `BYWEEKNO` with a frequency other than `YEARLY`, `BYYEARDAY` with `DAILY`, `WEEKLY` or `MONTHLY`, `BYMONTHDAY` with `WEEKLY`, an nth weekday (`1MO`) with a frequency other than `MONTHLY` or `YEARLY`, and `BYSETPOS` with no other `BY` part. These apply to [options](#options) too.
 - A rule part twice, an empty part, a `=` inside a part, a `+` in `BYMONTH`, `BYHOUR`, `BYMINUTE` or `BYSECOND`, whitespace in a line.
-- No `DTSTART` (and no `start`), a second `DTSTART`, a `TZID` on a UTC time or on a date, a `VALUE` that isn't the form of its value (`VALUE=DATE` on a date-time), `X-YUGA-` lines twice or with whitespace.
+- No `DTSTART` (and no `start`), a second `DTSTART`, a `TZID` on a UTC time or on a date, a `VALUE` that isn't the form of its value (`VALUE=DATE` on a date-time, a date without `VALUE=DATE`), `X-YUGA-` lines twice or with whitespace.
 - A date that doesn't exist (`20240230`, hour 25), where reading leniently rolls it over. A leap second (60) is read as the next minute, the same as leniently.
 - A `DURATION` that isn't RFC 5545's (`P1W2D`, `PT1H30S`), and an `X-YUGA-INCLUDE-START` that isn't `TRUE` or `FALSE`.
 
