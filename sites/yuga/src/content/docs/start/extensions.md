@@ -12,13 +12,12 @@ Core is small on purpose. Everything else is one import each, so an app only shi
 import { relativeTime } from "yugajs/extension/relative-time";
 import { duration } from "yugajs/plugin/duration";
 
-yuga.extend(relativeTime);
-yuga.plug(duration);
+yuga.extend(relativeTime).plug(duration);
 
 yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
 ```
 
-Install them once, at the entry of your app. Installing one again does nothing, and a config given the second time is ignored. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds. Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/#plugins) maps each Day.js plugin to its yuga one.
+`extend` and `plug` return `yuga`, so installs chain: `yuga.extend(relativeTime).plug(duration)`. Install them once, at the entry of your app. Installing one again does nothing, and a config given the second time is ignored. An extension is imported from `yugajs/extension/<name>` and a plugin from `yugajs/plugin/<name>`; each name below links to its page in the API reference: how it's installed, an example, and everything it adds. Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/#plugins) maps each Day.js plugin to its yuga one.
 
 ## Parsing
 
@@ -60,6 +59,8 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`plural-get-set`](/reference/extensions/plural-get-set/) | `years()`, `months()`, `days()`, … |
 | [`locale-data`](/reference/extensions/locale-data/) | `instance.localeData()` |
 | [`chronology`](/reference/extensions/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
+| [`custom-chronology`](/reference/extensions/custom-chronology/) | Your own calendars: a fiscal 4-4-5 calendar, a historical one |
+| [`subscribable`](/reference/extensions/subscribable/) | `subscribe()`: be called with every instance a method makes from an instance |
 
 ## Plugins
 
@@ -74,4 +75,5 @@ Install them once, at the entry of your app. Installing one again does nothing, 
 | [`parse-zone`](/reference/plugins/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |
 | [`interval`](/reference/plugins/interval/) | `yuga.interval`, the time between two moments |
 | [`recurrence`](/reference/plugins/recurrence/) | `yuga.recurrence`, RFC 5545 recurrence rules |
+| [`observable`](/reference/plugins/observable/) | `yuga.every`, `rule.observe()`: time as a source to subscribe to |
 

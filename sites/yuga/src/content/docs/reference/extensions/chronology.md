@@ -20,7 +20,7 @@ day.locale("he").format("D MMMM YYYY"); // "7 אייר 5784", still Hebrew
 yuga("2024-05-15").locale("fa-u-ca-persian").format("D MMMM YYYY"); // "26 اردیبهشت 1403"
 ```
 
-The calendars are `Temporal`'s: Persian, Islamic (`islamic-umalqura`, `islamic-civil`, `islamic-tbla`), Hebrew, Chinese, Dangi, Japanese, Buddhist, ROC, Coptic, Ethiopic and Indian, with no tables of their own. Most are computed by yuga rather than with a `Temporal` date on every call, which is faster. Where WebKit's `Temporal` disagrees with V8's and SpiderMonkey's (some Hebrew, Islamic and Persian years), yuga gives their dates in every browser.
+The calendars are `Temporal`'s (for your own, such as a fiscal 4-4-5 calendar, see [`custom-chronology`](/reference/extensions/custom-chronology/)): Persian, Islamic (`islamic-umalqura`, `islamic-civil`, `islamic-tbla`), Hebrew, Chinese, Dangi, Japanese, Buddhist, ROC, Coptic, Ethiopic and Indian, with no tables of their own. Most are computed by yuga rather than with a `Temporal` date on every call, which is faster. Where WebKit's `Temporal` disagrees with V8's and SpiderMonkey's (some Hebrew, Islamic and Persian years), yuga gives their dates in every browser.
 
 ## Adds
 
@@ -96,6 +96,7 @@ These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek(
 
 - A parsed `YY` is a year of the ISO century: `"03"` is the year 2003 of the calendar. Use `YYYY`.
 - Month names of another calendar aren't parsed (`"26 اردیبهشت 1403"`): use numbers.
+- `set("date", …)` in the earliest month of the range is valid wherever the result is within the range, in every calendar.
 - `diff(…, "year")` is the calendar's months over 12, and `{ exact: true }` counts ISO months.
 - At the ends of the range of dates (±8.64e15 ms) `Temporal` has no date past them, so an `add` or `startOf` that would leave it is invalid, in every calendar. Where `Intl` can't write a Chinese date there (V8's, at the last one), `MMM` and `MMMM` are the month's number and `N` and `NNNN` are empty.
 - Not `calendar()`: that is the [`calendar`](/reference/extensions/calendar/) extension's "Tomorrow at 2:05 PM". Both can be installed.

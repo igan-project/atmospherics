@@ -118,11 +118,17 @@ Every registered locale by name (`Ls` is Day.js's name for it), and the built-in
 ### `yuga.extend()` and `yuga.plug()`
 
 ```ts nocheck
-yuga.extend(extension: Extension, config?): void
-yuga.plug(plugin: Plugin, config?): void
+yuga.extend(extension: Extension, config?): Factory
+yuga.plug(plugin: Plugin, config?): Factory
 ```
 
 Installs an [extension](/start/extensions/) or a [plugin](/start/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app: installing one again does nothing, and a config given the second time is ignored.
+
+Both return `yuga`, so installs chain, and an install that does nothing (already installed, or not a function) still returns it:
+
+```ts nocheck
+yuga.extend(relativeTime).extend(weeks).plug(duration);
+```
 
 ### `defineExtension()` and `definePlugin()`
 
