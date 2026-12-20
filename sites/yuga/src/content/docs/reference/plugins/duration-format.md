@@ -44,6 +44,7 @@ yuga.duration(0).toLocaleString({ secondsDisplay: "always" }); // "0 sec"
 - An invalid duration, or one too long for `Intl`, is the locale's `invalidDate`.
 - A locale `Intl` has no data for, such as a custom one, is English.
 - The microseconds and nanoseconds of a `Temporal.Duration` are kept as a fraction of its milliseconds: `{ microseconds: 1500 }` is "1 ms, 500 μs".
+- A fraction of a millisecond is split into whole microseconds and nanoseconds: `yuga.duration(8572678.37).toLocaleString({ style: "long" })` ends in "678 milliseconds, 370 microseconds".
 
 ### `format()`
 
@@ -105,7 +106,7 @@ The settings, as the last argument or instead of the template:
 - A year is 365 days and a month 365 / 12 days, the same as everywhere in `duration`. moment's are 365.2425 and 30.436875 days.
 - `_` is `Intl`'s short name, `"hr"` rather than `"hrs"`.
 - The settings of its own number formatter (`useToLocaleString`, `groupingSeparator`, `decimalSeparator`, `grouping`) aren't there, the locale's are used.
-- An invalid duration is a zero one.
+- An invalid duration is a zero one, and an empty string with `trim: "final"` and a `minValue`, in every rounding mode.
 - Where moment-duration-format is wrong, yuga isn't: a padded number isn't grouped (`"0015"`, not `"0,015"`), the decimals are cut or rounded exactly (4.355 hours with 2 decimals is `"4.35"`), the last unit is cut and not rounded by default, `trim` looks at the printed value, milliseconds carry into seconds, a setting that is `undefined` isn't set, and every `__` and `_` of a text is a name.
 
 ### Requirements

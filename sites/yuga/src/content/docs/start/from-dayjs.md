@@ -76,6 +76,7 @@ The ones you're most likely to meet:
 - `diff` with an invalid instance is `NaN` in every unit. Day.js gives `0` for months, quarters and years.
 - In the hour repeated when clocks go back, `startOf` and the setters keep the instance's offset, the same as Moment.js and Temporal.
 - `yuga.tz.setDefault(zone)` is the time zone of every new instance, not just of `yuga.tz`.
+- The system's time zone is read once. A change of `process.env.TZ` at runtime isn't followed, where Day.js follows it.
 - `isToday()` and its siblings compare with today in the instance's time zone, not the system's.
 - Month and weekday names come from `Intl`, not Day.js's locale files.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".

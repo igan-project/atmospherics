@@ -77,7 +77,7 @@ The options of `yuga.recurrence(options)`, RFC 5545's parts in camel case. A lis
 | `start` | `Parsable` | `DTSTART`, the first occurrence if it matches the rule. It sets the time zone and the locale of the occurrences, and the parts the rule leaves out, such as the time. Read to the second, now by default. |
 | `interval` | `number` | Every how many periods: `2` with `"weekly"` is every other week. 1 by default. |
 | `count` | `number` | How many occurrences the rule has. |
-| `until` | `Parsable` | The last moment an occurrence can be at, included. A rule can't have both `count` and `until`. |
+| `until` | `Parsable` | The last moment an occurrence can be at, included. A rule can't have both `count` and `until`. A string is read in the rule's time zone, see [Time zones](#time-zones). |
 | `byMonth` | `number[]` | The months, 1 to 12. |
 | `byWeekNo` | `number[]` | The weeks of the year, 1 to 53, and -1 is the last. Weeks start on `weekStart`, and the first one has at least 4 days of the year: ISO weeks with `"MO"`. |
 | `byYearDay` | `number[]` | The days of the year, 1 to 366, and -1 is the last. |
@@ -88,15 +88,16 @@ The options of `yuga.recurrence(options)`, RFC 5545's parts in camel case. A lis
 | `bySecond` | `number[]` | The seconds, 0 to 59. |
 | `bySetPos` | `number[]` | The occurrences to keep in each period once the other parts apply: 1 is the first, -1 the last. |
 | `weekStart` | `RecurrenceWeekday` | The first day of the week, `"MO"` by default: RFC 5545's, not the locale's. |
-| `dates` | `Parsable[]` | `RDATE`, dates added to the rule's. |
-| `except` | `Parsable[]` | `EXDATE`, dates removed from the rule's, at the same moment. |
+| `dates` | `Parsable[]` | `RDATE`, dates added to the rule's. A string is read in the rule's time zone. |
+| `except` | `Parsable[]` | `EXDATE`, dates removed from the rule's, at the same moment. A string is read in the rule's time zone. |
 | `includeStart` | `boolean` | The start is an occurrence even when it doesn't match the rule, and counts toward `count`. |
+| `duration` | `number \| string \| Duration` | How long each occurrence lasts: milliseconds, an ISO 8601 string such as `"PT1H"`, or a [duration](/reference/plugins/duration/). See [Duration](#duration). |
 | `allDay` | `boolean` | `VALUE=DATE`: every date is its start of day, and `toString` writes them without a time. An occurrence lasts one calendar day unless `duration` is set (`contains`, and `intervals` with the interval plugin). |
 | `maxIterations` | `number` | See [Limits](#limits). 10,000 by default. |
 | `maxCandidates` | `number` | See [Limits](#limits). 1,000,000 by default. |
 | `maxOccurrences` | `number` | See [Limits](#limits). 100,000 by default. |
 
-RFC 5545 has no part for `includeStart` or the limits, so `toString` leaves them out.
+RFC 5545 has no part for the limits, so `toString` leaves them out. `includeStart` is written as an experimental `X-YUGA-INCLUDE-START:TRUE` line, which other readers skip, and `yuga.recurrence(text)` reads back, so a rule's own text keeps its start as an occurrence.
 
 A literal out of range is a type error: `byMonth` (1 to 12, `yuga.RecurrenceMonth`), `byHour` (0 to 23, `yuga.RecurrenceHour`), `byMinute` and `bySecond` (0 to 59, `yuga.RecurrenceSixty`), and the `weekday` of a `byDay` object (a `yuga.Weekday`, 0 to 6). Any `number` (a variable, a computed value) still type-checks, and a value out of range makes an [invalid rule](#invalid-rules) when it runs. `yuga.RecurrenceOptions` and `yuga.RecurrenceDay` take type parameters for these, `number` by default.
 
@@ -114,6 +115,10 @@ all(limit?: number): Yuga[]
 iterate(from?: Parsable): Generator<Yuga>
 [Symbol.iterator](): Generator<Yuga>
 contains(date: Parsable, unit?: Unit | "isoWeek"): boolean
+intervals(from: Parsable, to: Parsable, inclusive?: boolean): Interval[]
+intervals(range: Interval, inclusive?: boolean): Interval[]
+conflicts(other: Recurrence): RecurrenceConflict
+conflicts(rules: Recurrence[]): RecurrenceConflict[]
 count(): number
 isValid(): boolean
 ```
@@ -121,7 +126,8 @@ isValid(): boolean
 - `next` is the first occurrence after a date and `previous` the last one before it, now by default, `null` when there's none. With `inclusive`, an occurrence at the date itself counts, and at either date for `between`.
 - `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maxOccurrences`.
 - `iterate` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
-- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a `duration` an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it. An all-day occurrence without a `duration` lasts one calendar day (RFC 5545), so any moment of that day is in the rule. `contains` answers by the rule itself (`count`, `until`, `dates` and `except`): it isn't cut at `maxOccurrences` the way `all()` is, a daily rule with `count: 150000` contains its 120,000th day.
+- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a [`duration`](#duration) an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it. An all-day occurrence without a `duration` lasts one calendar day (RFC 5545), so any moment of that day is in the rule. `contains` answers by the rule itself (`count`, `until`, `dates` and `except`): it isn't cut at `maxOccurrences` the way `all()` is, a daily rule with `count: 150000` contains its 120,000th day.
+- `intervals` and `conflicts` are described in [Duration](#duration) and [Conflicts](#conflicts). `between` also takes an [interval](/reference/plugins/interval/) as the range, half-open like its `contains`.
 - `count` is the number of occurrences, `maxOccurrences` at most, and `Infinity` for a rule without an end.
 - An invalid date finds nothing: `next("not a date")` is `null`.
 
@@ -140,6 +146,72 @@ for (const date of workdays.iterate("2024-03-01")) {
   if (date.isAfter("2024-03-08")) break;
 }
 ```
+
+## Duration
+
+A rule with a `duration` has occurrences that last. Each is a window, `[start, start + duration)`, and `rule.duration` is the duration (a [`Duration`](/reference/plugins/duration/) when that plugin is installed, an ISO 8601 string otherwise, `null` when unset).
+
+```ts
+const standup = yuga.recurrence(
+  { freq: "daily", byDay: ["MO", "TU", "WE", "TH", "FR"], duration: "PT30M" },
+  "2024-01-01 09:00"
+);
+
+standup.duration?.toISOString(); // "PT30M"
+standup.contains("2024-01-01 09:10"); // true, inside the 09:00 window
+standup.contains("2024-01-01 09:40"); // false
+standup.toString(); // "DTSTART:20240101T090000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR\nDURATION:PT30M"
+```
+
+- `toString()` writes a `DURATION` line and `yuga.recurrence()` reads it back.
+- Days and weeks are calendar days, as in RFC 5545: a day across a DST change lasts 23 or 25 hours. The rest is exact time. A duration of milliseconds or of hours is exact time.
+- A duration RFC 5545 can't write makes an [invalid rule](#invalid-rules): a fraction of a second or of a day, years or months, parts of opposite signs, and a negative duration.
+- With a duration, `contains(date, unit)` is also true for an occurrence that overlaps the unit without starting in it: a 23:00 occurrence of two hours is on the next day too.
+- An all-day rule without a `duration` lasts one calendar day, in the rule's time zone, so `rule.contains(date)` is true for any moment of its days. An explicit `duration` wins.
+
+With the [`interval`](/reference/plugins/interval/) plugin installed too, in either order, `intervals(from, to)` is the occurrences in a range as intervals of the rule's duration, and an all-day rule's are whole days. `between` and `intervals` take an `Interval` as the range.
+
+```ts
+const rule = yuga.recurrence({ freq: "daily", duration: "PT2H" }, "2024-01-01 23:00");
+
+rule.intervals("2024-01-02 00:30", "2024-01-02 01:00").map((i) => i.format("MM-DD HH:mm")); // ["01-01 23:00 – 01-02 01:00"]
+rule.between("2024-01-02 00:30", "2024-01-02 01:00").length; // 0
+```
+
+- `intervals` takes the occurrences that overlap the range, so one that started before it counts, and one that only touches it doesn't (`inclusive` counts it). `between` takes the ones that start in it. It's `maxOccurrences` at most, and none without a `duration` or for a range it can't read.
+
+## Conflicts
+
+`rule.conflicts(other)` tells whether two rules share an instant. With a `duration` on the rules, it's whether their windows overlap, and a window that ends where the other starts doesn't.
+
+```ts nocheck
+conflicts(other: Recurrence): { conflict: boolean; decided: boolean; at: Yuga | null; method: "calculated" | "generated" }
+```
+
+```ts
+const standup = yuga.recurrence({ freq: "daily", duration: "PT30M" }, "2024-01-01 09:00");
+const review = yuga.recurrence({ freq: "weekly", byDay: "WE", duration: "PT1H" }, "2024-01-03 09:15");
+const lunch = yuga.recurrence({ freq: "daily" }, "2024-01-01 12:00");
+
+standup.conflicts(review).conflict; // true
+standup.conflicts(review).at?.format("YYYY-MM-DD HH:mm"); // "2024-01-03 09:15"
+standup.conflicts(lunch); // { conflict: false, decided: true, at: null, method: "calculated" }
+
+const pairs = yuga.recurrence.conflicts([standup, review, lunch]);
+
+pairs.length; // 1, standup and review
+pairs[0].a === standup; // true
+```
+
+- `at` is the first shared instant, or the start of the first overlap when the rules have a `duration`. It's `null` without a conflict.
+- It works out the answer from the rules' parts, without listing their occurrences (`method: "calculated"`), so it's fast whatever the `count`, and `decided` is `true` even for rules without an end. This covers every frequency and `INTERVAL`, the `BY` parts (`BYSETPOS` too), `until`, any `count`, `includeStart`, all-day rules, `dates`, `except`, durations and time zones.
+- A calculation that needs too much, such as a cycle of over 3,200 years without a conflict, gives up with `decided: false`, so a call can't hang. `conflict` is then `false`, but the rules may still conflict later.
+- Small finite rules (up to 32 occurrences), hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](#limits). A calculation ignores `maxOccurrences` and `maxIterations`.
+- An invalid rule, or a value that isn't a rule, is `{ conflict: false, decided: false, at: null, method: "generated" }`.
+
+`rule.conflicts(rules)` takes a list and returns an array of results in its order, `results[i]` being `rule.conflicts(rules[i])`.
+
+`yuga.recurrence.conflicts(rules)` checks every pair of a list. It returns `{ a, b, conflict, decided, at, method }` for each pair that conflicts or isn't decided, in the order of the list, and leaves out the pairs decided not to conflict. It's faster than calling `conflicts` on each pair, and a list of over 100,000 rules gives no results.
 
 ### Change
 
@@ -185,7 +257,8 @@ Rules expand in wall-clock time, the same as rrule.js, so a weekly 09:00 rule st
 - A start in a time the time zone skips moves forward, 02:30 to 03:30, and the whole series with it.
 - A start at the later of a repeated time keeps its offset. `toString`'s `DTSTART;TZID=` has no offset, so read back it's the earlier one.
 - `bySetPos` picks among the times that exist.
-- An all-day rule's dates are their start of day, later where the time zone skips midnight. RFC 5545 has no `TZID` on a date, so `toString` writes the time zone of the days as an `X-YUGA-TZID:` line, and `yuga.recurrence` reads it back. The earlier `DTSTART;VALUE=DATE;TZID=` is still read, but not with `strict`; with both, the `TZID` wins, and `strict` rejects the rule. On a rule that isn't all-day the `X-YUGA-TZID` line is left out, as other `X-` lines are. A floating all-day rule is the standard `DTSTART;VALUE=DATE:`.
+- A string in `dates`, `except` and `until` is read in the rule's time zone, the start's, as RFC 5545 reads `RDATE`, `EXDATE` and `UNTIL`, not in the system's. An instance, `Date`, number or string with an offset keeps its moment.
+- An all-day rule's dates are their start of day, later where the time zone skips midnight, and an all-day occurrence ends at the start of the next day, whatever the clocks did. RFC 5545 has no `TZID` on a date, so `toString` writes the time zone of the days as an `X-YUGA-TZID:` line, and `yuga.recurrence` reads it back. The earlier `DTSTART;VALUE=DATE;TZID=` is still read, but not with `strict`; with both, the `TZID` wins, and `strict` rejects the rule. On a rule that isn't all-day the `X-YUGA-TZID` line is left out, as other `X-` lines are. A floating all-day rule is the standard `DTSTART;VALUE=DATE:`.
 
 ```ts
 const fallBack = yuga.tz("2024-11-03 00:30", "America/New_York");

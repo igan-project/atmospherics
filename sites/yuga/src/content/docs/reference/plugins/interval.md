@@ -82,6 +82,7 @@ isEmpty(): boolean
 
 - `length` is `end.diff(start, unit, float)`, and `duration()` the length as a duration of milliseconds, so it adds back exactly.
 - `count` is the number of units the interval touches, milliseconds by default. January 31st up to February 1st is 1 month, since it ends before February.
+- Hours are wall-clock hours, in zones with a change off the hour too (Chatham, Lord Howe): the second pass of a repeated hour counts again, as in New York.
 - An interval is valid when both ends are and the start isn't after the end. An empty one, whose start and end are the same moment, is valid. `length` and `count` are `NaN` when it's invalid.
 
 ### Compare
@@ -192,6 +193,23 @@ console.log(call); // Interval<2024-05-15T10:00:00.000+00:00/2024-05-15T12:30:00
 - `console.log` and `util.inspect` print an interval readably in Node.js, Deno and Bun, as both ends with their offsets and the time zone in `Interval<…>`.
 - `format` formats both ends and joins them with the separator, `" – "` by default.
 - `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
+
+## Recurrence rules
+
+With the [`recurrence`](/reference/plugins/recurrence/) plugin installed too, in either order, a rule has `intervals()` for its occurrences in a range as intervals of the rule's `duration`, and `between()` and `intervals()` take an `Interval` as the range.
+
+```ts
+import { recurrence } from "yugajs/plugin/recurrence";
+
+yuga.plug(recurrence);
+
+const standup = yuga.recurrence({ freq: "daily", duration: "PT30M" }, "2024-01-01 09:00");
+
+standup.intervals("2024-01-01", "2024-01-04").map((i) => i.format("DD HH:mm")); // ["01 09:00 – 01 09:30", "02 09:00 – 02 09:30", "03 09:00 – 03 09:30"]
+standup.intervals(yuga.interval("2024-01-02", "2024-01-03")).length; // 1
+```
+
+An all-day rule without a `duration` gives day-long intervals, in the rule's time zone, and one on a day whose midnight the time zone skips ends at the start of the next day. See [Duration](/reference/plugins/recurrence/#duration).
 
 ## Differences from Luxon
 

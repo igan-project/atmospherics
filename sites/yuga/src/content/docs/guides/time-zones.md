@@ -52,6 +52,12 @@ The [`is-dst`](/reference/extensions/is-dst/) extension checks if an instance is
 
 `yuga.tz.setDefault(zone)` is the time zone of every new instance that doesn't name one. `yuga.tz.guess()` is the system's time zone.
 
+## The system time zone is read once
+
+yuga reads the system's time zone the first time it needs it, and doesn't follow a later change of `process.env.TZ` (Day.js and Luxon do). Set `TZ` before the process starts, or use `tz(zone)` for a time zone that changes. After a change at runtime, results can mix the old and the new zone: `toString()` and the `Date` fallbacks for parsing a non-ISO local string still read the live zone.
+
+A system time zone `Temporal` doesn't know (a malformed `TZ`) or reads differently from `Date` (`EST5`, which `Temporal` reads as UTC) has its offsets read from `Date`, so fields, `startOf`, `endOf`, `diff` and `offsetName()` follow the offset `Date` has at the instant, with daylight saving time. `offsetName()` is then the name of the offset, `GMT-4`, since `Date` has no zone names. Where a result is built with `Temporal` (`preciseDiff`, and the recurrence, shift and interval plugins), the offset of the instant is used as a fixed time zone, so it's right when both instants share an offset and can differ from a named zone across a change of clocks.
+
 ## Fast in every time zone
 
-yuga reads the system's time zone and UTC off `Date`, and caches the offsets of other time zones between their transitions, so it doesn't build an `Intl` formatter or a `Temporal` value on each call. See [Performance and size](/about/performance/).
+yuga reads UTC off `Date`, and caches the offsets of the system's time zone and of the others between their transitions, so it doesn't build an `Intl` formatter or a `Temporal` value on each call. See [Performance and size](/about/performance/).

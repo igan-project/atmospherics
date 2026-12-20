@@ -208,6 +208,7 @@ Adds or subtracts an amount of a unit, milliseconds by default.
 - Years, quarters and months move the wall clock and clamp to the end of the month.
 - Weeks and days move the wall clock by whole days, keeping the time of day across DST.
 - Hours, minutes, seconds and milliseconds are absolute time.
+- An invalid instance returns itself, as `set` does.
 
 ```ts
 yuga("2024-01-31").add(1, "month"); // 2024-02-29
