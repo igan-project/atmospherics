@@ -50,7 +50,7 @@ What an extension asks `Intl` for (localized templates, relative time, time rang
 
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
-A partial object over a name changes only what it has. The locale of that name, registered or built from `Intl`, is the base, and its names stay as they were:
+A partial object over a name changes only what it has. The locale of that name, registered or built from `Intl`, is the base, and its names stay as they were. Its `name` is ignored (the name is the key), only a plain object merges (a `Map`, a `Date` or a class instance registers nothing), and a non-configurable property copied from a frozen custom locale stays non-configurable. An object that throws registers nothing:
 
 ```ts nocheck
 yuga.locale("fr", { weekStart: 0 });
