@@ -60,7 +60,7 @@ yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.517…
 
 ### Calendars
 
-Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole Day.js API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
+Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole yuga API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
 
 ```ts
 import { chronology } from "yugajs/extension/chronology";
