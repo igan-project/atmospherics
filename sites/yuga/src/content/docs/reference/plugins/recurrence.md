@@ -101,7 +101,7 @@ isValid(): boolean
 - `next` is the first occurrence after a date and `previous` the last one before it, now by default, `null` when there's none. With `inclusive`, an occurrence at the date itself counts, and at either date for `between`.
 - `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maxOccurrences`.
 - `iterate` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
-- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. An occurrence's duration doesn't count, only its start.
+- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a `duration` an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it.
 - `count` is the number of occurrences, `maxOccurrences` at most, and `Infinity` for a rule without an end.
 - An invalid date finds nothing: `next("not a date")` is `null`.
 
