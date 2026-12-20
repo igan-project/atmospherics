@@ -60,7 +60,7 @@ yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.517…
 
 ### Calendars
 
-Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole Day.js API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
+Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole yuga API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
 
 ```ts
 import { chronology } from "yugajs/extension/chronology";
@@ -103,7 +103,7 @@ yuga.preciseDiff(yuga("2024-01-01"), yuga("2025-03-04")); // "1 year 2 months 3 
 
 See the [`duration`](/reference/plugins/duration/) plugin.
 
-### The Day.js API
+### Moving from Day.js
 
 Moving from Day.js or Moment.js takes some work, but far less than moving to Temporal. You swap the import and the `dayjs` calls, delete the locale imports, and install the extension that replaces each plugin. Your own Day.js plugins need porting, and a few edge cases behave differently on purpose. The methods, format tokens and units stay the same, so past the rename most call sites are left as they are. Moving to Temporal means rewriting every one of them. See [Migrate from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
 
