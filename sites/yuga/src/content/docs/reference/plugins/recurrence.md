@@ -51,7 +51,7 @@ With `strict` set to `true` these are an invalid rule, where reading leniently a
 - `UNTIL` that isn't in the form of `DTSTART`: a date with a date-time start, a date-time with a date start, not in UTC when the start is in UTC or has a `TZID`, in UTC when the start is floating.
 - `BYWEEKNO` with a frequency other than `YEARLY`, `BYYEARDAY` with `DAILY`, `WEEKLY` or `MONTHLY`, `BYMONTHDAY` with `WEEKLY`, an nth weekday (`1MO`) with a frequency other than `MONTHLY` or `YEARLY`, and `BYSETPOS` with no other `BY` part. These apply to [options](#options) too.
 - A rule part twice, an empty part, a `=` inside a part, a `+` in `BYMONTH`, `BYHOUR`, `BYMINUTE` or `BYSECOND`, whitespace in a line.
-- No `DTSTART` (and no `start`), a second `DTSTART`, a `TZID` on a UTC time or on a date, a `VALUE` that isn't the form of its value (`VALUE=DATE` on a date-time, a date without `VALUE=DATE`), `X-YUGA-` lines twice or with whitespace.
+- No `DTSTART` (and no `start`), a second `DTSTART`, a `TZID` on a UTC time or on a date, a `VALUE` that isn't the form of its value (`VALUE=DATE` on a date-time, a date without `VALUE=DATE`), `X-YUGA-` lines twice, with whitespace, or `X-YUGA-TZID` on a rule that isn't all-day.
 - A date that doesn't exist (`20240230`, hour 25), where reading leniently rolls it over. A leap second (60) is read as the next minute, the same as leniently.
 - A `DURATION` that isn't RFC 5545's (`P1W2D`, `PT1H30S`), and an `X-YUGA-INCLUDE-START` that isn't `TRUE` or `FALSE`.
 
@@ -184,7 +184,7 @@ Rules expand in wall-clock time, the same as rrule.js, so a weekly 09:00 rule st
 - A start in a time the time zone skips moves forward, 02:30 to 03:30, and the whole series with it.
 - A start at the later of a repeated time keeps its offset. `toString`'s `DTSTART;TZID=` has no offset, so read back it's the earlier one.
 - `bySetPos` picks among the times that exist.
-- An all-day rule's dates are their start of day, later where the time zone skips midnight. RFC 5545 has no `TZID` on a date, so `toString` writes the time zone of the days as an `X-YUGA-TZID:` line, and `yuga.recurrence` reads it back. The earlier `DTSTART;VALUE=DATE;TZID=` is still read, but not with `strict`. A floating all-day rule is the standard `DTSTART;VALUE=DATE:`.
+- An all-day rule's dates are their start of day, later where the time zone skips midnight. RFC 5545 has no `TZID` on a date, so `toString` writes the time zone of the days as an `X-YUGA-TZID:` line, and `yuga.recurrence` reads it back. The earlier `DTSTART;VALUE=DATE;TZID=` is still read, but not with `strict`; with both, the `TZID` wins, and `strict` rejects the rule. On a rule that isn't all-day the `X-YUGA-TZID` line is left out, as other `X-` lines are. A floating all-day rule is the standard `DTSTART;VALUE=DATE:`.
 
 ```ts
 const fallBack = yuga.tz("2024-11-03 00:30", "America/New_York");
