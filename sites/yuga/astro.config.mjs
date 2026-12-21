@@ -1,5 +1,6 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
+import starlightLlmsTxt from "starlight-llms-txt";
 
 // NOTE: The API reference is written by hand (src/content/docs/reference/): core, then a group of
 // extensions and one of plugins, each listed by file name.
@@ -32,13 +33,30 @@ export default defineConfig({
     starlight({
       title: "yuga",
       description:
-        "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in.",
+        "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in.",
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
         { tag: "meta", attrs: { name: "theme-color", content: "#000000" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+        // NOTE: Cloudflare Web Analytics: page views without cookies. The token names the site, it isn't secret.
+        {
+          tag: "script",
+          attrs: {
+            type: "module",
+            src: "https://static.cloudflareinsights.com/beacon.min.js",
+            "data-cf-beacon": '{"token": "5cc24af006c94bd8b1e5c0c72e286113"}',
+          },
+        },
+      ],
+      // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
+      plugins: [
+        starlightLlmsTxt({
+          projectName: "yuga",
+          description:
+            "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in.",
+        }),
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
@@ -94,6 +112,7 @@ export default defineConfig({
             "guides/locales",
             "guides/time-zones",
             "guides/temporal",
+            "guides/temporal-cheat-sheet",
           ],
         },
         reference,

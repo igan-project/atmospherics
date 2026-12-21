@@ -3,7 +3,7 @@ title: chronology
 description: Instances in the Hebrew, Islamic, Persian, Chinese, Japanese and every other calendar Temporal has.
 ---
 
-Imported from `yugajs/extension/chronology`. Puts an instance in another calendar, its chronology, with the whole Day.js API in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here.
+Imported from `yugajs/extension/chronology`. Puts an instance in another calendar, its chronology, with the whole yuga API in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here.
 
 ```ts
 import { chronology } from "yugajs/extension/chronology";
