@@ -4,7 +4,12 @@ import { docsLoader } from "@astrojs/starlight/loaders";
 import { docsSchema } from "@astrojs/starlight/schema";
 
 const repository = "https://github.com/igan-project/yuga";
-const changelog = "https://raw.githubusercontent.com/igan-project/yuga/main/CHANGELOG.md";
+// NOTE: The library moved into `packages/yugajs`; the root path is tried after it so the build works
+// on either side of that move.
+const changelogs = [
+  "https://raw.githubusercontent.com/igan-project/yuga/main/packages/yugajs/CHANGELOG.md",
+  "https://raw.githubusercontent.com/igan-project/yuga/main/CHANGELOG.md",
+];
 
 /**
  * yuga's changelog as a docs page (`/about/changelog/`), fetched from GitHub on every build so it's
@@ -17,9 +22,15 @@ const changelog = "https://raw.githubusercontent.com/igan-project/yuga/main/CHAN
 const changelogLoader = (): Loader => ({
   name: "yuga-changelog",
   load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
-    const response = await fetch(changelog);
+    let response: Response | null = null;
 
-    if (!response.ok) throw new Error(`Fetching yuga's changelog failed: ${response.status} ${changelog}`);
+    for (const changelog of changelogs) {
+      response = await fetch(changelog);
+
+      if (response.ok) break;
+    }
+
+    if (!response?.ok) throw new Error(`Fetching yuga's changelog failed: ${response?.status} ${changelogs.join(", ")}`);
 
     const body = (await response.text())
       .replace(/^# .*\n+/, "")
