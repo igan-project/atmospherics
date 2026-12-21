@@ -25,6 +25,7 @@ The built-in `isLeapYear` addon is this, with a check for other calendars:
 
 ```ts
 import { defineAddon, type yuga } from "yugajs";
+import type {} from "yugajs/declarations/internal";
 
 export const isLeapYear = defineAddon<undefined, "isLeapYear">((_, Class) => {
   Class.prototype.isLeapYear = function (this: yuga.Yuga): boolean {
@@ -35,7 +36,19 @@ export const isLeapYear = defineAddon<undefined, "isLeapYear">((_, Class) => {
 });
 ```
 
-`this.y` is the year in the instance's time zone, and is `NaN` for an invalid instance, where `isLeapYear()` is `false`. An addon never throws: an invalid instance, an unknown unit or a bad config gives an invalid instance, `NaN`, `false`, `[]` or `null`.
+`this.y` is the year in the instance's time zone, and is `NaN` for an invalid instance, where `isLeapYear()` is `false`. The import at the top is explained in [Internals](#internals). An addon never throws: an invalid instance, an unknown unit or a bad config gives an invalid instance, `NaN`, `false`, `[]` or `null`.
+
+## Internals
+
+Instances don't show their internals in the types. The short getters (`y`, `M`, `D`, `h`, `m`, `s`, `ms`, `d`, `q` and `w`, fast reads of the fields) and the `$` fields (`$e`, `$z`, `$l`, `$k`, `$T`) are a type error on `yuga()`, and not in autocomplete, so an app sees only the public API (`year()`, `month()`...). They are there at run time.
+
+An addon reads them for speed, so it opts in with a type-only import:
+
+```ts nocheck
+import type {} from "yugajs/declarations/internal";
+```
+
+It adds nothing to your bundle, and types the members on `yuga.Yuga` again. It is a global augmentation: the types of every file in the project see them once it is imported anywhere. If your published `.d.ts` mentions the members, import it there too, so the users of your addon get the types. An addon that only uses the public methods needs no import. `D` is the day of the month and `d` the weekday (0 is Sunday), `M` is 0-indexed, and all of them are `NaN` for an invalid instance.
 
 ## A function on `yuga`
 
@@ -204,5 +217,6 @@ Core is only the engine, so an addon that uses a method of another addon (`forma
 ## Rules of thumb
 
 - **Install is per factory.** `with` makes a new class, and installs the parent's addons again followed by the new ones, so `install` runs once for each factory, in order. Don't keep state in a module variable that factories would share, and don't patch `yuga` or `Yuga` from `yugajs` itself (for a change to core use [`augment`](/guides/augment/)).
-- **Instances of other factories reach you.** Use `item instanceof Class` to tell your own from another factory's, and `factory(item)` to bring one in.
+- **Instances of other factories reach you.** Use `item instanceof Class` to tell your own from another factory's, and `factory(item)` to bring one in. Type a method that takes another interval, rule or duration so it accepts one from any factory, as `overlaps` and `conflicts` do.
+- **Factories combine.** `a.with(b)` runs your addon again, in the new factory, with the config it has in `b`, see [Combine factories](/start/addons/#combine-factories).
 - **Never throw.** If your install function throws, `with` leaves the addon out of the new factory, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`). Its dependencies stay installed.

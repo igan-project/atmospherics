@@ -5,7 +5,7 @@ description: Change core for every factory with augment, for a local fix before 
 
 `augment` is an escape hatch. It changes yuga for every factory, which is not what you want when you add a feature: for that, write an [addon](/guides/write-an-addon/) and install it with [`with`](/start/addons/). Use `augment` for a local fix while you wait for a patched release, or to reshape the library for the whole app.
 
-`augment` is an addon too, and core has no `yuga.augment`. Install it first. Apps that never install it pay nothing: core keeps no list of factories.
+`augment` is an addon too, and core has no `yuga.augment`. Install it first, before any factory is made from `yuga`. Apps that never install it pay nothing: core keeps no list of factories.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -30,7 +30,7 @@ yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
 
 - **It changes every method.** Core's methods, and the ones addons install (`format`, `add` of `duration`, `diff`…). A function gets the real class, so `new Class()`, `instanceof Class` and `extends Class` work.
 - **A call goes through your wrapper once**, whatever addons wrapped the method before. A method you wrap is the outermost one the class has.
-- **Factories made after `augment` was installed are reached**, and the ones made later too, once each. Install `augment` first (`with(augment)`, anywhere in the program). A factory made before it isn't tracked: it gets the changes to core's methods through inheritance, and not the changes to the methods addons installed on it.
+- **Factories made after `augment` was installed are reached**, and the ones made later too, once each. Install `augment` first (`with(augment)`, anywhere in the program), before you build the other factories. A factory made before it isn't tracked, and in development a warning says so: it gets the changes to core's methods through inheritance, and not the changes to the methods addons installed on it.
 - **A method you add goes on core once**, so every factory has it. What you set on a factory's class for a name that class didn't have is dropped, since core has it.
 - **`delete Class.prototype.format` removes an addon's method** from every factory that has it. A call then falls back to core's method of that name, or is a `TypeError` when core has none.
 - **Members of the root factory reach all of them.** A factory made by `with` falls back to the root factory, so `root.patchedAnswer = ...` is there on `yuga.with(inputs)` as well. A member a factory has of its own wins.
@@ -42,13 +42,15 @@ yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
 
 An addon that wraps a method reads the original through `yuga.$.previous(name)`, which gives a holder `{ f }` of the method the class had before the addon. `augment` fills the holders of core's methods before it changes them, so a patched `add` is what `shift`, `chronology` or `duration` call too. Your own addon does the same, see [Wrapping a method](/guides/write-an-addon/#wrapping-a-method-of-core).
 
-## The warning
+## The warnings
 
 In development (`process.env.NODE_ENV` isn't `"production"`) the first call logs one warning, that `augment` changes every factory. A call with `{ warn: false }` as the last argument doesn't log it:
 
 ```ts
 yuga.augment(() => {}, { warn: false });
 ```
+
+The first call also logs a second warning when factories made before `augment` was installed exist, since it doesn't reach them (it says how many). Install `augment` before you build other factories, and the warning never shows. `{ warn: false }` turns it off too.
 
 In production there is no warning.
 

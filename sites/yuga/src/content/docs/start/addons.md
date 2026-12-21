@@ -71,13 +71,39 @@ In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the a
 ## `with`
 
 - **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.
-- **A config** goes in a tuple with its addon: `base.with([relativeTime, { rounding: Math.floor }], format)`. Tuples and bare addons mix in one call, up to 8 entries. A bare addon has its default config. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at runtime.
+- **A config** goes in a tuple with its addon: `base.with([relativeTime, { rounding: Math.floor }], format)`. Tuples and bare addons mix in one call, with any number of entries, and the type of the result has every addon exactly. A bare addon has its default config. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at runtime.
 - **An explicit config wins in any order.** A tuple's config is used wherever the tuple is in the call, before or after an addon that depends on it. A dependency never replaces it with the default.
 - **The same addon again** returns the same factory when its config is the same object (`===`). A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, the new factory has the new one and the factory you called `with` on keeps its own.
+- **A factory is an entry too.** `a.with(b)` combines two factories, see [Combine factories](#combine-factories).
 - **Dependencies are installed** for you, first, with their default config: `durationFormat` needs `duration`, `format` needs `locales`, and `weeks` needs `format` and `setters`. A dependency that's installed already is never installed again, so its config stays. `relativeTime` installs `diff`, `interval` installs `duration`, `diff`, `bounds` and `format`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use: it names the addons it installs, and the ones they install come with them.
 - **Settings are copied** from the factory you called `with` on when the new one is made (the current locale, the default time zone), then they are independent: `child.locale("fr")` doesn't change the parent's. Time zone data and registered locales are shared by every factory, so a locale you register or change with `updateLocale` is there in all of them.
 - **Instances work across factories at run time.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
-- **In types, a bigger factory doesn't take a smaller one's values.** An instance, duration, interval or rule from a factory with fewer addons is not assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine.
+- **In types, a bigger factory doesn't take a smaller one's values.** An instance, duration, interval or rule from a factory with fewer addons is not assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps(other)`, `conflicts(other)`) is the exception: it takes one from any factory.
+
+## Combine factories
+
+Two factories built apart can be joined. `a.with(b)` gives a factory with the addons of `a`, then the addons of `b`, each with the config it has in its own factory. It is the same as `base.with(addonA).with(addonB)`, and neither `a` nor `b` changes:
+
+```ts nocheck
+import { yuga as base } from "yugajs";
+import { isDST, isLeapYear, relativeTime } from "yugajs/addons";
+
+const a = base.with(isLeapYear);
+const b = base.with(isDST, [relativeTime, { rounding: Math.floor }]);
+
+const both = a.with(b); // Factory with isLeapYear, isDST and relativeTime
+
+both("2024-05-15").isLeapYear(); // true
+both("2024-05-15").isDST(); // false
+```
+
+Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives a factory, not a date. Any other function, an addon included, is parsed as before and gives an invalid date.
+
+- **The types follow.** `a.with(b)` and `a(b)` are `Factory<IdsA | IdsB>`.
+- **The later one wins.** An addon both have with different configs gets `b`'s config. An addon `b` has only as a dependency, with no config of its own, keeps the config `a` has for it. If two addons replace the same method, the one from `b` is on top, so `a.with(b)` and `b.with(a)` differ only then.
+- **It mixes with the other entries.** `a.with(b, [tz, { zone: "UTC" }], minMax)` is fine.
+- **Nothing new returns `a` itself.** `a.with(a)` and `a.with(base)` are `a`.
+- **It never throws.** A value that can't be read (a revoked proxy, for example) is skipped in `with` and is an invalid date in a factory call.
 
 ## Subpath imports
 

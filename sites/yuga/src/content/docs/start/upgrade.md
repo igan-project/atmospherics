@@ -95,6 +95,16 @@ Several addons with configs go in one call, and an explicit config wins in any o
 - `yuga.$.previous(name)` is public, for addons that wrap a method, see [Write an addon](/guides/write-an-addon/#wrapping-a-method-of-core).
 - `$` gains `rfc` and `localeName` (the hooks of `rfc2822` and `locales`, for addons) and `valueOfAdd`.
 
+## Types of instances
+
+- The short getters (`y`, `M`, `D`, `h`, `m`, `s`, `ms`, `d`, `q`, `w`) and the `$` fields (`$e`, `$z`, `$l`, `$k`, `$T`) are not on the type of an instance any more, so they are a type error. Use `year()`, `month()` and the other methods. Runtime is the same. An addon that reads them adds `import type {} from "yugajs/declarations/internal"`, see [Write an addon](/guides/write-an-addon/#internals).
+
+## `with`
+
+- `with` takes any number of entries, with exact types. It was capped at 8 entries with a config.
+- A factory is an entry: `a.with(b)`, and `a(b)`, give a factory with the addons of both, see [Combine factories](/start/addons/#combine-factories).
+- A method that takes another interval, rule or duration (`overlaps`, `conflicts`) takes one from any factory in the types.
+
 ## `augment`
 
-`augment` is an addon now, and it changes every method, including those addons install, on every factory made after it was installed. Install it first, with `with(augment)`. An augmenter gets the real class. `{ warn: false }` turns off the first call's warning. See [Patch yuga with augment](/guides/augment/).
+`augment` is an addon now, and it changes every method, including those addons install, on every factory made after it was installed. Install it first, with `with(augment)`, before other factories are made: in development a warning says when some were made before it. An augmenter gets the real class. `{ warn: false }` turns off the first call's warning. See [Patch yuga with augment](/guides/augment/).
