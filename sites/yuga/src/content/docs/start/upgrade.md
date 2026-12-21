@@ -22,8 +22,8 @@ The old behavior is removed with no aliases. Without an addon its members are mi
 | `toString` with the zone's name, `toUTCString`, `offsetName` | [`zone-names`](/reference/addons/zone-names/) | `toString()` has the numeric offset (`Mon Dec 21 2026 10:00:00 GMT+0200`), the same in every engine. `toUTCString` and `offsetName` are absent. |
 | RFC 2822 strings (`Wed, 15 May 2024 10:20:30 +0200`) | [`rfc2822`](/reference/addons/rfc2822/) | They are invalid. |
 | `2024/05/15`, `20240515`, `2024-5-5`, `May 15, 2024` and the other forms of `Date.parse` | [`lenientParse`](/reference/addons/lenient-parse/) | They are invalid. |
-| `diff`, with `exact` and `yuga.DiffOptions` | [`diff`](/reference/addons/diff/) | There is no `diff`. |
-<!-- TODO(v0.5.0 follow-up): `exact` moves from `diff` into the `preciseDiff` addon. Update this row, the `diff` page and the Compare and diff guide. -->
+| `diff`, with `yuga.DiffOptions` | [`diff`](/reference/addons/diff/) | There is no `diff`. |
+| `{ exact: true }` on `diff` | [`preciseDiff`](/reference/addons/precise-diff/), which installs `diff` | Ignored: `diff` gives the normal difference. |
 | `rule.conflicts(other)`, `rule.conflicts(rules)`, `yuga.recurrence.conflicts(rules)` | [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/), which installs `recurrence` | Rules have no `conflicts`. Everything else on rules, `contains` included, is the same and exact. |
 | `yuga.augment` | [`augment`](/guides/augment/) | There is no `yuga.augment`. |
 

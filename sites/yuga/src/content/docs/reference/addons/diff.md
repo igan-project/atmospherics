@@ -1,6 +1,6 @@
 ---
 title: diff
-description: The difference between two instances in a unit, Day.js's diff, with Temporal's exact option.
+description: The difference between two instances in a unit, Day.js's diff.
 ---
 
 Imported from `yugajs/addons`. Adds methods to dates. Day.js has it in core.
@@ -15,8 +15,6 @@ yuga("2024-05-15").diff("2024-05-01"); // 1209600000, milliseconds
 yuga("2024-05-15").diff("2024-05-01", "day"); // 14
 yuga("2024-05-15").diff("2024-01-31", "month", true); // 3.48…
 ```
-
-<!-- TODO(v0.5.0 follow-up): the `{ exact: true }` option moves into the `preciseDiff` addon. Move its row, its examples and the description of this page when it lands. -->
 
 ## Adds
 
@@ -35,11 +33,7 @@ By default it matches Day.js: months, quarters and years use Moment.js's month d
 | Option | Type | Description |
 | --- | --- | --- |
 | `float` | `boolean` | Keep the fraction. `true` as the third argument is the same. |
-| `exact` | `boolean` | Use Temporal's calendar arithmetic (`ZonedDateTime#until`, totaled in the unit) instead of Day.js's algorithm: January 31 to February 29 is exactly 1 month. |
 
-```ts
-yuga("2024-02-29").diff("2024-01-31", "month", { exact: true }); // 1
-yuga("2024-02-29").diff("2024-01-31", "month", { float: true, exact: true });
-```
+The `exact` option, Temporal's calendar arithmetic, is in [`precise-diff`](/reference/addons/precise-diff/), which installs this addon. Without it `exact` is ignored.
 
-Without the addon there is no `diff`. For a result in several units (1 year, 2 months, 3 days), see [`precise-diff`](/reference/addons/precise-diff/), which installs this addon.
+Without the addon there is no `diff`. For a result in several units (1 year, 2 months, 3 days), see `precise-diff` too.

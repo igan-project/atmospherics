@@ -15,7 +15,7 @@
     "astro": "7.4.14",
     "starlight-llms-txt": "0.12.0",
     "temporal-polyfill": "1.0.9",
-    "yugajs": "https://pkg.pr.new/yugajs@ca2c164"
+    "yugajs": "https://pkg.pr.new/yugajs@da73230"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

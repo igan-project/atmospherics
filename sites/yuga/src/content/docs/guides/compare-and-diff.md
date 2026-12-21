@@ -3,13 +3,13 @@ title: Compare and diff
 description: Order instances, compare them by a unit, and measure the time between them.
 ---
 
-Comparing by a unit is the [`bounds`](/reference/addons/bounds/) addon, and `diff` is the [`diff`](/reference/addons/diff/) addon. Core has neither: compare with `valueOf()`.
+Comparing by a unit is the [`bounds`](/reference/addons/bounds/) addon, and `diff` is the [`diff`](/reference/addons/diff/) addon. The `exact` option of `diff` is in [`preciseDiff`](/reference/addons/precise-diff/), added to the factory below. Core has neither: compare with `valueOf()`.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { bounds, diff } from "yugajs/addons";
+import { bounds, diff, preciseDiff } from "yugajs/addons";
 
-const yuga = base.with(bounds, diff);
+const yuga = base.with(bounds, diff, preciseDiff);
 ```
 
 ## Compare
@@ -43,9 +43,7 @@ yuga("2024-05-15").diff("2024-01-31", "month"); // 3
 yuga("2024-05-15").diff("2024-01-31", "month", true); // 3.48…, the same fraction as Day.js
 ```
 
-<!-- TODO(v0.5.0 follow-up): `{ exact: true }` moves from `diff` into the `preciseDiff` addon. Update this section and its example when it lands. -->
-
-Months and years are counted on the calendar, the same as Day.js and Moment.js. With `{ exact: true }` they are Temporal's calendar arithmetic instead:
+Months and years are counted on the calendar, the same as Day.js and Moment.js. With `{ exact: true }` they are Temporal's calendar arithmetic instead. It needs the [`preciseDiff`](/reference/addons/precise-diff/) addon, which installs `diff`. Without it `exact` is ignored:
 
 ```ts
 yuga("2024-05-15").diff("2024-01-31", "month", { exact: true });

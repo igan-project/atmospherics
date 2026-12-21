@@ -125,7 +125,7 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | Addon | Adds |
 | --- | --- |
 | [`bounds`](/reference/addons/bounds/) | `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame`, `isSameOrBefore`, `isSameOrAfter` |
-| [`diff`](/reference/addons/diff/) | `diff`, with the `exact` option <!-- TODO(v0.5.0 follow-up): `exact` moves into the `preciseDiff` addon --> |
+| [`diff`](/reference/addons/diff/) | `diff` |
 | [`format`](/reference/addons/format/) | `format` and its tokens. Installs `locales` |
 | [`locales`](/reference/addons/locales/) | `yuga.locale`, `yuga.locales`, `instance.locale()`, and locales from any BCP 47 tag |
 | [`setters`](/reference/addons/setters/) | `set`, the setter form of the unit methods (`hour(5)`) and of `utcOffset(offset, keepLocalTime?)` |
