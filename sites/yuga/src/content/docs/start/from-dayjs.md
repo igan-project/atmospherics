@@ -117,7 +117,11 @@ export type Yuga = ReturnType<typeof yuga>;
 - A plugin that isn't an official one (your own, or from npm) can't be moved: the module has a TODO for it.
 - The module is ESM, even in a CommonJS project, since yugajs is ESM only: a `require` file gets `require("./yuga.js")`, which needs Node.js 22.12 or later.
 
-A module that exists with other content stops the run before anything changes: choose another path with `--module`.
+### A module that already exists
+
+- With no Day.js use in the files, no module is written.
+- A module the codemod wrote on an earlier run (it carries a header comment) gets the addons it lacks added to its `with(...)`, with their imports. Its line endings and byte order mark are kept, and a run that changes nothing leaves the file alone.
+- A hand-written module is left untouched, and so is one the codemod can't edit safely: an addon's name already used for something else in the file, a spread or a computed entry in `with`, mixed line endings, or a file it can't parse. The converted files still import it, so the run prints which addons the code needs and the module lacks, with the `.with(...)` to add, and exits with status 1. Add them yourself and run your type check.
 
 Without the codemod, do the same by hand: make the module with the addons your code uses, and import it where you imported `dayjs`. A call to a method whose addon isn't installed is a type error, so TypeScript shows what is missing.
 

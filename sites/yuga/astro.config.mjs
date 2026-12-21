@@ -50,6 +50,7 @@ const values = [
   "parse-format",
   "parse-zone",
   "recurrence",
+  "recurrence-conflicts",
   "shift",
 ];
 const addons = (names) => names.map((name) => `reference/addons/${name}`);

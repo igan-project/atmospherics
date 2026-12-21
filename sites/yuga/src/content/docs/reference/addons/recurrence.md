@@ -118,8 +118,6 @@ iterate(from?: Parsable): Generator<Yuga>
 contains(date: Parsable, unit?: Unit | "isoWeek"): boolean
 intervals(from: Parsable, to: Parsable, inclusive?: boolean): Interval[]
 intervals(range: Interval, inclusive?: boolean): Interval[]
-conflicts(other: Recurrence): RecurrenceConflict
-conflicts(rules: Recurrence[]): RecurrenceConflict[]
 count(): number
 isValid(): boolean
 ```
@@ -128,7 +126,7 @@ isValid(): boolean
 - `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maximumOccurrences`.
 - `iterate` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
 - `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a [`duration`](#duration) an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it. An all-day occurrence without a `duration` lasts one calendar day (RFC 5545), so any moment of that day is in the rule. `contains` answers by the rule itself (`count`, `until`, `dates` and `except`): it isn't cut at `maximumOccurrences` the way `all()` is, a daily rule with `count: 150000` contains its 120,000th day.
-- `intervals` and `conflicts` are described in [Duration](#duration) and [Conflicts](#conflicts). `between` also takes an [interval](/reference/addons/interval/) as the range, half-open like its `contains`.
+- `intervals` is described in [Duration](#duration), and `conflicts` is added by [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/). `between` also takes an [interval](/reference/addons/interval/) as the range, half-open like its `contains`.
 - `count` is the number of occurrences, `maximumOccurrences` at most, and `Infinity` for a rule without an end.
 - An invalid date finds nothing: `next("not a date")` is `null`.
 
@@ -188,36 +186,7 @@ rule.between("2024-01-02 00:30", "2024-01-02 01:00").length; // 0
 
 ### Conflicts
 
-`rule.conflicts(other)` tells whether two rules share an instant. With a `duration` on the rules, it's whether their windows overlap, and a window that ends where the other starts doesn't.
-
-```ts nocheck
-conflicts(other: Recurrence): { conflict: boolean; decided: boolean; at: Yuga | null; method: "calculated" | "generated" }
-```
-
-```ts
-const standup = yuga.recurrence({ frequency: "daily", duration: "PT30M" }, "2024-01-01 09:00");
-const review = yuga.recurrence({ frequency: "weekly", byDay: "wednesday", duration: "PT1H" }, "2024-01-03 09:15");
-const lunch = yuga.recurrence({ frequency: "daily" }, "2024-01-01 12:00");
-
-standup.conflicts(review).conflict; // true
-standup.conflicts(review).at?.format("YYYY-MM-DD HH:mm"); // "2024-01-03 09:15"
-standup.conflicts(lunch); // { conflict: false, decided: true, at: null, method: "calculated" }
-
-const pairs = yuga.recurrence.conflicts([standup, review, lunch]);
-
-pairs.length; // 1, standup and review
-pairs[0].a === standup; // true
-```
-
-- `at` is the first shared instant, or the start of the first overlap when the rules have a `duration`. It's `null` without a conflict.
-- It works out the answer from the rules' parts, without listing their occurrences (`method: "calculated"`), so it's fast whatever the `count`, and `decided` is `true` even for rules without an end. This covers every frequency and `INTERVAL`, the `BY` parts (`BYSETPOS` too), `until`, any `count`, `includeStart`, all-day rules, `dates`, `except`, durations and time zones.
-- A calculation that needs too much, such as a cycle of over 3,200 years without a conflict, gives up with `decided: false`, so a call can't hang. `conflict` is then `false`, but the rules may still conflict later.
-- Small finite rules (up to 32 occurrences), hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](#limits). A calculation ignores `maximumOccurrences` and `maximumIterations`.
-- An invalid rule, or a value that isn't a rule, is `{ conflict: false, decided: false, at: null, method: "generated" }`.
-
-`rule.conflicts(rules)` takes a list and returns an array of results in its order, `results[i]` being `rule.conflicts(rules[i])`.
-
-`yuga.recurrence.conflicts(rules)` checks every pair of a list. It returns `{ a, b, conflict, decided, at, method }` for each pair that conflicts or isn't decided, in the order of the list, and leaves out the pairs decided not to conflict. It's faster than calling `conflicts` on each pair, and a list of over 100,000 rules gives no results.
+Whether two rules share an instant is the [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/) addon. Without it a rule has no `conflicts` method and `yuga.recurrence` has no `conflicts`, and everything else on rules, `contains` included, is exact the same.
 
 ### Change
 

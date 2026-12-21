@@ -20,6 +20,7 @@ The old behavior is removed with no aliases. Without an addon its members are mi
 | RFC 2822 strings (`Wed, 15 May 2024 10:20:30 +0200`) | [`rfc2822`](/reference/addons/rfc2822/) | They are invalid. |
 | `2024/05/15`, `20240515`, `2024-5-5`, `May 15, 2024` and the other forms of `Date.parse` | [`lenientParse`](/reference/addons/lenient-parse/) | They are invalid. |
 | `diff`, with `exact` and `yuga.DiffOptions` | [`diff`](/reference/addons/diff/) | There is no `diff`. |
+| `rule.conflicts(other)`, `rule.conflicts(rules)`, `yuga.recurrence.conflicts(rules)` | [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/), which installs `recurrence` | Rules have no `conflicts`. Everything else on rules, `contains` included, is the same and exact. |
 | `yuga.augment` | [`augment`](/guides/augment/) | There is no `yuga.augment`. |
 
 `toDate`, `valueOf`, `toISOString`, `toJSON` and `toString` stay in core: `JSON.stringify(date)` is the ISO string, and `String(date)` is the numeric-offset form.
@@ -49,7 +50,7 @@ export const yuga = base.with(bounds, diff, format, get, lenientParse, rfc2822, 
 - An addon of your own that calls `format` or `isBefore` lists the addon it needs, see [Write an addon](/guides/write-an-addon/#dependencies).
 - `format` installs `locales`, so a locale switched by a tag needs nothing more.
 
-The codemod writes this module for a Day.js project, see [Migrate from Day.js](/start/from-dayjs/#the-codemod). It is for Day.js code. In a 0.4.0 project, install the addons from the table, and let the type errors of your editor and `tsc` list what is left.
+The codemod writes this module for a Day.js project. A module it wrote earlier gets the addons it lacks, and a hand-written one is left alone, with a list of what to add, see [Migrate from Day.js](/start/from-dayjs/#a-module-that-already-exists). It is for Day.js code. In a 0.4.0 project, install the addons from the table, and let the type errors of your editor and `tsc` list what is left.
 
 ## Strings
 

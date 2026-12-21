@@ -155,4 +155,5 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | [`duration`](/reference/addons/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
 | [`interval`](/reference/addons/interval/) | `yuga.interval`, the time between two moments |
 | [`recurrence`](/reference/addons/recurrence/) | `yuga.recurrence`, RFC 5545 recurrence rules |
+| [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/) | `rule.conflicts`, `yuga.recurrence.conflicts`: whether recurrence rules share an instant |
 | [`observable`](/reference/addons/observable/) | `yuga.every`, `rule.observe()`, `day.subscribe()`: time as a source to subscribe to |
