@@ -118,8 +118,8 @@ Every registered locale by name (`Ls` is Day.js's name for it), and the built-in
 ### `yuga.with()`
 
 ```ts nocheck
-yuga.with(addon: Addon<Config>, config?: Config): Factory
-yuga.with(...addons: Addon<undefined>[]): Factory
+yuga.with(addon: Addon<Config, Added>, config?: Config): Factory<Ids | Added>
+yuga.with(...addons: Addon<undefined, Added>[]): Factory<Ids | Added>
 ```
 
 Returns a new factory with the [addons](/start/addons/) installed, and leaves the one it was called on as it is. Calls chain: `yuga.with(a, b).with(c)`. The new factory has its own methods, hooks, settings and format tokens, each a copy of its parent's.
@@ -142,18 +142,26 @@ configured("2024-05-15").isoWeek(); // 20
 
 `extend` and `plug` are gone, with no aliases: `yuga.extend(a)` and `yuga.plug(b)` are `yuga.with(a, b)`, and it returns a new factory rather than changing `yuga`. See [Migrate from Day.js](/start/from-dayjs/) for the codemod.
 
+### `yuga.augment()`
+
+```ts nocheck
+yuga.augment(...fns: ((Class: YugaClass, factory: Factory) => void)[], options?: { warn?: boolean }): void
+```
+
+An escape hatch that changes yuga for every factory, the ones made before too: each function gets core's class and the root factory. Passing an addon is a type error and does nothing. A function that throws is reported with a `console.warn` in development, and the rest still run. The first call logs a warning in development unless `options.warn` is `false`. See [Patch yuga with augment](/guides/augment/).
+
 ### `defineAddon()`
 
 ```ts nocheck
 import { defineAddon, type Addon } from "yugajs";
 
-defineAddon<Config>(
-  install: (config: Config, Class: YugaClass, factory: Factory) => void,
-  dependencies?: readonly Addon<never>[]
-): Addon<Config>
+defineAddon<Config, Id extends string = never>(
+  install: (config: Config, Class: YugaClass<Id>, factory: Factory<Id>) => void,
+  dependencies?: readonly Addon<never, Id>[]
+): Addon<Config, Id>
 ```
 
-Makes an addon, for `with`. It returns the function you pass as it is (with `dependencies` on it), and the call types its arguments. An addon gets its config, the factory's instance class and the factory, and runs once for each factory it is installed in. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. `Addon<undefined>` takes no config. See [Write an addon](/guides/write-an-addon/).
+Makes an addon, for `with`. It returns the function you pass as it is (with `dependencies` on it), and the call types its arguments. An addon gets its config, the factory's instance class and the factory, and runs once for each factory it is installed in. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. `Addon<undefined>` takes no config. `Id` is the addon's id (and those of the addons it needs), the key of its entry in `yuga.AddonKinds`, which types what it adds to each factory that has it. See [Write an addon](/guides/write-an-addon/).
 
 ### `yugajs/addons` and `yugajs/helpers`
 

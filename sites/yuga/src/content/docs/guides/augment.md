@@ -21,7 +21,7 @@ yuga.augment((Class) => {
 yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
 ```
 
-- **Every factory sees it**, the ones made before too, and whichever factory you call `augment` on. A factory made by `with` has a class that extends core's, so a method you replace there is replaced everywhere.
+- **Every factory sees it**, the ones made before too, whichever factory you call `augment` on. A factory made by `with` has a class that extends core's, so a method you replace on core's class is the one every factory calls.
 - **Methods addons wrap are reached.** An addon that wraps `add`, `format` or `diff` reads core's through `yuga.$.previous`, which `augment` refreshes, so a patched `add` is what `shift`, `chronology` or `duration` call too.
 - **Members of the root factory reach all of them.** A factory made by `with` falls back to the root factory, so `root.patchedAnswer = ...` is there on `yuga.with(inputs)` as well. A member a factory has of its own wins.
 - **Addons are not for `augment`.** Passing one is a type error and does nothing at run time. Install it with `with`.
@@ -29,7 +29,7 @@ yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
 
 ## The warning
 
-In development (`process.env.NODE_ENV` isn't `"production"`) the first call logs one warning, that `augment` changes every factory. `{ warn: false }` as the last argument turns it off:
+In development (`process.env.NODE_ENV` isn't `"production"`) the first call logs one warning, that `augment` changes every factory. A call with `{ warn: false }` as the last argument doesn't log it:
 
 ```ts
 import { yuga } from "yugajs";

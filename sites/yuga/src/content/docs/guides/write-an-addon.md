@@ -157,7 +157,7 @@ The kinds are `Yuga` (an instance), `Factory`, `Recurrence`, `Duration`, `Interv
 
 A member that needs another addon is gated on its id, `"other" extends Ids ? { ... } : {}`, so it appears only when both are installed. The built-in `interval` does this for `intervals()` on a recurrence rule, and `observable` for `observe()`. If your addon depends on another, include its id in your ids (`defineAddon<undefined, "hours" | "duration">`, see [Dependencies](#dependencies)) and its members are typed in your function without a gate.
 
-`defineAddon<Config, "id">` returns an `Addon<Config, "id">`, and `with` returns a `Factory` that has your id added to its ids. In an error, `Yuga<"weekend">` names what that factory has. Plain `yuga.Yuga` means core only, so write `yuga.Yuga<"weekend">` in a method that calls one of your own.
+`defineAddon<Config, "id">` returns an `Addon<Config, "id">`, and `with` returns a `Factory` that has your id added to its ids. A method that calls one of your own writes `yuga.Yuga<"weekend">`, not plain `yuga.Yuga`, which means core only (see [Types](/start/addons/#types)).
 
 ### Wrapping a method of core
 
