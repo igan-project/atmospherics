@@ -258,7 +258,7 @@ The same query on the same rule always stops at the same place. Occurrences end 
 
 ## Invalid rules
 
-Text or options it can't read make an "Invalid Recurrence", the same as an invalid date. Nothing throws:
+Text or options it can't read make an "Invalid Recurrence", the same as an invalid date. Input of the declared types doesn't throw:
 
 - `isValid()` is `false`, `toString()` is `"Invalid Recurrence"` and `toJSON()` is `null`.
 - Queries find nothing: `next()` and `previous()` are `null`, `all()`, `between()` and iterating are empty, `contains()` is `false` and `count()` is 0.

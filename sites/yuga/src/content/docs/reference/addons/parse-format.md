@@ -58,7 +58,7 @@ yuga.parseFormat("2024-05-15 10:20:30.123"); // "YYYY-MM-DD HH:mm:ss.SSS"
 yuga.parseFormat(20240515); // "YYYYMMDD"
 ```
 
-`null` when nothing in the string is date-like, and for anything that isn't a string or a number. It never throws.
+`null` when nothing in the string is date-like, and for anything that isn't a string or a number. It doesn't throw on a string or a number.
 
 ```ts
 yuga.parseFormat("hello"); // null

@@ -522,7 +522,7 @@ A constructor has one handler, setting one replaces it. `yuga.$.epoch(parsable)`
 30. Ordinal dates (`2024-136`) are invalid (Day.js reads them as `2025-01-06`). `iso` reads them, and week dates.
 31. `toISOString(true)` keeps the instance's offset, the same as Moment.js (Day.js ignores the argument).
 32. `iso` reads RFC 9557 strings (`2024-05-15T10:20:30+02:00[Europe/Paris]`, in that time zone), the basic format with an offset, `+02` and `+05:30:15` offsets and comma fractions, the same as Temporal (Day.js: invalid).
-33. `toISOString()` and `offsetName()` of an invalid instance are `"Invalid Date"`, Day.js throws a `RangeError`. Nothing in yugajs throws: where Day.js throws, it gives an invalid instance, `NaN`, `"Invalid Date"`, `false` or `null`.
+33. `toISOString()` and `offsetName()` of an invalid instance are `"Invalid Date"`, Day.js throws a `RangeError`. Input of the declared types never throws in yugajs: where Day.js throws, it gives an invalid instance, `NaN`, `"Invalid Date"`, `false` or `null`.
 34. An unknown time zone (`yuga.tz`, `tz(zone)`) is an invalid instance, and `yuga.tz.setDefault` ignores it. Day.js throws a `RangeError`.
 
 ## What yugajs has that Day.js core doesn't

@@ -194,7 +194,7 @@ The ones you're most likely to meet:
 - `isToday()` and its siblings compare with today in the instance's time zone, not the system's.
 - Month and weekday names come from `Intl`, not Day.js's locale files.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".
-- Nothing throws. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
+- Input of the declared types doesn't throw. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
 
 The [Day.js parity](/about/dayjs-parity/) document has every API, its status and all 34 differences, each tested against Day.js.
 

@@ -120,7 +120,7 @@ tax.format("YYYY-MM-DD"); // "2025-02-10"
 tax.unshift().format("YYYY-MM-DD"); // "2024-05-15"
 ```
 
-Nothing throws. An unknown key (`{ quarter: 1 }`), an invalid shift (`year: "02-30"`, `month: 0`, `day: "25:00"`, a `week` that isn't 0 to 6, anything but an object) and an input in a non-ISO calendar are an invalid instance.
+Input of the declared types doesn't throw. An unknown key (`{ quarter: 1 }`), an invalid shift (`year: "02-30"`, `month: 0`, `day: "25:00"`, a `week` that isn't 0 to 6) and an input in a non-ISO calendar are an invalid instance.
 
 ```ts
 yuga.shifted("2024-01-20", { year: "02-30" }).isValid(); // false

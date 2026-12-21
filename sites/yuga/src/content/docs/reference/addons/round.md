@@ -47,7 +47,7 @@ Round down or up. `floor(unit)` is `startOf(unit)`. `ceil` is the first start of
 
 - Units shorter than a day round the wall clock, the same as Temporal's `ZonedDateTime#round`. The increment has to divide the next larger unit evenly: 15 minutes or 6 hours, not 7 minutes or 24 hours.
 - Days, weeks, months, quarters and years round to the nearer of the start of the unit and the next one's, by elapsed time. A day is as long as it is, 23 or 25 hours when clocks change. Their increment is 1. `"week"` starts on the locale's first day and `"isoWeek"` on Monday, the same as `startOf`. `"date"` and `"day"` are the same unit.
-- An increment the unit doesn't allow, an unknown unit or an unknown direction is an invalid instance. Nothing throws.
+- An increment the unit doesn't allow, an unknown unit or an unknown direction is an invalid instance. Input of the declared types doesn't throw.
 - The instance keeps its time zone and locale, and an invalid instance stays invalid.
 
 ```ts

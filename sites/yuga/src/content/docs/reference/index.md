@@ -32,7 +32,7 @@ yuga(parsable: Parsable, format: string | string[], strict: boolean): Yuga
 yuga(factory: Factory<Ids2>): Factory<Ids | Ids2>
 ```
 
-Creates an instance, now by default. Strings without a format are ISO 8601 (`2024-05-15`, `2024-05-15 10:20`, `2024-05-15T10:20:30Z`, with an offset or an expanded year), in the system's time zone unless they have an offset. Core never calls `Date.parse`: `"2024/05/15"` and `"May 15, 2024"` are invalid, and [`lenientParse`](/reference/addons/lenient-parse/) reads them. [`rfc2822`](/reference/addons/rfc2822/) reads RFC 2822 strings. A value yuga can't read gives an invalid instance instead of throwing.
+Creates an instance, now by default. Strings without a format are ISO 8601 (`2024-05-15`, `2024-05-15 10:20`, `2024-05-15T10:20:30Z`, with an offset or an expanded year), in the system's time zone unless they have an offset. Core never calls `Date.parse`: `"2024/05/15"` and `"May 15, 2024"` are invalid, and [`lenientParse`](/reference/addons/lenient-parse/) reads them. [`rfc2822`](/reference/addons/rfc2822/) reads RFC 2822 strings. A value of the declared types that yuga can't read gives an invalid instance instead of throwing.
 
 ```ts
 yuga("2024-05-15 10:20");
@@ -131,7 +131,6 @@ configured("2024-05-15").isoWeek(); // 20, `weeks` is an addon
 - An instance of any factory works in the others at run time (`isSame`, `diff`, `isYuga`), and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into `yuga`.
 - Something that isn't an addon is skipped. An addon that throws when it installs is not swallowed: the error reaches the caller of `with`, and the factory `with` was called on is left as it was.
 
-<!-- TODO(v0.5.0 follow-up): the policy on values outside the declared types is changing (they may throw, and errors thrown by the caller's own code, such as proxies, getters and callbacks, reach the caller). Revisit every "never throws" in these docs when it lands. -->
 
 `extend` and `plug` are gone, with no aliases: `yuga.extend(a)` and `yuga.plug(b)` are `yuga.with(a, b)`, and it returns a new factory rather than changing `yuga`. See [Migrate from Day.js](/start/from-dayjs/) for the codemod.
 
@@ -149,7 +148,7 @@ For addons that wrap a method. It gives a holder, `{ f }`, of the method this fa
 yuga.augment(...fns: ((Class: YugaClass, factory: Factory) => void)[], options?: { warn?: boolean }): void
 ```
 
-From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is reported with a `console.warn` in development, and the rest still run. The first call logs a warning in development unless `options.warn` is `false`, and one more when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
+From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. The first call logs a warning in development unless `options.warn` is `false`, and one more when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
 
 ### `defineAddon()`
 

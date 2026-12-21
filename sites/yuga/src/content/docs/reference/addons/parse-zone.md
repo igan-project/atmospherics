@@ -34,7 +34,7 @@ Creates an instance at the offset written in a string, with the same arguments a
 - An RFC 2822 date, which core reads the same in every engine, keeps its zone's offset: `+0530`, the US names (`EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`), and `UT`, `GMT`, `Z` and the military letters in UTC.
 - A string only `Date` reads keeps its `GMT+0530` or `UTC+0530` offset, or a US zone name. Without one, its wall clock is read as written in UTC, whatever the system's time zone.
 - Anything but a string has no offset to keep: it's the same as `yuga(parsable)`.
-- An invalid string, an offset with seconds (`+05:30:15`) or an offset of a day or more gives an invalid instance. Nothing throws.
+- An invalid string, an offset with seconds (`+05:30:15`) or an offset of a day or more gives an invalid instance. Input of the declared types doesn't throw.
 
 ### With other addons
 

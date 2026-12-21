@@ -104,9 +104,8 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 - **The later one wins.** An addon both have with different configs gets `b`'s config. An addon `b` has only as a dependency, with no config of its own, keeps the config `a` has for it. If two addons replace the same method, the one from `b` is on top, so `a.with(b)` and `b.with(a)` differ only then.
 - **It mixes with the other entries.** `a.with(b, [tz, { zone: "UTC" }], minMax)` is fine.
 - **Nothing new returns `a` itself.** `a.with(a)` and `a.with(base)` are `a`.
-- **A value that can't be read** (a revoked proxy, for example) is skipped in `with` and is an invalid date in a factory call.
+- **A value of the declared types that can't be read** is skipped in `with` and is an invalid date in a factory call. A value outside the declared types (a revoked proxy, for example) may throw, and so may a getter or trap of your own that throws: the error reaches you.
 
-<!-- TODO(v0.5.0 follow-up): values outside the declared types may now throw, and errors thrown by the caller's own code (proxies, getters, callbacks) reach the caller. Update this bullet and the other "never throws" statements when it lands. -->
 
 ## Subpath imports
 

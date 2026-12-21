@@ -133,21 +133,6 @@ A registered id is a chronology: `chronology(id)`, `yuga.chronology(id)` and the
 
 To type the ids, add them to `yuga.Chronologies` by declaration merging, as the example does. Under the hood the chronology addon finds your calendars through two hooks of `yuga.$.calendar`: `known`, whether a calendar id is valid although `Intl` doesn't know it, and `names`, the name of an instance's month or era.
 
-### It never throws
+### Errors reach you
 
-A calendar function that throws, or returns a value that isn't a date, makes the instance invalid (`"Invalid Date"`, `NaN` getters), and never throws:
-
-```ts nocheck
-// registered in the `calendars` option with the others
-const broken: CustomChronology = {
-  ...fiscal,
-  fieldsOf: () => {
-    throw new Error("no");
-  },
-};
-
-const date = yuga("2024-08-12").chronology("broken");
-
-date.isValid(); // false
-date.year(); // NaN
-```
+A calendar function is your own code. If it throws, the error reaches the caller of the method that used it, unchanged. A calendar id that isn't registered or known to `Intl` is an invalid instance (`"Invalid Date"`, `NaN` getters), and doesn't throw.

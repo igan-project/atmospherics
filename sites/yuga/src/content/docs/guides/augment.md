@@ -54,9 +54,9 @@ The first call also logs a second warning when factories made before `augment` w
 
 In production there is no warning.
 
-## It never throws
+## Errors reach you
 
-A function that throws, or returns a promise that rejects, is caught and reported with a `console.warn` in development. The functions after it still run, and so does your program.
+A function that throws is your own code, so its error reaches the caller of `augment`, unchanged.
 
 ## Typing what you add
 

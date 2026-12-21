@@ -120,6 +120,7 @@ Several addons with configs go in one call, and an explicit config wins in any o
 - `with` takes any number of entries, with exact types. It was capped at 8 entries with a config.
 - A factory is an entry: `a.with(b)`, and `a(b)`, give a factory with the addons of both, see [Combine factories](/start/addons/#combine-factories).
 - A method that takes another interval, rule or duration (`overlaps`, `conflicts`) takes one from any factory in the types.
+- Values of the declared types never throw. Values outside them (a number where a unit name is declared, a class instance where a plain object is declared) may throw. An error thrown by your own code (a revoked proxy, a getter or trap, a callback, an augmenter, an addon's install function) reaches you instead of becoming an invalid result. `updateLocale` with a required field set to `undefined` keeps that field, and `humanize` falls back to English one word at a time for a locale's empty or missing day and month names or empty `every`.
 - An addon that throws when it installs is not swallowed any more: the error reaches the caller of `with`, and the factory it was called on is unchanged. Before, `with` left the addon out and warned in development.
 
 ## `util.inspect`
