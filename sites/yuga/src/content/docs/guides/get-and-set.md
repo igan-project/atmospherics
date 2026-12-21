@@ -7,9 +7,9 @@ Each unit is a method of core that reads it. With the [`setters`](/reference/add
 
 ```ts
 import { yuga as base } from "yugajs";
-import { get, setters } from "yugajs/addons";
+import { get, setters, weeks } from "yugajs/addons";
 
-const yuga = base.with(get, setters);
+const yuga = base.with(get, setters, weeks);
 
 const day = yuga("2024-05-15 10:20");
 
@@ -22,7 +22,7 @@ day.minute(); // 20
 day.second(); // 0
 day.millisecond(); // 0
 day.quarter(); // 2
-day.week(); // 20, the ISO week
+day.week(); // 20, the ISO week, needs `weeks`
 ```
 
 `get` and `set` take the unit by name, in any of Day.js's spellings (`"month"`, `"months"`, `"M"`):
@@ -47,7 +47,7 @@ Setting a unit is an operation on the wall clock in the instance's time zone. In
 ## More units
 
 - `daysInMonth()` is the number of days in the instance's month.
-- The `weeks` addon adds the locale's week (`weekday`, `weekYear`) and the ISO week year.
+- The `weeks` addon adds the week of the year, `week()` (ISO) and its setter, the locale's week (`weekday`, `weekYear`) and the ISO week year. Core has no week of the year: without `weeks`, `get("week")` is `NaN`.
 - `day-of-year` and `is-leap-year` add what their names say.
 - Without `setters`, `hour()` and the other unit methods only read, and there is no `set`. `inputs` installs `setters` for the object form of `set`.
 - There are no plural getters and setters (Day.js's `pluralGetSet` plugin is gone): use `minute()`, not `minutes()`.

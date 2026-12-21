@@ -3,13 +3,13 @@ title: Time zones and UTC
 description: Instances in any IANA time zone, in core, without Day.js's utc and timezone plugins.
 ---
 
-Every instance is in a time zone: the system's by default, UTC, or any IANA time zone. In Day.js these are the `utc` and `timezone` plugins; in yuga they're part of core. The names of zones (`offsetName`, and the name in `toString`) come from the [`zone-names`](/reference/addons/zone-names/) addon.
+Every instance is in a time zone: the system's by default, UTC, or any IANA time zone. In Day.js these are the `utc` and `timezone` plugins; in yuga they're part of core. The names of zones (`offsetName`, and the name in `toString`) come from the [`zone-names`](/reference/addons/zone-names/) addon, and the `utcOffset(offset)` setter from [`setters`](/reference/addons/setters/) (the getter is core).
 
 ```ts
 import { yuga as base } from "yugajs";
-import { format, zoneNames } from "yugajs/addons";
+import { format, setters, zoneNames } from "yugajs/addons";
 
-const yuga = base.with(format, zoneNames);
+const yuga = base.with(format, setters, zoneNames);
 ```
 
 ## In a time zone
@@ -37,7 +37,7 @@ const paris = yuga.tz("2024-05-15 10:20", "Europe/Paris");
 
 paris.utcOffset(); // 120, minutes ahead of UTC
 paris.offsetName(); // "GMT+2", needs zoneNames
-paris.utcOffset(-300); // The same instant at -05:00.
+paris.utcOffset(-300); // The same instant at -05:00, needs `setters`
 ```
 
 `yuga()` reads a string with an offset as that moment, in the system's time zone. The [`parse-zone`](/reference/addons/parse-zone/) addon keeps the offset written in it instead, Moment.js's `parseZone`.

@@ -3,7 +3,7 @@ title: yugajs
 description: Everything core yuga exports, without an addon. The engine, and with() to install addons.
 ---
 
-Imported from `yugajs`. Core is only the engine: time zones and offsets, the fields, parsing ISO 8601 strings and numbers, units, `add` and `subtract`, the getters, `with` and `$`, and `valueOf`, `unix`, `toDate`, `toISOString`, `toJSON`, `toString`, `isValid` and `toTemporal`.
+Imported from `yugajs`. Core is only the engine: time zones and offsets, the fields, parsing ISO 8601 strings and numbers, units, `add` and `subtract`, the getters, `with` and `$`, and `valueOf`, `toDate`, `toISOString`, `toJSON`, `toString`, `isValid` and `toTemporal`, with `yuga.unix(seconds)` and the `utcOffset()` getter. Each method below says which addon provides it when it isn't core.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -18,7 +18,7 @@ day.add(1, "month").format("dddd, MMMM D"); // "Saturday, June 15", `format` is 
 day.isBefore("2024-06-01"); // true, `bounds` is an addon
 ```
 
-Everything else is an [addon](/start/addons/): it adds to instances and to `yuga`, and is installed with [`yuga.with()`](#yugawith). Each addon's methods are on its own page. The parts of Day.js's core that are addons here are [`bounds`](/reference/addons/bounds/), [`diff`](/reference/addons/diff/), [`format`](/reference/addons/format/), [`locales`](/reference/addons/locales/), [`setters`](/reference/addons/setters/), [`get`](/reference/addons/get/), [`zone-names`](/reference/addons/zone-names/), [`lenient-parse`](/reference/addons/lenient-parse/), [`rfc2822`](/reference/addons/rfc2822/) and [`augment`](/guides/augment/).
+Everything else is an [addon](/start/addons/): it adds to instances and to `yuga`, and is installed with [`yuga.with()`](#yugawith). Each addon's methods are on its own page. The parts of Day.js's core that are addons here are [`conversions`](/reference/addons/conversions/), [`bounds`](/reference/addons/bounds/), [`diff`](/reference/addons/diff/), [`format`](/reference/addons/format/), [`locales`](/reference/addons/locales/), [`setters`](/reference/addons/setters/), [`get`](/reference/addons/get/), [`zone-names`](/reference/addons/zone-names/), [`lenient-parse`](/reference/addons/lenient-parse/), [`rfc2822`](/reference/addons/rfc2822/) and [`augment`](/guides/augment/).
 
 ## Create
 
@@ -118,7 +118,7 @@ import { relativeTime, weeks } from "yugajs/addons";
 
 const configured = base.with([relativeTime, { rounding: Math.floor }]).with(weeks);
 
-configured("2024-05-15").isoWeek(); // 20
+configured("2024-05-15").isoWeek(); // 20, `weeks` is an addon
 ```
 
 - An addon with a config is a tuple, `[addon, config]`. A bare addon has its default config. Tuples and bare addons mix in any number of entries, and the type of the result has every one of them exactly. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at run time.
@@ -129,7 +129,9 @@ configured("2024-05-15").isoWeek(); // 20
 - In types, an instance, duration, interval or rule from a factory with fewer addons isn't assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps`, `union`, `conflicts`, `add` and the like) takes one from any factory.
 - Settings (the current locale, the default time zone) are copied from the parent when the new factory is made, then independent. Time zone data and the registered locales (`yuga.locale(name, object)`, `updateLocale`) are shared by every factory.
 - An instance of any factory works in the others at run time (`isSame`, `diff`, `isYuga`), and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into `yuga`.
-- It never throws. Something that isn't an addon is skipped, and an addon that throws when it installs is left out, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`; bundlers replace that text, so it costs nothing in production).
+- Something that isn't an addon is skipped. An addon that throws when it installs is not swallowed: the error reaches the caller of `with`, and the factory `with` was called on is left as it was.
+
+<!-- TODO(v0.5.0 follow-up): the policy on values outside the declared types is changing (they may throw, and errors thrown by the caller's own code, such as proxies, getters and callbacks, reach the caller). Revisit every "never throws" in these docs when it lands. -->
 
 `extend` and `plug` are gone, with no aliases: `yuga.extend(a)` and `yuga.plug(b)` are `yuga.with(a, b)`, and it returns a new factory rather than changing `yuga`. See [Migrate from Day.js](/start/from-dayjs/) for the codemod.
 
@@ -178,7 +180,7 @@ Without an argument a unit's method gets it. With the [`setters`](/reference/add
 | `hour()` | 0 to 23 |
 | `date()` | The day of the month, 1 to 31 |
 | `day()` | The day of the week, 0 (Sunday) to 6 |
-| `week()` | The ISO week of the year |
+| `week()` | The ISO week of the year, [`weeks`](/reference/addons/weeks/) |
 | `month()` | 0 (January) to 11 |
 | `quarter()` | 1 to 4 |
 | `year()` | The year |
@@ -238,7 +240,7 @@ A copy. Instances never change, so this is only for Day.js code.
 isValid(): this is Yuga.Valid
 ```
 
-Whether the instance is a real moment. In TypeScript it narrows the instance to `yuga.Yuga.Valid`, whose `toTemporal()`, `toInstant()`, `toPlainDate()` and `toJSON()` aren't `null`.
+Whether the instance is a real moment. In TypeScript it narrows the instance to `yuga.Yuga.Valid`, whose `toTemporal()`, `toJSON()` and, with [`conversions`](/reference/addons/conversions/), `toInstant()` and `toPlainDate()` aren't `null`.
 
 ## Format
 
@@ -264,7 +266,7 @@ utcOffset(): number
 utcOffset(offset: number | string, keepLocalTime?: boolean): Yuga
 ```
 
-Gets the offset from UTC in minutes, or returns the same moment at a fixed offset. A number of 16 or less is hours, and a string is `"-04:00"` or `"+0530"`.
+Without an argument (core) it gets the offset from UTC in minutes. The setter form, from the [`setters`](/reference/addons/setters/) addon, returns the same moment at a fixed offset (without `setters` a call with an offset still reads it). A number of 16 or less is hours, and a string is `"-04:00"` or `"+0530"`.
 
 ### `isUTC()`
 
@@ -279,16 +281,18 @@ Whether the instance is in UTC. The name of the time zone, `offsetName()`, is th
 | Method | Returns |
 | --- | --- |
 | `valueOf()` | Milliseconds since the epoch, `NaN` when invalid |
-| `unix()` | Seconds since the epoch, floored |
+| `unix()` | Seconds since the epoch, floored. [`conversions`](/reference/addons/conversions/) |
 | `toDate()` | A `Date` |
 | `toTemporal()` | A `Temporal.ZonedDateTime` in the instance's time zone, `null` when invalid |
-| `toInstant()` | A `Temporal.Instant`, `null` when invalid |
-| `toPlainDate()` | A `Temporal.PlainDate` of the date in the instance's time zone, `null` when invalid |
+| `toInstant()` | A `Temporal.Instant`, `null` when invalid. [`conversions`](/reference/addons/conversions/) |
+| `toPlainDate()` | A `Temporal.PlainDate` of the date in the instance's time zone, `null` when invalid. [`conversions`](/reference/addons/conversions/) |
 | `toISOString(keepOffset?)` | `"2024-05-15T10:00:00.000Z"`, or at the instance's offset with `keepOffset`. `"Invalid Date"` when invalid |
 | `toJSON()` | The ISO string, `null` when invalid |
 | `toString()` | `Date`'s string in the instance's time zone with the numeric offset, `"Wed May 15 2024 06:00:00 GMT-0400"`, the same in every engine. `zone-names` adds the zone's name |
 
-`toUTCString()` (`"Wed, 15 May 2024 10:00:00 GMT"`, Day.js's `toString()`) is added by [`zone-names`](/reference/addons/zone-names/). Nothing here throws for an invalid instance. See [Temporal](/guides/temporal/).
+`valueOf()`, `toDate()`, `toTemporal()`, `toISOString()`, `toJSON()` and `toString()` are core. `unix()`, `toInstant()` and `toPlainDate()` are the [`conversions`](/reference/addons/conversions/) addon (`yuga.unix(seconds)` stays in core). `toUTCString()` (`"Wed, 15 May 2024 10:00:00 GMT"`, Day.js's `toString()`) is added by [`zone-names`](/reference/addons/zone-names/). Nothing here throws for an invalid instance.
+
+In Node.js, `console.log` and `util.inspect` of an instance print it readably (`Yuga<2024-05-15T10:20:30.040-04:00 America/New_York>`) in development only. A production build (`process.env.NODE_ENV === "production"`) drops the hook, so `console.log` shows the raw object. The same goes for durations, intervals and recurrence rules. See [Temporal](/guides/temporal/).
 
 ## Types
 
@@ -300,7 +304,7 @@ What `yuga()` reads: `undefined` (now), a string, a number of milliseconds, a `D
 
 ### `Unit`
 
-`millisecond`, `second`, `minute`, `hour`, `day`, `date`, `week`, `month`, `quarter` and `year`, in the singular, the plural or short (`ms`, `s`, `m`, `h`, `d`, `D`, `w`, `M`, `Q`, `y`). Units are case-insensitive except `D` and `M`. A missing unit is the method's default, and an unknown one makes the result invalid: an invalid instance, `NaN` or `false`.
+`millisecond`, `second`, `minute`, `hour`, `day`, `date`, `week`, `month`, `quarter` and `year`, in the singular, the plural or short (`ms`, `s`, `m`, `h`, `d`, `D`, `w`, `M`, `Q`, `y`). Units are case-insensitive except `D` and `M`. `week` is read and set by `get` and `set` only with [`weeks`](/reference/addons/weeks/): without it `get("week")` is `NaN` and `set("week", n)` is invalid. A missing unit is the method's default, and an unknown one makes the result invalid: an invalid instance, `NaN` or `false`.
 
 ### `Locale`
 

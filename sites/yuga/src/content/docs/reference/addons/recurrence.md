@@ -212,7 +212,7 @@ toJSON(): string | null
 
 The iCalendar lines, which `yuga.recurrence` reads back. A time zone is a `TZID` and UTC a `Z`. The system's time zone has neither: its times are floating. `UNTIL` is in UTC for a rule in a time zone, as RFC 5545 asks. An invalid rule is `"Invalid Recurrence"`, and its `toJSON()` is `null`.
 
-`console.log` and `util.inspect` print a rule readably in Node.js, Deno and Bun, as its `toString()` in `Recurrence<…>`:
+`console.log` and `util.inspect` print a rule readably in Node.js, Deno and Bun, as its `toString()` in `Recurrence<…>`, in development only (a production build, `process.env.NODE_ENV === "production"`, prints the raw object):
 
 ```ts
 const payday = yuga.recurrence({ frequency: "monthly", byDay: { weekday: "friday", nth: -1 }, count: 3 }, "2024-01-01 09:00");

@@ -20,13 +20,25 @@ Without it the unit methods only read: `hour()` takes no argument, and there is 
 
 ## Adds
 
-### `millisecond()`, `second()`, `minute()`, `hour()`, `day()`, `week()`, `date()`, `month()`, `quarter()` and `year()`
+### `millisecond()`, `second()`, `minute()`, `hour()`, `day()`, `date()`, `month()`, `quarter()` and `year()`
 
 ```ts nocheck
 hour(value: number): Yuga
 ```
 
-Each takes a value and returns a copy with the unit set. `week(value)` sets the ISO week of the year and keeps the day of the week. Values out of range carry over to the next unit, and setting a month clamps the day to the end of a shorter month. See [Get and set](/guides/get-and-set/).
+Each takes a value and returns a copy with the unit set. The week of the year's setter, `week(value)`, is in [`weeks`](/reference/addons/weeks/). Values out of range carry over to the next unit, and setting a month clamps the day to the end of a shorter month. See [Get and set](/guides/get-and-set/).
+
+### `utcOffset()`
+
+```ts nocheck
+utcOffset(offset: number | string, keepLocalTime?: boolean): Yuga
+```
+
+The setter form of `utcOffset()`: the same moment in a fixed offset from UTC, which DST doesn't apply to. The offset is minutes (`-240`), hours when 16 or less in absolute value (`-4`), or a string (`"-04:00"`, `"+0530"`). `0` is `utc()`. With `keepLocalTime` the wall clock stays and the moment changes. An offset of a day or more, or `NaN`, is an invalid instance. The getter, `utcOffset()` without an argument, is in core, and without `setters` a call with an offset only reads it.
+
+```ts
+yuga("2024-05-15T10:00:00Z").utcOffset(-240).hour(); // 6
+```
 
 ### `set()`
 

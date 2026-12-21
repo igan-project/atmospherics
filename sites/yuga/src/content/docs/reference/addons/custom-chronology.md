@@ -9,7 +9,7 @@ A calendar is a few functions. This fiscal calendar has years of 52 weeks from M
 
 ```ts
 import { yuga as base } from "yugajs";
-import { bounds, customChronology, type CustomChronology } from "yugajs/addons";
+import { bounds, conversions, customChronology, type CustomChronology } from "yugajs/addons";
 
 declare module "yugajs" {
   namespace yuga {
@@ -69,7 +69,7 @@ const fiscal: CustomChronology = {
   names: () => ({ months: Array.from({ length: 12 }, (_, index) => `P${index + 1}`) }),
 };
 
-const yuga = base.with(bounds, [customChronology, { calendars: { "fiscal-445": fiscal } }]);
+const yuga = base.with(bounds, conversions, [customChronology, { calendars: { "fiscal-445": fiscal } }]);
 
 const day = yuga("2024-08-12").chronology("fiscal-445");
 

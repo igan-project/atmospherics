@@ -12,6 +12,7 @@ const methods = [
   "business-days",
   "calendar",
   "chronology",
+  "conversions",
   "custom-chronology",
   "custom-parse-format",
   "day-of-year",

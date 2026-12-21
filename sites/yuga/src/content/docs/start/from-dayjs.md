@@ -53,7 +53,8 @@ Day.js has these in core. yuga has them as addons, and the codemod installs all 
 | `diff` | [`diff`](/reference/addons/diff/) |
 | `format` | [`format`](/reference/addons/format/) (installs `locales`) |
 | `locale`, `instance.locale()`, `yuga.locales` | [`locales`](/reference/addons/locales/) |
-| `set`, `hour(5)` | [`setters`](/reference/addons/setters/) |
+| `set`, `hour(5)`, `utcOffset(offset, keepLocalTime?)` | [`setters`](/reference/addons/setters/) (`utcOffset()` without an argument is core) |
+| `unix()` | [`conversions`](/reference/addons/conversions/) (with `toInstant()` and `toPlainDate()`). `dayjs.unix(seconds)` is core |
 | `get` | [`get`](/reference/addons/get/) |
 | `toString` with the zone's name, `toUTCString`, `offsetName` | [`zone-names`](/reference/addons/zone-names/) |
 | `2024/05/15`, `20240515`, `May 15, 2024` | [`lenient-parse`](/reference/addons/lenient-parse/) |
@@ -142,7 +143,7 @@ Several Day.js plugins are part of yuga's core or of the addons above. The other
 | `utc`, `timezone` | Core: `yuga.utc`, `yuga.tz`, `instance.tz`. `zoneNames` for `offsetName` and the zone's name in `toString` |
 | `isSameOrBefore`, `isSameOrAfter` | `bounds` |
 | `quarterOfYear` | Core: `quarter()`, the `Q` token |
-| `isoWeek` (the unit), `weekOfYear` (`week()`) | `week()` is core, `startOf("isoWeek")` is `bounds` |
+| `isoWeek` (the unit), `weekOfYear` (`week()`) | `week()` is `weeks`, `startOf("isoWeek")` is `bounds` |
 | `customParseFormat` | `customParseFormat` |
 | `advancedFormat` | `advancedFormat` (`Q`, `Do` are core) |
 | `localizedFormat` | `localizedFormat` |
@@ -152,7 +153,7 @@ Several Day.js plugins are part of yuga's core or of the addons above. The other
 | `isToday`, `isTomorrow`, `isYesterday` | `isToday`, all three |
 | `isLeapYear` | `isLeapYear` |
 | `dayOfYear` | `dayOfYear` |
-| `weekday`, `weekYear`, `isoWeek` (the rest), `isoWeeksInYear` | `weeks` |
+| `weekday`, `weekYear`, `isoWeek` (the rest), `isoWeeksInYear` | `weeks`, which also has the ISO `week()` |
 | `arraySupport`, `bigIntSupport`, `objectSupport` | `inputs`, one addon for all three |
 | `toArray`, `toObject` | `toArray`, `toObject` |
 | `pluralGetSet` | Removed: use the singular methods, `minute()` for `minutes()` |

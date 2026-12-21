@@ -43,6 +43,8 @@ yuga("2024-05-15").diff("2024-01-31", "month"); // 3
 yuga("2024-05-15").diff("2024-01-31", "month", true); // 3.48…, the same fraction as Day.js
 ```
 
+<!-- TODO(v0.5.0 follow-up): `{ exact: true }` moves from `diff` into the `preciseDiff` addon. Update this section and its example when it lands. -->
+
 Months and years are counted on the calendar, the same as Day.js and Moment.js. With `{ exact: true }` they are Temporal's calendar arithmetic instead:
 
 ```ts

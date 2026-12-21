@@ -17,6 +17,11 @@ yuga(Temporal.Instant.from("2024-05-15T10:20:00Z"));
 ## Out
 
 ```ts
+import { yuga as base } from "yugajs";
+import { conversions } from "yugajs/addons";
+
+const yuga = base.with(conversions);
+
 const day = yuga.tz("2024-05-15 10:20", "Asia/Tokyo");
 
 day.toTemporal(); // Temporal.ZonedDateTime
@@ -24,7 +29,7 @@ day.toInstant()?.toString(); // "2024-05-15T01:20:00Z"
 day.toPlainDate()?.toString(); // "2024-05-15"
 ```
 
-An invalid instance has no Temporal value, so these are `null` for it. `isValid()` narrows the instance, and then they aren't:
+`toTemporal()` is core. `toInstant()` and `toPlainDate()` are the [`conversions`](/reference/addons/conversions/) addon. An invalid instance has no Temporal value, so these are `null` for it. `isValid()` narrows the instance, and then they aren't:
 
 ```ts
 const day = yuga.tz("2024-05-15 10:20", "Asia/Tokyo");

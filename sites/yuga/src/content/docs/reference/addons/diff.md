@@ -16,6 +16,8 @@ yuga("2024-05-15").diff("2024-05-01", "day"); // 14
 yuga("2024-05-15").diff("2024-01-31", "month", true); // 3.48…
 ```
 
+<!-- TODO(v0.5.0 follow-up): the `{ exact: true }` option moves into the `preciseDiff` addon. Move its row, its examples and the description of this page when it lands. -->
+
 ## Adds
 
 ### `diff()`

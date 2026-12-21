@@ -36,7 +36,7 @@ export const isLeapYear = defineAddon<undefined, "isLeapYear">((_, Class) => {
 });
 ```
 
-`this.y` is the year in the instance's time zone, and is `NaN` for an invalid instance, where `isLeapYear()` is `false`. The import at the top is explained in [Internals](#internals). An addon never throws: an invalid instance, an unknown unit or a bad config gives an invalid instance, `NaN`, `false`, `[]` or `null`.
+`this.y` is the year in the instance's time zone, and is `NaN` for an invalid instance, where `isLeapYear()` is `false`. The import at the top is explained in [Internals](#internals). An addon doesn't throw on the values it is given: an invalid instance, an unknown unit or a bad config gives an invalid instance, `NaN`, `false`, `[]` or `null`.
 
 ## Internals
 
@@ -219,4 +219,6 @@ Core is only the engine, so an addon that uses a method of another addon (`forma
 - **Install is per factory.** `with` makes a new class, and installs the parent's addons again followed by the new ones, so `install` runs once for each factory, in order. Don't keep state in a module variable that factories would share, and don't patch `yuga` or `Yuga` from `yugajs` itself (for a change to core use [`augment`](/guides/augment/)).
 - **Instances of other factories reach you.** Use `item instanceof Class` to tell your own from another factory's, and `factory(item)` to bring one in. Type a method that takes another interval, rule or duration so it accepts one from any factory, as `overlaps` and `conflicts` do.
 - **Factories combine.** `a.with(b)` runs your addon again, in the new factory, with the config it has in `b`, see [Combine factories](/start/addons/#combine-factories).
-- **Never throw.** If your install function throws, `with` leaves the addon out of the new factory, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`). Its dependencies stay installed.
+- **Don't throw from a method.** If your install function throws, the error reaches the caller of `with`, and the factory `with` was called on is left as it was, so an app finds out when it starts. Methods return an invalid instance, `NaN`, `false` or `null` for what they can't read.
+
+<!-- TODO(v0.5.0 follow-up): values outside the declared types may now throw, and errors from the caller's own code (proxies, getters, callbacks) reach the caller. Revisit this bullet and the sentence above about an addon that never throws. -->

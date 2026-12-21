@@ -7,9 +7,9 @@ description: Turn an instance into text with Day.js's format tokens, in any loca
 
 ```ts
 import { yuga as base } from "yugajs";
-import { format } from "yugajs/addons";
+import { conversions, format } from "yugajs/addons";
 
-const yuga = base.with(format);
+const yuga = base.with(format, conversions);
 
 yuga("2024-05-15").format("dddd, MMMM Do YYYY"); // "Wednesday, May 15th 2024"
 yuga("2024-05-15 14:05").format("h:mm A"); // "2:05 PM"
@@ -51,7 +51,7 @@ const day = yuga.utc("2024-05-15T10:20:00Z");
 
 day.toISOString(); // "2024-05-15T10:20:00.000Z"
 day.valueOf(); // 1715768400000
-day.unix(); // 1715768400
+day.unix(); // 1715768400, the `conversions` addon
 day.toDate(); // A Date.
 day.toJSON(); // "2024-05-15T10:20:00.000Z"
 ```

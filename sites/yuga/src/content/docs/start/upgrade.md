@@ -3,7 +3,7 @@ title: Upgrade to 0.5.0
 description: From 0.4.0 to 0.5.0, where core is only the engine. Which addon each moved method needs, strings, configs and types.
 ---
 
-In 0.5.0 core is only the engine: time zones and offsets, the fields, parsing ISO 8601 strings and numbers, units, `add` and `subtract`, the getters, `with`, `valueOf`, `toDate`, `toISOString`, `toJSON`, `toString`, `isValid` and `toTemporal`. Everything else Day.js's core has is an [addon](/start/addons/) you install with `yuga.with(...)`. Core is about 6 kB of brotli instead of about 9 kB.
+In 0.5.0 core is only the engine: time zones and offsets, the fields, parsing ISO 8601 strings and numbers, units, `add` and `subtract`, the getters, `with`, `$`, `valueOf`, `toDate`, `toISOString`, `toJSON`, `toString`, `isValid`, `toTemporal`, the `utcOffset()` getter and `yuga.unix(seconds)`. Everything else Day.js's core has is an [addon](/start/addons/) you install with `yuga.with(...)`. Core is about 6 kB of brotli instead of about 9 kB.
 
 The old behavior is removed with no aliases. Without an addon its members are missing from that factory's types, so TypeScript shows what to install, and at run time they are absent.
 
@@ -16,10 +16,14 @@ The old behavior is removed with no aliases. Without an addon its members are mi
 | `yuga.locale`, `yuga.locales`, `yuga.en`, `yuga.Ls`, `instance.locale()`, the `locale` option | [`locales`](/reference/addons/locales/) | None of them exist. Every instance is English, and weeks start on Sunday. |
 | `set`, and the setter form of the unit methods (`hour(5)`, `month(1)`) | [`setters`](/reference/addons/setters/) | `hour()` and the other unit methods only read. `inputs` installs `setters`. |
 | `get` | [`get`](/reference/addons/get/) | There is no `get`: use `hour()` and the other getters. |
+| `week()` and its setter, `get("week")`, `set("week", n)` | [`weeks`](/reference/addons/weeks/), with the other week methods and the week-year | There is no week of the year: `get("week")` is `NaN` and `set("week", n)` is invalid. `startOf("isoWeek")` is `bounds`. |
+| `utcOffset(offset, keepLocalTime?)`, the setter form | [`setters`](/reference/addons/setters/) | A call with an offset only reads it. `utcOffset()` without an argument stays in core. |
+| `unix()`, `toInstant()`, `toPlainDate()` | [`conversions`](/reference/addons/conversions/) | The methods are absent. Use `valueOf()` and `toTemporal()`. `yuga.unix(seconds)` stays in core. |
 | `toString` with the zone's name, `toUTCString`, `offsetName` | [`zone-names`](/reference/addons/zone-names/) | `toString()` has the numeric offset (`Mon Dec 21 2026 10:00:00 GMT+0200`), the same in every engine. `toUTCString` and `offsetName` are absent. |
 | RFC 2822 strings (`Wed, 15 May 2024 10:20:30 +0200`) | [`rfc2822`](/reference/addons/rfc2822/) | They are invalid. |
 | `2024/05/15`, `20240515`, `2024-5-5`, `May 15, 2024` and the other forms of `Date.parse` | [`lenientParse`](/reference/addons/lenient-parse/) | They are invalid. |
 | `diff`, with `exact` and `yuga.DiffOptions` | [`diff`](/reference/addons/diff/) | There is no `diff`. |
+<!-- TODO(v0.5.0 follow-up): `exact` moves from `diff` into the `preciseDiff` addon. Update this row, the `diff` page and the Compare and diff guide. -->
 | `rule.conflicts(other)`, `rule.conflicts(rules)`, `yuga.recurrence.conflicts(rules)` | [`recurrenceConflicts`](/reference/addons/recurrence-conflicts/), which installs `recurrence` | Rules have no `conflicts`. Everything else on rules, `contains` included, is the same and exact. |
 | `yuga.augment` | [`augment`](/guides/augment/) | There is no `yuga.augment`. |
 
@@ -34,6 +38,7 @@ A project that used all of it installs all of it, in one module:
 import { yuga as base } from "yugajs";
 import {
   bounds,
+  conversions,
   diff,
   format,
   get,
@@ -43,7 +48,17 @@ import {
   zoneNames,
 } from "yugajs/addons";
 
-export const yuga = base.with(bounds, diff, format, get, lenientParse, rfc2822, setters, zoneNames);
+export const yuga = base.with(
+  bounds,
+  conversions,
+  diff,
+  format,
+  get,
+  lenientParse,
+  rfc2822,
+  setters,
+  zoneNames
+);
 ```
 
 - Addons list the addons they use as dependencies, and `with` installs those first with their default config. `weeks` installs `format` and `setters`, `interval` installs `duration`, `diff`, `bounds`, `format` and `setters`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use.
@@ -92,6 +107,7 @@ Several addons with configs go in one call, and an explicit config wins in any o
 ## `yuga.$`
 
 - `localeOf`, `format` and `formatToken` are set by the `locales` and `format` addons, so they are on the factories that have them. `intlName`, `lazy` and `resolveLocale` are no longer public: they are internal to `locales`. `intlNameOf` stays in `yugajs/helpers`.
+- `yuga.$` stays the holder of the hooks for addon authors, and it is not for app code.
 - `yuga.$.previous(name)` is public, for addons that wrap a method, see [Write an addon](/guides/write-an-addon/#wrapping-a-method-of-core).
 - `$` gains `rfc` and `localeName` (the hooks of `rfc2822` and `locales`, for addons) and `valueOfAdd`.
 
@@ -104,6 +120,11 @@ Several addons with configs go in one call, and an explicit config wins in any o
 - `with` takes any number of entries, with exact types. It was capped at 8 entries with a config.
 - A factory is an entry: `a.with(b)`, and `a(b)`, give a factory with the addons of both, see [Combine factories](/start/addons/#combine-factories).
 - A method that takes another interval, rule or duration (`overlaps`, `conflicts`) takes one from any factory in the types.
+- An addon that throws when it installs is not swallowed any more: the error reaches the caller of `with`, and the factory it was called on is unchanged. Before, `with` left the addon out and warned in development.
+
+## `util.inspect`
+
+The readable `console.log` and `util.inspect` output of instances, durations, intervals and rules in Node.js is for development only. A production build (`process.env.NODE_ENV === "production"`) drops the hooks, so `console.log` shows the raw object.
 
 ## `augment`
 

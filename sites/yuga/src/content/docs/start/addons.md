@@ -45,7 +45,7 @@ import { yuga } from "./yuga";
 yuga([2024, 4, 15]).fromNow();
 ```
 
-A Day.js project takes the addons that cover Day.js's core API: `bounds`, `diff`, `format`, `get`, `lenientParse`, `rfc2822`, `setters` and `zoneNames`. The [codemod](/start/from-dayjs/#the-codemod) writes this module for you.
+A Day.js project takes the addons that cover Day.js's core API: `bounds`, `conversions`, `diff`, `format`, `get`, `lenientParse`, `rfc2822`, `setters` and `zoneNames`. The [codemod](/start/from-dayjs/#the-codemod) writes this module for you.
 
 A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first.
 
@@ -75,6 +75,7 @@ In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the a
 - **An explicit config wins in any order.** A tuple's config is used wherever the tuple is in the call, before or after an addon that depends on it. A dependency never replaces it with the default.
 - **The same addon again** returns the same factory when its config is the same object (`===`). A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, the new factory has the new one and the factory you called `with` on keeps its own.
 - **A factory is an entry too.** `a.with(b)` combines two factories, see [Combine factories](#combine-factories).
+- **An addon that throws** when it installs is not swallowed. The error reaches the caller of `with`, and the factory it was called on is left as it was.
 - **Dependencies are installed** for you, first, with their default config: `durationFormat` needs `duration`, `format` needs `locales`, and `weeks` needs `format` and `setters`. A dependency that's installed already is never installed again, so its config stays. `relativeTime` installs `diff`, `interval` installs `duration`, `diff`, `bounds` and `format`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use: it names the addons it installs, and the ones they install come with them.
 - **Settings are copied** from the factory you called `with` on when the new one is made (the current locale, the default time zone), then they are independent: `child.locale("fr")` doesn't change the parent's. Time zone data and registered locales are shared by every factory, so a locale you register or change with `updateLocale` is there in all of them.
 - **Instances work across factories at run time.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
@@ -103,7 +104,9 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 - **The later one wins.** An addon both have with different configs gets `b`'s config. An addon `b` has only as a dependency, with no config of its own, keeps the config `a` has for it. If two addons replace the same method, the one from `b` is on top, so `a.with(b)` and `b.with(a)` differ only then.
 - **It mixes with the other entries.** `a.with(b, [tz, { zone: "UTC" }], minMax)` is fine.
 - **Nothing new returns `a` itself.** `a.with(a)` and `a.with(base)` are `a`.
-- **It never throws.** A value that can't be read (a revoked proxy, for example) is skipped in `with` and is an invalid date in a factory call.
+- **A value that can't be read** (a revoked proxy, for example) is skipped in `with` and is an invalid date in a factory call.
+
+<!-- TODO(v0.5.0 follow-up): values outside the declared types may now throw, and errors thrown by the caller's own code (proxies, getters, callbacks) reach the caller. Update this bullet and the other "never throws" statements when it lands. -->
 
 ## Subpath imports
 
@@ -122,10 +125,11 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | Addon | Adds |
 | --- | --- |
 | [`bounds`](/reference/addons/bounds/) | `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame`, `isSameOrBefore`, `isSameOrAfter` |
-| [`diff`](/reference/addons/diff/) | `diff`, with the `exact` option |
+| [`diff`](/reference/addons/diff/) | `diff`, with the `exact` option <!-- TODO(v0.5.0 follow-up): `exact` moves into the `preciseDiff` addon --> |
 | [`format`](/reference/addons/format/) | `format` and its tokens. Installs `locales` |
 | [`locales`](/reference/addons/locales/) | `yuga.locale`, `yuga.locales`, `instance.locale()`, and locales from any BCP 47 tag |
-| [`setters`](/reference/addons/setters/) | `set` and the setter form of the unit methods (`hour(5)`) |
+| [`setters`](/reference/addons/setters/) | `set`, the setter form of the unit methods (`hour(5)`) and of `utcOffset(offset, keepLocalTime?)` |
+| [`conversions`](/reference/addons/conversions/) | `unix()`, `toInstant()`, `toPlainDate()` |
 | [`get`](/reference/addons/get/) | `get(unit)` |
 | [`zone-names`](/reference/addons/zone-names/) | The zone's name in `toString`, `toUTCString`, `offsetName` |
 | [`lenient-parse`](/reference/addons/lenient-parse/) | `2024/05/15`, `May 15, 2024` and the other strings `Date` reads |
@@ -160,7 +164,7 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 
 | Addon | Adds |
 | --- | --- |
-| [`weeks`](/reference/addons/weeks/) | `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
+| [`weeks`](/reference/addons/weeks/) | `week()`, `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
 | [`day-of-year`](/reference/addons/day-of-year/) | `dayOfYear()` |
 | [`is-leap-year`](/reference/addons/is-leap-year/) | `isLeapYear()` |
 | [`business-days`](/reference/addons/business-days/) | `isBusinessDay()`, `businessAdd()`, `businessDiff()`, holidays |

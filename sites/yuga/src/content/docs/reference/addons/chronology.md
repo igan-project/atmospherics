@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds methods to dates. Puts an instance in anothe
 
 ```ts
 import { yuga as base } from "yugajs";
-import { bounds, chronology } from "yugajs/addons";
+import { bounds, chronology, customParseFormat } from "yugajs/addons";
 
-const yuga = base.with(bounds, chronology);
+const yuga = base.with(bounds, chronology, customParseFormat);
 
 const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
 
@@ -93,7 +93,7 @@ The 13th month of the Coptic and Ethiopic years has its name too:
 yuga("2023-09-07").chronology("coptic").format("MMMM"); // "Nasie"
 ```
 
-These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek()`, `weekYear()`, the `w` and `W` tokens), `toPlainDate()`, `toTemporal()`, `toString()`, `format()` without a template, and the dates of the `recurrence` addon.
+These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek()`, `weekYear()`, the `w` and `W` tokens, the [`weeks`](/reference/addons/weeks/) addon), `toPlainDate()` ([`conversions`](/reference/addons/conversions/)), `toTemporal()`, `toString()`, `format()` without a template, and the dates of the `recurrence` addon.
 
 - A parsed `YY` is a year of the ISO century: `"03"` is the year 2003 of the calendar. Use `YYYY`.
 - Month names of another calendar aren't parsed (`"26 اردیبهشت 1403"`): use numbers.

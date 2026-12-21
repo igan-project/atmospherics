@@ -102,7 +102,7 @@ console.log(length); // Duration<PT1H30M>
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
-- `console.log` and `util.inspect` print a duration readably in Node.js, Deno and Bun, as its `toISOString()` in `Duration<…>`.
+- `console.log` and `util.inspect` print a duration readably in Node.js, Deno and Bun, as its `toISOString()` in `Duration<…>`, in development only: a production build (`process.env.NODE_ENV === "production"`) prints the raw object.
 - `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It returns `null` otherwise. A fraction of a millisecond is split into whole microseconds and nanoseconds: 8572678.37 ms is `PT2H22M52.67837S`, with 370 microseconds and no nanoseconds.
 
 The [`duration-format`](/reference/addons/duration-format/) addon adds `toLocaleString()`, every part in words in the duration's locale: "1 hour, 30 minutes". It also replaces `format` with moment-duration-format's templates, whose tokens differ from these.

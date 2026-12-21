@@ -3,7 +3,7 @@ title: weeks
 description: Weekdays, ISO weeks and week years, from Day.js's weekday, isoWeek, weekYear and isoWeeksInYear plugins.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `weekday`, `isoWeek`, `weekYear`, `isoWeeksInYear` and `weekOfYear` plugins. It installs the [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `weekday`, `isoWeek`, `weekYear`, `isoWeeksInYear` and `weekOfYear` plugins. It is where `week()` and its setter live: core has no week of the year. It installs the [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -14,6 +14,7 @@ const yuga = base.with(weeks);
 const day = yuga("2024-12-30");
 
 day.isoWeekday(); // 1, Monday
+day.week(); // 1, the ISO week
 day.isoWeek(); // 1
 day.isoWeekYear(); // 2025, the year the week belongs to
 yuga("2024-05-15").locale("en-gb").weekday(); // 2, the third day of a Monday week
@@ -31,6 +32,15 @@ weekday(value: number): Yuga
 
 The day of the week by the locale's first day: 0 is Sunday in `en` and Monday in `en-gb`. The setter moves within the week, like `day(value)`.
 
+### `week()`
+
+```ts nocheck
+week(): number
+week(value: number): Yuga
+```
+
+The ISO week of the year (weeks start on Monday, the first week has January 4th). The setter moves to that week and keeps the day of the week. It isn't Day.js's `weekOfYear` `week()`, which is the locale's week: `format("w")` is the locale's week, while `week()` stays the ISO week like `format("W")`. Core doesn't have it: without `weeks`, `get("week")` is `NaN` and `set("week", n)` is invalid.
+
 ### `isoWeekday()`
 
 ```ts nocheck
@@ -47,7 +57,7 @@ isoWeek(): number
 isoWeek(value: number): Yuga
 ```
 
-The ISO week of the year, an alias of core's `week()` for Day.js code.
+The ISO week of the year, an alias of `week()` for Day.js code.
 
 ### `isoWeekYear()` and `weekYear()`
 
