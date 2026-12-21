@@ -60,7 +60,7 @@ It completes when the rule has no more occurrences (`count`, `until`, or an inva
 import { yuga as base } from "yugajs";
 import { recurrence } from "yugajs/addons";
 
-const yuga = base.with(recurrence);
+const yuga = base.with(observable, recurrence);
 
 const payday = yuga.recurrence({ frequency: "monthly", byDay: { weekday: "friday", nth: -1 } }, "2024-01-01 09:00");
 

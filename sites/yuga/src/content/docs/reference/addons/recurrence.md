@@ -153,6 +153,9 @@ for (const date of workdays.iterate("2024-03-01")) {
 A rule with a `duration` has occurrences that last. Each is a window, `[start, start + duration)`, and `rule.duration` is the duration (a [`Duration`](/reference/addons/duration/) when that addon is installed, an ISO 8601 string otherwise, `null` when unset).
 
 ```ts
+import { interval } from "yugajs/addons";
+
+const yuga = base.with(recurrence, interval);
 const standup = yuga.recurrence(
   { frequency: "daily", byDay: ["monday", "tuesday", "wednesday", "thursday", "friday"], duration: "PT30M" },
   "2024-01-01 09:00"
@@ -172,6 +175,7 @@ standup.toString(); // "DTSTART:20240101T090000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE
 With the [`interval`](/reference/addons/interval/) addon installed too, in either order, `intervals(from, to)` is the occurrences in a range as intervals of the rule's duration, and an all-day rule's are whole days. `between` and `intervals` take an `Interval` as the range.
 
 ```ts
+const yuga = base.with(recurrence, interval);
 const rule = yuga.recurrence({ frequency: "daily", duration: "PT2H" }, "2024-01-01 23:00");
 
 rule.intervals("2024-01-02 00:30", "2024-01-02 01:00").map((i) => i.format("MM-DD HH:mm")); // ["01-01 23:00 – 01-02 01:00"]

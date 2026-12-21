@@ -26,7 +26,7 @@ The built-in `isLeapYear` addon is this, with a check for other calendars:
 ```ts
 import { defineAddon, type yuga } from "yugajs";
 
-export const isLeapYear = defineAddon<undefined>((_, Class) => {
+export const isLeapYear = defineAddon<undefined, "isLeapYear">((_, Class) => {
   Class.prototype.isLeapYear = function (this: yuga.Yuga): boolean {
     const { y } = this;
 
@@ -98,23 +98,84 @@ yuga("2024-05-18").isWeekend(); // true, Saturday
 yuga("2024-05-19").isWeekend(); // false, Sunday
 ```
 
+The [Types](#types) section below shows how TypeScript learns `isWeekend`.
+
 Each factory runs the addon with its own config: `base.with(weekend)` and `base.with(weekend, { days: [5, 6] })` don't share state, so keep state inside the function, not at the top of your module.
 
 ## Types
 
-TypeScript knows a method once you declare it, the same way the built-in addons do, by merging into the `yuga.Yuga` interface in the file of the addon:
+A factory's type lists the addons it has, so your methods must be typed per factory, not on a global interface. Give `defineAddon` the addon's id as its second type argument, and register what it adds in `yuga.AddonKinds` under that id. An entry has one object for each kind of value it extends, and a factory merges the entries of its own ids only:
 
-```ts nocheck
+```ts
+import { defineAddon, type yuga } from "yugajs";
+import { yuga as base } from "yugajs";
+
 declare module "yugajs" {
   export namespace yuga {
-    export interface Yuga {
-      isWeekend(): boolean;
+    export interface AddonKinds<Ids extends string> {
+      weekend: {
+        // Members of every date (`yuga()` and what its methods return).
+        Yuga: { isWeekend(): boolean };
+        // Members of the factory, `yuga` itself.
+        Factory: { weekendDays(): number[] };
+      };
+      freeDay: {
+        // Only when the factory has the `weekend` addon too.
+        Yuga: "weekend" extends Ids ? { isFreeDay(): boolean } : {};
+      };
     }
   }
 }
+
+const days = [0, 6];
+
+export const weekend = defineAddon<undefined, "weekend">((_, Class, factory) => {
+  Class.prototype.isWeekend = function (this: yuga.Yuga<"weekend">) {
+    return days.includes(this.day());
+  };
+  factory.weekendDays = () => [...days];
+});
+
+export const freeDay = defineAddon<undefined, "freeDay">((_, Class) => {
+  Object.assign(Class.prototype, {
+    isFreeDay(this: yuga.Yuga<"weekend" | "freeDay">) {
+      return this.isWeekend();
+    },
+  });
+});
+
+const plain = base.with(weekend);
+const both = base.with(weekend, freeDay);
+
+plain("2024-05-18").isWeekend(); // true
+both("2024-05-18").isFreeDay(); // true
+// @ts-expect-error -- `freeDay` is not installed in `plain`.
+plain("2024-05-18").isFreeDay();
 ```
 
-The declaration applies to every `yuga` in the program that imports the file, whether or not that factory has the addon installed.
+The kinds are `Yuga` (an instance), `Factory`, `Recurrence`, `Duration`, `Interval`, `Value` (what a rule reads its `duration` as), `Options` (the options of `yuga(parsable, options)`), `Locale` (fields of a locale object), `Utils` (members of `yuga.$`) and `Input` (a type `yuga()` accepts). A kind can name the factory's own types with the ids it is given: `yuga.Yuga<Ids>` is an instance of this factory, so a method that returns a date returns the right one through any chain.
+
+A member that needs another addon is gated on its id, `"other" extends Ids ? { ... } : {}`, so it appears only when both are installed. The built-in `interval` does this for `intervals()` on a recurrence rule, and `observable` for `observe()`. If your addon depends on another, include its id in your ids (`defineAddon<undefined, "hours" | "duration">`, see [Dependencies](#dependencies)) and its members are typed in your function without a gate.
+
+`defineAddon<Config, "id">` returns an `Addon<Config, "id">`, and `with` returns a `Factory` that has your id added to its ids. In an error, `Yuga<"weekend">` names what that factory has. Plain `yuga.Yuga` means core only, so write `yuga.Yuga<"weekend">` in a method that calls one of your own.
+
+### Wrapping a method of core
+
+To change a method of core, such as `add` or `format`, read the original with `yuga.$.previous(name)` instead of keeping `Class.prototype.name` in a variable. It returns a holder, `{ f }`, and you call `holder.f` when the method runs:
+
+```ts
+import { defineAddon, type yuga } from "yugajs";
+
+export const loud = defineAddon<undefined>((_, Class, { $ }) => {
+  const format = $.previous("format");
+
+  Class.prototype.format = function (this: yuga.Yuga, template?: string) {
+    return `${format.f.call(this, template)}!`;
+  };
+});
+```
+
+An [`augment`](/guides/augment/) of core's `format` replaces what `holder.f` holds, so your wrapper calls the new one, in factories made before it too. A copy of the method taken at install would keep calling the old one.
 
 ## Dependencies
 
@@ -124,7 +185,7 @@ The second argument of `defineAddon` lists the addons yours needs. `with` instal
 import { defineAddon, type yuga } from "yugajs";
 import { duration } from "yugajs/addons";
 
-export const hours = defineAddon<undefined>((_, __, { duration: create }) => {
+export const hours = defineAddon<undefined, "hours" | "duration">((_, __, { duration: create }) => {
   // `duration` is on the factory by now.
   console.log(create({ hours: 1 }).asMinutes()); // 60
 }, [duration]);
@@ -134,6 +195,6 @@ Import another addon only to depend on it. What addons share lives in `yugajs/he
 
 ## Rules of thumb
 
-- **Install is per factory.** `with` makes a new class, and installs the parent's addons again followed by the new ones, so `install` runs once for each factory, in order. Don't keep state in a module variable that factories would share, and don't patch `yuga` or `Yuga` from `yugajs` itself.
+- **Install is per factory.** `with` makes a new class, and installs the parent's addons again followed by the new ones, so `install` runs once for each factory, in order. Don't keep state in a module variable that factories would share, and don't patch `yuga` or `Yuga` from `yugajs` itself (for a change to core use [`augment`](/guides/augment/)).
 - **Instances of other factories reach you.** Use `item instanceof Class` to tell your own from another factory's, and `factory(item)` to bring one in.
 - **Never throw.** If your install function throws, `with` leaves the addon out of the new factory, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`). Its dependencies stay installed.

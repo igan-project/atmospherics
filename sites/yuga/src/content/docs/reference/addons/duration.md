@@ -115,7 +115,7 @@ The duration in words, with the words and thresholds of the [`relative-time`](/r
 import { yuga as base } from "yugajs";
 import { relativeTime } from "yugajs/addons";
 
-const yuga = base.with(relativeTime);
+const yuga = base.with(duration, relativeTime);
 
 yuga.duration(2, "days").humanize(); // "2 days"
 yuga.duration(2, "hours").humanize(true); // "in 2 hours"

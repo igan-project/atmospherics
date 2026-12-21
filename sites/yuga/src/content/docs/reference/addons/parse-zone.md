@@ -42,7 +42,7 @@ Creates an instance at the offset written in a string, with the same arguments a
 import { yuga as base } from "yugajs";
 import { customParseFormat, iso } from "yugajs/addons";
 
-const yuga = base.with(customParseFormat, iso);
+const yuga = base.with(customParseFormat, iso, parseZone);
 
 yuga.parseZone("2024-01-01 10:00 +0530", "YYYY-MM-DD HH:mm ZZ").utcOffset(); // 330
 yuga.parseZone("2024-01-01T10:00+05").format(); // "2024-01-01T10:00:00+05:00"

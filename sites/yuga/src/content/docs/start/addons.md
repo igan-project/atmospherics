@@ -46,6 +46,25 @@ yuga([2024, 4, 15]).fromNow();
 
 A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first.
 
+## Types
+
+A factory's type lists the addons it has. `yuga.with(...)` returns a `Factory` that knows them, and a member of an addon that isn't installed is a type error, caught before it is a runtime one:
+
+```ts
+import { yuga as base } from "yugajs";
+import { isLeapYear } from "yugajs/addons";
+
+const withLeap = base.with(isLeapYear);
+
+withLeap("2024-05-15").isLeapYear(); // true
+// @ts-expect-error -- `base` has no isLeapYear, `with` didn't install it.
+base("2024-05-15").isLeapYear();
+```
+
+The error names what the factory has: for `base` it is `Property 'isLeapYear' does not exist on type 'YugaMembers<never>'`, and for `base.with(weeks, dayOfYear)` it is `... on type 'Yuga<"dayOfYear" | "weeks">'`. Members one addon adds to another's values appear only when both are installed: `intervals()` and `observe()` on a recurrence rule need `interval` and `observable`, and a rule's `duration` is a `Duration` with `duration`.
+
+In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the addons (`Yuga<"isLeapYear">`). `Yuga` alone means core only. You rarely write them: the type of the `yuga` you export from your module already has them. To add types for an addon of your own, see [Write an addon](/guides/write-an-addon/#types).
+
 ## `with`
 
 - **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.

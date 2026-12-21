@@ -203,7 +203,7 @@ With the [`recurrence`](/reference/addons/recurrence/) addon installed too, in e
 import { yuga as base } from "yugajs";
 import { recurrence } from "yugajs/addons";
 
-const yuga = base.with(recurrence);
+const yuga = base.with(interval, recurrence);
 
 const standup = yuga.recurrence({ frequency: "daily", duration: "PT30M" }, "2024-01-01 09:00");
 

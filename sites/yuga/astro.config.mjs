@@ -163,6 +163,7 @@ export default defineConfig({
             "guides/time-zones",
             "guides/temporal",
             "guides/write-an-addon",
+            "guides/augment",
           ],
         },
         reference,
