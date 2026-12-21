@@ -15,7 +15,7 @@ export const hello = defineAddon<undefined>((_config, _Class, _factory) => {
 });
 ```
 
-- `config` is what the user passed to `with(addon, config)`, or `undefined`.
+- `config` is what the user passed in a tuple, `with([addon, config])`, or `undefined`.
 - `Class` is the class of this factory's instances. Methods you add to `Class.prototype` are on every date this factory makes.
 - `factory` is the factory itself: the `yuga` the user calls. Properties you add to it are on `yuga`.
 
@@ -53,7 +53,8 @@ export const earliest = defineAddon<undefined>((_, Class, factory) => {
       const day = item instanceof Class ? (item as yuga.Yuga) : factory(item);
 
       if (!day.isValid()) return day;
-      if (!result || day.isBefore(result)) result = day;
+      // Core compares by `valueOf()`. `isBefore` is the `bounds` addon: list it in the dependencies to use it.
+      if (!result || day.valueOf() < result.valueOf()) result = day;
     }
 
     return result;
@@ -65,7 +66,7 @@ export const earliest = defineAddon<undefined>((_, Class, factory) => {
 
 ## A config
 
-The second argument of `with` is the addon's config. Give `defineAddon` the type, and include `undefined` when the config is optional:
+The addon's config is the second item of its tuple in `with`. Give `defineAddon` the type, and include `undefined` when the config is optional:
 
 ```ts
 import { defineAddon, type yuga } from "yugajs";
@@ -85,13 +86,13 @@ export const weekend = defineAddon<WeekendConfig | undefined>((config, Class) =>
 });
 ```
 
-With the config type `undefined` the addon takes no config (`with(addon, config)` is a type error), with `Config | undefined` it is optional, and with `Config` it is required. Use it like any addon:
+With the config type `undefined` the addon takes no config (`with([addon, config])` is a type error), with `Config | undefined` it is optional, and with `Config` it is required. Use it like any addon:
 
 ```ts nocheck
 import { yuga as base } from "yugajs";
 import { weekend } from "./weekend";
 
-export const yuga = base.with(weekend, { days: [5, 6] });
+export const yuga = base.with([weekend, { days: [5, 6] }]);
 
 yuga("2024-05-17").isWeekend(); // true, Friday
 yuga("2024-05-18").isWeekend(); // true, Saturday
@@ -100,7 +101,7 @@ yuga("2024-05-19").isWeekend(); // false, Sunday
 
 The [Types](#types) section below shows how TypeScript learns `isWeekend`.
 
-Each factory runs the addon with its own config: `base.with(weekend)` and `base.with(weekend, { days: [5, 6] })` don't share state, so keep state inside the function, not at the top of your module.
+Each factory runs the addon with its own config: `base.with(weekend)` and `base.with([weekend, { days: [5, 6] }])` don't share state, so keep state inside the function, not at the top of your module.
 
 ## Types
 
@@ -161,37 +162,44 @@ A member that needs another addon is gated on its id, `"other" extends Ids ? { .
 
 ### Wrapping a method of core
 
-To change a method of core, such as `add` or `format`, read the original with `yuga.$.previous(name)` instead of keeping `Class.prototype.name` in a variable. It returns a holder, `{ f }`, and you call `holder.f` when the method runs:
+To change a method that exists, such as core's `add` or `toString`, read the original with `yuga.$.previous(name)` instead of keeping `Class.prototype.name` in a variable. It returns a holder, `{ f }`, of the method this factory's class had before your addon: core's, or another addon's installed before yours. Call `holder.f` with the instance as `this` when the method runs:
 
 ```ts
 import { defineAddon, type yuga } from "yugajs";
 
-export const loud = defineAddon<undefined>((_, Class, { $ }) => {
-  const format = $.previous("format");
+// A `toString` that is the ISO string.
+export const isoToString = defineAddon<undefined>((_, Class, { $ }) => {
+  const toString = $.previous("toString");
 
-  Class.prototype.format = function (this: yuga.Yuga, template?: string) {
-    return `${format.f.call(this, template)}!`;
+  Class.prototype.toString = function (this: yuga.Yuga): string {
+    return this.isValid() ? this.toISOString() : toString.f.call(this);
   };
 });
 ```
 
-An [`augment`](/guides/augment/) of core's `format` replaces what `holder.f` holds, so your wrapper calls the new one, in factories made before it too. A copy of the method taken at install would keep calling the old one.
+To wrap a method an addon adds (`format`, `diff`), list that addon in your dependencies, so it is installed first.
+
+An [`augment`](/guides/augment/) of core's `toString` replaces what `holder.f` holds, so your wrapper calls the new one, in factories made before it too. A copy of the method taken at install would keep calling the old one.
 
 ## Dependencies
 
-The second argument of `defineAddon` lists the addons yours needs. `with` installs a dependency that isn't there yet before yours, with its default config, and never installs it again if it is. The built-in `durationFormat` needs `duration`:
+The second argument of `defineAddon` lists the addons yours needs. `with` installs a dependency that isn't there yet before yours, with its default config, and never installs it again if it is. The built-in `isBetween` needs `bounds`, since core has no `isBefore` or `startOf`:
 
 ```ts
 import { defineAddon, type yuga } from "yugajs";
-import { duration } from "yugajs/addons";
+import { bounds } from "yugajs/addons";
 
-export const hours = defineAddon<undefined, "hours" | "duration">((_, __, { duration: create }) => {
-  // `duration` is on the factory by now.
-  console.log(create({ hours: 1 }).asMinutes()); // 60
-}, [duration]);
+export const sameWeek = defineAddon<undefined, "sameWeek" | "bounds">((_, Class) => {
+  Object.assign(Class.prototype, {
+    isSameWeek(this: yuga.Yuga<"sameWeek" | "bounds">, other: yuga.Parsable) {
+      // `bounds` is installed by now.
+      return this.isSame(other, "week");
+    },
+  });
+}, [bounds]);
 ```
 
-Import another addon only to depend on it. What addons share lives in `yugajs/helpers`: `templateFor` (the template of a localized format token), `weekYear`, and the `Intl` helpers `intlNameOf`, `rtfOf`, `unitWords` and `relativeWords`.
+Core is only the engine, so an addon that uses a method of another addon (`format`, `bounds`, `diff`, `setters`, `locales`) lists it, and its ids include that addon's ids. Import another addon only to depend on it. What addons share lives in `yugajs/helpers`: `templateFor` (the template of a localized format token), `weekYear`, and the `Intl` helpers `intlNameOf`, `rtfOf`, `unitWords` and `relativeWords`.
 
 ## Rules of thumb
 

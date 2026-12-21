@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds a function to `yuga`. Replaces Moment.js's `
 
 ```ts
 import { yuga as base } from "yugajs";
-import { parseFormat } from "yugajs/addons";
+import { format, parseFormat } from "yugajs/addons";
 
-const yuga = base.with(parseFormat);
+const yuga = base.with(format, parseFormat);
 
 yuga.parseFormat("Thursday, February 6th, 2014 9:20pm"); // "dddd, MMMM Do, YYYY h:mma"
 yuga.parseFormat("2014-09-04T01:20:28+02:00"); // "YYYY-MM-DDTHH:mm:ssZ"
@@ -25,15 +25,15 @@ yuga.parseFormat("hello"); // null
 yuga.parseFormat(text: string | number, options?: ParseFormatOptions): string | null
 ```
 
-Guesses the format of a date string. The format is made of core's `format` tokens, which [`custom-parse-format`](/reference/addons/custom-parse-format/) reads, so `yuga(text, format).format(format)` gives `text` back:
+Guesses the format of a date string. The format is made of `format` tokens, which [`custom-parse-format`](/reference/addons/custom-parse-format/) reads, so `yuga(text, format).format(format)` gives `text` back:
 
 ```ts
 const text = "Thursday, February 6th, 2014 9:20pm";
-const format = yuga.parseFormat(text); // "dddd, MMMM Do, YYYY h:mma"
+const template = yuga.parseFormat(text); // "dddd, MMMM Do, YYYY h:mma"
 
-if (format) {
-  yuga(text, format).format(format) === text; // true
-  yuga(text, format).format("YYYY-MM-DD HH:mm"); // "2014-02-06 21:20"
+if (template) {
+  yuga(text, template).format(template) === text; // true
+  yuga(text, template).format("YYYY-MM-DD HH:mm"); // "2014-02-06 21:20"
 }
 ```
 
@@ -43,7 +43,7 @@ How it reads the string:
 - Numbers are guessed from their size and place: `"2014-09-04"` is `YYYY-MM-DD` and `"31/12/2013"` is `DD/MM/YYYY`.
 - Dates that could be either order (`"03/04/2024"`) follow `options.preferredOrder`, the locale's order by default.
 - Other words are literals in brackets, and a `T` between a date and a time stays as it is.
-- A number of 10 or 13 digits is `X` or `x`, which [`advanced-format`](/reference/addons/advanced-format/) writes and core's `format` doesn't.
+- A number of 10 or 13 digits is `X` or `x`, which [`advanced-format`](/reference/addons/advanced-format/) writes and `format` doesn't.
 - A fraction of 1 or 2 digits is `S` or `SS`. `custom-parse-format` reads them, but `format` only writes `SSS`, so those strings don't round-trip.
 - Leftover numbers after a date are the hour, minutes and seconds in turn: `14h30` is `H[h]mm`. A number after an explicit time (`10:20 30`) is the next clock field not yet placed (`ss`), or stays text when the hour, minute and second are all placed.
 
@@ -81,6 +81,6 @@ yuga.parseFormat("jeudi 6 février 2014", { locale: "fr" }); // "dddd D MMMM YYY
 
 ## Differences from `moment-parseformat`
 
-- The format is made of core's tokens, so it parses the text back with `custom-parse-format`.
+- The format is made of `format`'s tokens, so it parses the text back with `custom-parse-format`.
 - Ambiguous numeric dates follow the locale's order (or `preferredOrder`), `moment-parseformat` always reads the US order. `yuga.parseFormat("03/04/2024")` is `"MM/DD/YYYY"` in `en` and `"DD/MM/YYYY"` with `{ locale: "en-GB" }`.
 - Month, weekday and meridiem names and ordinals are read in any locale, not only English.

@@ -3,7 +3,7 @@ title: Addons
 description: How addons install with with(), one configured module for your app, and what each addon adds.
 ---
 
-Core is small on purpose. Everything else is an **addon**: one named export of `yugajs/addons`, so an app only ships what it uses. `yuga.with(addon)` returns a new `yuga` that has it, and leaves the one it was called on as it is.
+Core is only the engine: time zones and offsets, the fields, ISO 8601 parsing, `add` and `subtract`, the getters, `with`, and `toDate`, `valueOf`, `toISOString`, `toJSON` and `toString`. Everything else is an **addon**: one named export of `yugajs/addons`, so an app only ships what it uses. `yuga.with(addon)` returns a new `yuga` that has it, and leaves the one it was called on as it is.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -13,7 +13,6 @@ const yuga = base.with(relativeTime, duration);
 
 yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
 yuga.duration({ hours: 1, minutes: 30 }).asMinutes(); // 90
-
 ```
 
 `base` is left as it was:
@@ -32,9 +31,11 @@ Make one configured `yuga` and import it everywhere. This replaces Day.js's `day
 ```ts nocheck
 // src/yuga.ts
 import { yuga as base } from "yugajs";
-import { durationFormat, inputs, relativeTime } from "yugajs/addons";
+import { bounds, diff, durationFormat, format, inputs, relativeTime, setters } from "yugajs/addons";
 
-export const yuga = base.with(inputs, durationFormat).with(relativeTime, { rounding: Math.floor });
+export const yuga = base
+  .with(bounds, diff, format, setters, inputs, durationFormat)
+  .with([relativeTime, { rounding: Math.floor }]);
 ```
 
 ```ts nocheck
@@ -43,6 +44,8 @@ import { yuga } from "./yuga";
 
 yuga([2024, 4, 15]).fromNow();
 ```
+
+A Day.js project takes the addons that cover Day.js's core API: `bounds`, `diff`, `format`, `get`, `lenientParse`, `rfc2822`, `setters` and `zoneNames`. The [codemod](/start/from-dayjs/#the-codemod) writes this module for you.
 
 A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first.
 
@@ -68,11 +71,13 @@ In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the a
 ## `with`
 
 - **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.
-- **A config** goes after a single addon: `base.with(relativeTime, { rounding: Math.floor })`. A call with several addons gives each its default config, so chain `with` to configure one of them.
+- **A config** goes in a tuple with its addon: `base.with([relativeTime, { rounding: Math.floor }], format)`. Tuples and bare addons mix in one call, up to 8 entries. A bare addon has its default config. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at runtime.
+- **An explicit config wins in any order.** A tuple's config is used wherever the tuple is in the call, before or after an addon that depends on it. A dependency never replaces it with the default.
 - **The same addon again** returns the same factory when its config is the same object (`===`). A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, the new factory has the new one and the factory you called `with` on keeps its own.
-- **Dependencies are added** for you: `durationFormat` needs `duration`, and `with(durationFormat)` installs it first. A dependency that's installed already is never installed again, so its config stays.
+- **Dependencies are installed** for you, first, with their default config: `durationFormat` needs `duration`, `format` needs `locales`, and `weeks` needs `format` and `setters`. A dependency that's installed already is never installed again, so its config stays. `relativeTime` installs `diff`, `interval` installs `duration`, `diff`, `bounds` and `format`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use: it names the addons it installs, and the ones they install come with them.
 - **Settings are copied** from the factory you called `with` on when the new one is made (the current locale, the default time zone), then they are independent: `child.locale("fr")` doesn't change the parent's. Time zone data and registered locales are shared by every factory, so a locale you register or change with `updateLocale` is there in all of them.
-- **Instances work across factories.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
+- **Instances work across factories at run time.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
+- **In types, a bigger factory doesn't take a smaller one's values.** An instance, duration, interval or rule from a factory with fewer addons is not assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine.
 
 ## Subpath imports
 
@@ -83,6 +88,22 @@ import { relativeTime } from "yugajs/addons/relative-time";
 ```
 
 The helpers that addons share, such as `templateFor` and `weekYear`, are public in `yugajs/helpers`, for [addons of your own](/guides/write-an-addon/).
+
+## Core's parts as addons
+
+These are in Day.js's core. In yuga each is an addon, and each page says what happens without it.
+
+| Addon | Adds |
+| --- | --- |
+| [`bounds`](/reference/addons/bounds/) | `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame`, `isSameOrBefore`, `isSameOrAfter` |
+| [`diff`](/reference/addons/diff/) | `diff`, with the `exact` option |
+| [`format`](/reference/addons/format/) | `format` and its tokens. Installs `locales` |
+| [`locales`](/reference/addons/locales/) | `yuga.locale`, `yuga.locales`, `instance.locale()`, and locales from any BCP 47 tag |
+| [`setters`](/reference/addons/setters/) | `set` and the setter form of the unit methods (`hour(5)`) |
+| [`get`](/reference/addons/get/) | `get(unit)` |
+| [`zone-names`](/reference/addons/zone-names/) | The zone's name in `toString`, `toUTCString`, `offsetName` |
+| [`lenient-parse`](/reference/addons/lenient-parse/) | `2024/05/15`, `May 15, 2024` and the other strings `Date` reads |
+| [`rfc2822`](/reference/addons/rfc2822/) | RFC 2822 strings, the same in every engine |
 
 ## Parsing
 

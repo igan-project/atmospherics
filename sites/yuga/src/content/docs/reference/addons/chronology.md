@@ -3,13 +3,13 @@ title: chronology
 description: Instances in the Hebrew, Islamic, Persian, Chinese, Japanese and every other calendar Temporal has.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Puts an instance in another calendar, its chronology, with every method of an instance in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here.
+Imported from `yugajs/addons`. Adds methods to dates. Puts an instance in another calendar, its chronology, with every method of an instance in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here. It installs the [`locales`](/reference/addons/locales/) and [`format`](/reference/addons/format/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { chronology } from "yugajs/addons";
+import { bounds, chronology } from "yugajs/addons";
 
-const yuga = base.with(chronology);
+const yuga = base.with(bounds, chronology);
 
 const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
 

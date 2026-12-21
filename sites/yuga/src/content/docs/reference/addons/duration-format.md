@@ -3,7 +3,7 @@ title: duration-format
 description: Durations in words in any locale with Intl.DurationFormat, and moment-duration-format's templates.
 ---
 
-Imported from `yugajs/addons`. Adds methods to durations. It installs the [`duration`](/reference/addons/duration/) addon too.
+Imported from `yugajs/addons`. Adds methods to durations. It installs the [`duration`](/reference/addons/duration/) and [`locales`](/reference/addons/locales/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

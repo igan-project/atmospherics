@@ -3,13 +3,13 @@ title: relative-time
 description: fromNow, from, toNow and to, Day.js's relativeTime plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `relativeTime` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `relativeTime` plugin. It installs the [`diff`](/reference/addons/diff/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { relativeTime } from "yugajs/addons";
+import { locales, relativeTime } from "yugajs/addons";
 
-const yuga = base.with(relativeTime);
+const yuga = base.with(locales, relativeTime);
 
 yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
 yuga().add(1, "day").fromNow(); // "in a day"
@@ -56,7 +56,7 @@ The other way: the time from the instance to now, or to a date. They take the sa
 ```ts
 import { yuga as base } from "yugajs";
 
-const yuga = base.with(relativeTime, { rounding: Math.floor });
+const yuga = base.with([relativeTime, { rounding: Math.floor }]);
 ```
 
 | Option | Type | Description |
@@ -79,7 +79,7 @@ const yuga = base.with(relativeTime, { rounding: Math.floor });
 ```ts
 import { yuga as base } from "yugajs";
 
-const yuga = base.with(relativeTime, { numeric: "always" });
+const yuga = base.with(locales, [relativeTime, { numeric: "always" }]);
 
 yuga().subtract(1, "minute").fromNow(); // "1 minute ago"
 yuga().subtract(1, "minute").fromNow({ numeric: "auto" }); // "a minute ago"

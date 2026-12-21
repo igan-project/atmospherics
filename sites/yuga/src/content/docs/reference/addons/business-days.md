@@ -3,13 +3,13 @@ title: business-days
 description: Working days and holidays, Moment.js's moment-business-days.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Moment.js's `moment-business-days`, with the weekend of the locale instead of always Saturday and Sunday.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Moment.js's `moment-business-days`, with the weekend of the locale instead of always Saturday and Sunday. It installs the [`bounds`](/reference/addons/bounds/) and [`locales`](/reference/addons/locales/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { businessDays } from "yugajs/addons";
+import { businessDays, format } from "yugajs/addons";
 
-const yuga = base.with(businessDays, { holidays: ["2024-05-20"] });
+const yuga = base.with(format, [businessDays, { holidays: ["2024-05-20"] }]);
 
 yuga("2024-05-17").isBusinessDay(); // true
 yuga("2024-05-18").isBusinessDay(); // false
@@ -127,7 +127,7 @@ The example has 2024-05-20 as a holiday, so the week of the 20th starts on the 2
 ```ts
 import { yuga as base } from "yugajs";
 
-const yuga = base.with(businessDays, { workingDays: [0, 1, 2, 3, 4], holidays: (day) => day.month() === 11 && day.date() === 25 });
+const yuga = base.with(format, [businessDays, { workingDays: [0, 1, 2, 3, 4], holidays: (day) => day.month() === 11 && day.date() === 25 }]);
 
 yuga("2024-05-19").isBusinessDay(); // true, a Sunday
 yuga("2024-12-25").isHoliday(); // true
@@ -139,7 +139,7 @@ yuga("2024-12-24").businessAdd(1).format("YYYY-MM-DD"); // "2024-12-26"
 | `workingDays` | `number[]` (`yuga.Weekday[]` in `BusinessDaysConfig<yuga.Weekday>`) | The weekdays that are working days, 0 is Sunday. The locale's non-weekend days by default (`Intl.Locale#getWeekInfo()`): Monday to Friday in `en`, Sunday to Thursday in `he-IL`. A value that isn't a weekday (`-1`, `7`, `1.5`) is ignored. Without any working day nothing is a business day: `businessAdd` is invalid (but for 0) and the counts are 0. |
 | `holidays` | `Parsable[]` or `(instance: Yuga) => boolean` | The days that are never working days, compared by calendar day in the time zone of the instance asked about. A list is read the same as `yuga(holiday)` and sorted once: a date (`"2024-12-25"`) is that calendar day, a `Date` or a number is its calendar day in the system's time zone. A function gets an instance at the wall clock of each day counted, for rules ("the fourth Thursday of November") or a library such as `date-holidays`. It is called for every day counted, so a span of more than 100,000 days (about 270 years) is `NaN`, an invalid instance for `businessAdd`. |
 
-`BusinessDaysConfig<yuga.Weekday>` types `workingDays` as weekdays, a literal out of 0 to 6 is a type error there. `yuga.with(businessDays, config)` and a locale's `businessDays` aren't checked: `{ workingDays: [9] }` type-checks and the 9 is ignored when it runs.
+`BusinessDaysConfig<yuga.Weekday>` types `workingDays` as weekdays, a literal out of 0 to 6 is a type error there. `yuga.with([businessDays, config])` and a locale's `businessDays` aren't checked: `{ workingDays: [9] }` type-checks and the 9 is ignored when it runs.
 
 ### Locales
 

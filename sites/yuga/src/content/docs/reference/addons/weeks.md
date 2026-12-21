@@ -3,7 +3,7 @@ title: weeks
 description: Weekdays, ISO weeks and week years, from Day.js's weekday, isoWeek, weekYear and isoWeeksInYear plugins.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `weekday`, `isoWeek`, `weekYear`, `isoWeeksInYear` and `weekOfYear` plugins.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `weekday`, `isoWeek`, `weekYear`, `isoWeeksInYear` and `weekOfYear` plugins. It installs the [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

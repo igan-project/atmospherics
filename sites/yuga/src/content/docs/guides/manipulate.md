@@ -3,7 +3,14 @@ title: Add, subtract, start and end
 description: Move an instance by an amount of a unit, or to the start or end of one.
 ---
 
+`add` and `subtract` are in core. `startOf` and `endOf` need the `bounds` addon, and `format` the `format` addon.
+
 ```ts
+import { yuga as base } from "yugajs";
+import { bounds, format } from "yugajs/addons";
+
+const yuga = base.with(bounds, format);
+
 yuga("2024-01-31").add(1, "month"); // 2024-02-29
 yuga("2024-03-31").subtract(1, "month"); // 2024-02-29
 yuga().add(2, "hours").add(30, "minutes");
@@ -15,6 +22,8 @@ Days, weeks, months, quarters and years move the wall clock, so `add(1, "day")` 
 A month added to the 31st ends on the last day of a shorter month, the same as Day.js.
 
 ## Start and end of a unit
+
+`startOf` and `endOf` come from the [`bounds`](/reference/addons/bounds/) addon.
 
 ```ts
 yuga("2024-05-15 10:20").startOf("month"); // 2024-05-01 00:00

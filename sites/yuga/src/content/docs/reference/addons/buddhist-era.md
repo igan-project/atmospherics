@@ -3,7 +3,7 @@ title: buddhist-era
 description: Buddhist Era year tokens, Day.js's buddhistEra plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `buddhistEra` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `buddhistEra` plugin. It installs the [`format`](/reference/addons/format/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

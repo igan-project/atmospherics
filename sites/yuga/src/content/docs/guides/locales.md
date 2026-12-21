@@ -3,9 +3,14 @@ title: Locales
 description: Every Intl locale, without locale files, and locales of your own.
 ---
 
-Day.js ships a file for each locale. yuga builds a locale out of `Intl` the first time it's used, from any BCP 47 language tag, so there is nothing to import:
+Day.js ships a file for each locale. yuga builds a locale out of `Intl` the first time it's used, from any BCP 47 language tag, so there is nothing to import. Locales are the [`locales`](/reference/addons/locales/) addon, which `format` installs. Without it, every instance is English and there is no `yuga.locale`.
 
 ```ts
+import { yuga as base } from "yugajs";
+import { bounds, format, locales } from "yugajs/addons";
+
+const yuga = base.with(locales, format, bounds);
+
 yuga("2024-05-15").locale("fr").format("dddd D MMMM"); // "mercredi 15 mai"
 yuga("2024-05-15").locale("ru").format("D MMMM"); // "15 мая", the form used in a date
 yuga("2024-05-15").locale("he").format("dddd"); // "יום רביעי"

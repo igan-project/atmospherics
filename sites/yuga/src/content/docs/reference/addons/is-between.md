@@ -3,7 +3,7 @@ title: is-between
 description: Check if an instance is between two others, Day.js's isBetween plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `isBetween` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `isBetween` plugin. It installs the [`bounds`](/reference/addons/bounds/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

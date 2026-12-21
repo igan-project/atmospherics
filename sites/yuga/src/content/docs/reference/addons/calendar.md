@@ -3,7 +3,7 @@ title: calendar
 description: Calendar time such as "Tomorrow at 10:20 AM", Day.js's calendar plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `calendar` addon.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `calendar` addon. It installs the [`format`](/reference/addons/format/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

@@ -3,7 +3,7 @@ title: custom-parse-format
 description: Parse strings in a format, Day.js's customParseFormat plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `customParseFormat` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `customParseFormat` plugin. It installs the [`format`](/reference/addons/format/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

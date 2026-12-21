@@ -3,7 +3,7 @@ title: Performance and size
 description: How yuga keeps Temporal off its hot paths, and where to find the current numbers.
 ---
 
-yuga is about 7 kB minified and brotlied, with time zones and every `Intl` locale included. Each addon adds only its own code.
+The core of yuga is about 6 kB minified and brotlied: the engine, with time zones. Everything else is an addon, and each addon adds only its own code, so an app ships what it installs.
 
 The exact numbers change with every commit, so they aren't written here. The [reports page](https://vitest.igan.dev/yuga/) has, for the latest commit on `main`:
 
@@ -27,5 +27,5 @@ Every commit, pull requests included, has its own report at `https://vitest.igan
 ## Why it's small
 
 - One function per unit accessor, shared by every instance.
-- Parsing formats, localized formats, relative time and the rest are addons, so core doesn't carry them.
+- `format`, the comparisons, `diff`, the setters, the locales, parsing formats, relative time and the rest are addons, so core doesn't carry them. An app that doesn't call `format` doesn't ship it.
 - No locale files: `Intl` already has them.

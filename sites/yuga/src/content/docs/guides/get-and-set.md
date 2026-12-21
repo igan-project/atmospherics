@@ -3,9 +3,14 @@ title: Get and set
 description: Read a unit of an instance and get a copy with a unit changed.
 ---
 
-Each unit is a method: called without an argument it reads the unit, called with one it returns a copy with that unit set.
+Each unit is a method of core that reads it. With the [`setters`](/reference/addons/setters/) addon it also takes a value and returns a copy with that unit set. `get` and `set` by name are the addons [`get`](/reference/addons/get/) and `setters`.
 
 ```ts
+import { yuga as base } from "yugajs";
+import { get, setters } from "yugajs/addons";
+
+const yuga = base.with(get, setters);
+
 const day = yuga("2024-05-15 10:20");
 
 day.year(); // 2024
@@ -44,4 +49,5 @@ Setting a unit is an operation on the wall clock in the instance's time zone. In
 - `daysInMonth()` is the number of days in the instance's month.
 - The `weeks` addon adds the locale's week (`weekday`, `weekYear`) and the ISO week year.
 - `day-of-year` and `is-leap-year` add what their names say.
+- Without `setters`, `hour()` and the other unit methods only read, and there is no `set`. `inputs` installs `setters` for the object form of `set`.
 - There are no plural getters and setters (Day.js's `pluralGetSet` plugin is gone): use `minute()`, not `minutes()`.

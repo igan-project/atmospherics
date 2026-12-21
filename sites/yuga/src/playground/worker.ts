@@ -5,24 +5,32 @@
 import { yuga as base } from "yugajs";
 import {
   advancedFormat,
+  bounds,
   buddhistEra,
   calendar,
   customParseFormat,
   dayOfYear,
+  diff,
   duration,
+  format,
+  get,
   inputs,
   isBetween,
   isLeapYear,
   isToday,
   iso,
+  lenientParse,
   localeData,
   localizedFormat,
   minMax,
   preParsePostFormat,
   relativeTime,
+  rfc2822,
+  setters,
   toArray,
   toObject,
   weeks,
+  zoneNames,
 } from "yugajs/addons";
 
 export type Line = { level: "log" | "error"; text: string };
@@ -33,30 +41,43 @@ if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
 
 const yuga = base.with(
   advancedFormat,
+  bounds,
   buddhistEra,
   calendar,
   customParseFormat,
   dayOfYear,
+  diff,
   duration,
+  format,
+  get,
   inputs,
   isBetween,
   isLeapYear,
   isToday,
   iso,
+  lenientParse,
   localeData,
   localizedFormat,
   minMax,
   preParsePostFormat,
   relativeTime,
+  rfc2822,
+  setters,
   toArray,
   toObject,
-  weeks
+  weeks,
+  zoneNames
 );
 
 /** A value as the playground shows it: instances by what they stand for, the rest as JSON. */
 const show = (value: unknown): string => {
   if (typeof value === "string") return value;
-  if (yuga.isYuga(value)) return value.isValid() ? `yuga(${value.format()})` : "yuga(Invalid Date)";
+  if (yuga.isYuga(value)) {
+    // NOTE: `isYuga` narrows to core's type, and `format` is an addon of this factory.
+    const day = value as ReturnType<typeof yuga>;
+
+    return day.isValid() ? `yuga(${day.format()})` : "yuga(Invalid Date)";
+  }
   if (yuga.isDuration(value)) return `duration(${value.toISOString()})`;
   if (value instanceof Error) return `${value.name}: ${value.message}`;
   if (typeof value === "function") return `[function ${value.name || "anonymous"}]`;

@@ -3,7 +3,7 @@ title: Migrate from Day.js
 description: Run the codemod, make one configured module, map Day.js plugins to yuga's addons, and know the few intentional differences.
 ---
 
-yuga's API draws on Day.js, Luxon and date-fns, and keeps Day.js core and the parts of its plugins most apps load. For most code, migrating is swapping the import and calling `yuga` where the code called `dayjs`; the methods, formats and units are the same:
+yuga is a modern API drawing on Day.js, Luxon and date-fns. It keeps the names, formats and units of Day.js's core and of the plugins most apps load. Core is only the engine, so Day.js's core API is a set of addons that you install once, in one module. For most code, migrating is swapping the import and calling `yuga` where the code called `dayjs`; the methods, formats and units are the same:
 
 ```ts nocheck del={1,4} ins={2,5}
 import dayjs from "dayjs";
@@ -21,7 +21,8 @@ Every Day.js core API is implemented and tested against Day.js. Differences are 
 
 - yuga needs `Temporal`. Check the [requirements](/start/install/#requirements) for the runtimes you support.
 - yuga is ESM only.
-- Locale files go away: delete the `dayjs/locale/*` imports, `yuga().locale("fr")` works without them.
+- Locale files go away: delete the `dayjs/locale/*` imports, `yuga().locale("fr")` works without them once the `locales` addon is installed (`format` installs it).
+- Strings that only `Date.parse` reads, such as `2024/05/15` and `May 15, 2024`, are invalid in core. Install `lenientParse` for them, see [the addons Day.js's core needs](#the-addons-dayjss-core-needs).
 
 ## The codemod
 
@@ -41,6 +42,22 @@ node codemod/src/cli.ts ../my-app/src
 5. Remove `dayjs` and add `yugajs` in your `package.json` yourself: the codemod doesn't touch it.
 
 Running it again changes nothing: a comment is added once.
+
+### The addons Day.js's core needs
+
+Day.js has these in core. yuga has them as addons, and the codemod installs all of them for a Day.js project:
+
+| Day.js core | yuga addon |
+| --- | --- |
+| `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame` | [`bounds`](/reference/addons/bounds/) (with `isSameOrBefore`, `isSameOrAfter`) |
+| `diff` | [`diff`](/reference/addons/diff/) |
+| `format` | [`format`](/reference/addons/format/) (installs `locales`) |
+| `locale`, `instance.locale()`, `yuga.locales` | [`locales`](/reference/addons/locales/) |
+| `set`, `hour(5)` | [`setters`](/reference/addons/setters/) |
+| `get` | [`get`](/reference/addons/get/) |
+| `toString` with the zone's name, `toUTCString`, `offsetName` | [`zone-names`](/reference/addons/zone-names/) |
+| `2024/05/15`, `20240515`, `May 15, 2024` | [`lenient-parse`](/reference/addons/lenient-parse/) |
+| RFC 2822 strings | [`rfc2822`](/reference/addons/rfc2822/) |
 
 ### One module
 
@@ -62,40 +79,66 @@ it generates
 ```ts nocheck
 // src/yuga.ts
 import { yuga as base } from "yugajs";
-import { duration, inputs, relativeTime } from "yugajs/addons";
+import {
+  bounds,
+  diff,
+  duration,
+  format,
+  get,
+  inputs,
+  lenientParse,
+  relativeTime,
+  rfc2822,
+  setters,
+  zoneNames,
+} from "yugajs/addons";
 
-export const yuga = base.with(duration, inputs, relativeTime);
+export const yuga = base.with(
+  diff,
+  bounds,
+  format,
+  get,
+  lenientParse,
+  rfc2822,
+  setters,
+  zoneNames,
+  duration,
+  inputs,
+  relativeTime
+);
+export type Yuga = ReturnType<typeof yuga>;
 ```
 
-- The `extend` calls of every file become the module, in order, with each addon once. Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins are one addon, `inputs`. The `extend` calls are removed.
+- Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `format`, `get`, `lenientParse`, `rfc2822`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
+- The `extend` calls of every file become the module after them, in order, with each addon once. Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins are one addon, `inputs`. The `extend` calls are removed.
 - Every `dayjs` import and `require` in every file is rewritten to import `yuga` from the module, with the right relative path for each file. Types still come from `yugajs`.
 - An `extend` in a block (a condition, a function), after a braceless `if`, in a loop or a `case` becomes unconditional in the module, with a warning and a TODO where it was.
-- A plugin with a config (`relativeTime` with options) gets its own `with`. If two files give the same plugin different configs, the first one wins as in Day.js, and the other is kept as a `// TODO(yuga):` in the module.
+- A plugin with a config (`relativeTime` with options) gets its own `with`, as a tuple: `.with([relativeTime, { thresholds: [] }])`. If two files give the same plugin different configs, the first one wins as in Day.js, and the other is kept as a `// TODO(yuga):` in the module.
 - A plugin that isn't an official one (your own, or from npm) can't be moved: the module has a TODO for it.
 - The module is ESM, even in a CommonJS project, since yugajs is ESM only: a `require` file gets `require("./yuga.js")`, which needs Node.js 22.12 or later.
 
-With no `extend` anywhere and no `--module`, there is no module and files import `yuga` from `yugajs`. A module that exists with other content stops the run before anything changes: choose another path with `--module`.
+A module that exists with other content stops the run before anything changes: choose another path with `--module`.
 
-Without the codemod, do the same by hand: make the module, and import it where you imported `dayjs`.
+Without the codemod, do the same by hand: make the module with the addons your code uses, and import it where you imported `dayjs`. A call to a method whose addon isn't installed is a type error, so TypeScript shows what is missing.
 
 ```ts nocheck
 // src/yuga.ts
 import { yuga as base } from "yugajs";
-import { customParseFormat, minMax } from "yugajs/addons";
+import { bounds, customParseFormat, format, minMax } from "yugajs/addons";
 
-export const yuga = base.with(customParseFormat, minMax);
+export const yuga = base.with(bounds, customParseFormat, format, minMax);
 ```
 
 ## Plugins
 
-Several Day.js plugins are part of yuga's core. The others map to an [addon](/start/addons/) under the same name, imported from `yugajs/addons` and installed with `with`. The order they're installed in never changes a result.
+Several Day.js plugins are part of yuga's core or of the addons above. The others map to an [addon](/start/addons/) under the same name, imported from `yugajs/addons` and installed with `with`. The order they're installed in never changes a result.
 
 | Day.js plugin | yuga |
 | --- | --- |
-| `utc`, `timezone` | Core: `yuga.utc`, `yuga.tz`, `instance.tz` |
-| `isSameOrBefore`, `isSameOrAfter` | Core |
+| `utc`, `timezone` | Core: `yuga.utc`, `yuga.tz`, `instance.tz`. `zoneNames` for `offsetName` and the zone's name in `toString` |
+| `isSameOrBefore`, `isSameOrAfter` | `bounds` |
 | `quarterOfYear` | Core: `quarter()`, the `Q` token |
-| `isoWeek` (the unit), `weekOfYear` (`week()`) | Core: `startOf("isoWeek")`, `week()` |
+| `isoWeek` (the unit), `weekOfYear` (`week()`) | `week()` is core, `startOf("isoWeek")` is `bounds` |
 | `customParseFormat` | `customParseFormat` |
 | `advancedFormat` | `advancedFormat` (`Q`, `Do` are core) |
 | `localizedFormat` | `localizedFormat` |
@@ -135,7 +178,7 @@ Your own Day.js plugins won't run unchanged: they reach into Day.js's internals 
 
 The ones you're most likely to meet:
 
-- `toString()` is the local string in the instance's time zone. Day.js's is `toUTCString()`.
+- `toString()` is the local string in the instance's time zone. Day.js's is `toUTCString()`. Without `zoneNames` it has the numeric offset (`GMT+0200`) where the zone's name is.
 - Years `0000`–`0099` stay as written. Day.js reads them as 1900–1999.
 - The literal text of a parsing format has to match. Day.js skips separators that don't.
 - Lowercase `q` in a format is a quarter. In Day.js core it's milliseconds.

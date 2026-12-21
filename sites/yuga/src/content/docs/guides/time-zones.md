@@ -3,7 +3,14 @@ title: Time zones and UTC
 description: Instances in any IANA time zone, in core, without Day.js's utc and timezone plugins.
 ---
 
-Every instance is in a time zone: the system's by default, UTC, or any IANA time zone. In Day.js these are the `utc` and `timezone` plugins; in yuga they're part of core.
+Every instance is in a time zone: the system's by default, UTC, or any IANA time zone. In Day.js these are the `utc` and `timezone` plugins; in yuga they're part of core. The names of zones (`offsetName`, and the name in `toString`) come from the [`zone-names`](/reference/addons/zone-names/) addon.
+
+```ts
+import { yuga as base } from "yugajs";
+import { format, zoneNames } from "yugajs/addons";
+
+const yuga = base.with(format, zoneNames);
+```
 
 ## In a time zone
 
@@ -29,7 +36,7 @@ yuga.utc("2024-05-15T10:20:00Z").local(); // The same instant, in the system's t
 const paris = yuga.tz("2024-05-15 10:20", "Europe/Paris");
 
 paris.utcOffset(); // 120, minutes ahead of UTC
-paris.offsetName(); // "GMT+2"
+paris.offsetName(); // "GMT+2", needs zoneNames
 paris.utcOffset(-300); // The same instant at -05:00.
 ```
 
@@ -54,9 +61,9 @@ The [`is-dst`](/reference/addons/is-dst/) addon checks if an instance is in dayl
 
 ## The system time zone is read once
 
-yuga reads the system's time zone the first time it needs it, and doesn't follow a later change of `process.env.TZ` (Day.js and Luxon do). Set `TZ` before the process starts, or use `tz(zone)` for a time zone that changes. After a change at runtime, results can mix the old and the new zone: `toString()` and the `Date` fallbacks for parsing a non-ISO local string still read the live zone.
+yuga reads the system's time zone the first time it needs it, and doesn't follow a later change of `process.env.TZ` (Day.js and Luxon do). Set `TZ` before the process starts, or use `tz(zone)` for a time zone that changes. After a change at runtime, results can mix the old and the new zone: `toString()` with `zoneNames`, and the `Date` fallback of `lenientParse` for a string that isn't ISO 8601, still read the live zone.
 
-A system time zone `Temporal` doesn't know (a malformed `TZ`) or reads differently from `Date` (`EST5`, which `Temporal` reads as UTC) has its offsets read from `Date`, so fields, `startOf`, `endOf`, `diff` and `offsetName()` follow the offset `Date` has at the instant, with daylight saving time. `offsetName()` is then the name of the offset, `GMT-4`, since `Date` has no zone names. Where a result is built with `Temporal` (`preciseDiff`, and the recurrence, shift and interval addons), the offset of the instant is used as a fixed time zone, so it's right when both instants share an offset and can differ from a named zone across a change of clocks.
+A system time zone `Temporal` doesn't know (a malformed `TZ`) or reads differently from `Date` (`EST5`, which `Temporal` reads as UTC) has its offsets read from `Date`, so fields, `startOf`, `endOf`, `diff` and `offsetName()` follow the offset `Date` has at the instant, with daylight saving time. `offsetName()` (from `zoneNames`) is then the name of the offset, `GMT-4`, since `Date` has no zone names. Where a result is built with `Temporal` (`preciseDiff`, and the recurrence, shift and interval addons), the offset of the instant is used as a fixed time zone, so it's right when both instants share an offset and can differ from a named zone across a change of clocks.
 
 ## Fast in every time zone
 

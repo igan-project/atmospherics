@@ -3,13 +3,13 @@ title: custom-chronology
 description: Your own calendars, a fiscal 4-4-5 calendar or a historical one, as chronologies Temporal and Intl don't know.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. It registers calendars that `Temporal` and `Intl` don't know (a fiscal 4-4-5 calendar, a historical one) as chronologies of the [`chronology`](/reference/addons/chronology/) addon, which `with` installs for you when it is missing (and leaves as it is when it is installed). A registered id then works as a built-in one.
+Imported from `yugajs/addons`. Adds methods to dates. It registers calendars that `Temporal` and `Intl` don't know (a fiscal 4-4-5 calendar, a historical one) as chronologies of the [`chronology`](/reference/addons/chronology/) addon, which `with` installs for you when it is missing (and leaves as it is when it is installed). A registered id then works as a built-in one. It also installs the [`diff`](/reference/addons/diff/) and [`format`](/reference/addons/format/) addons.
 
 A calendar is a few functions. This fiscal calendar has years of 52 weeks from Monday 2024-01-01, and months of 4, 4 and 5 weeks:
 
 ```ts
 import { yuga as base } from "yugajs";
-import { customChronology, type CustomChronology } from "yugajs/addons";
+import { bounds, customChronology, type CustomChronology } from "yugajs/addons";
 
 declare module "yugajs" {
   namespace yuga {
@@ -69,7 +69,7 @@ const fiscal: CustomChronology = {
   names: () => ({ months: Array.from({ length: 12 }, (_, index) => `P${index + 1}`) }),
 };
 
-const yuga = base.with(customChronology, { calendars: { "fiscal-445": fiscal } });
+const yuga = base.with(bounds, [customChronology, { calendars: { "fiscal-445": fiscal } }]);
 
 const day = yuga("2024-08-12").chronology("fiscal-445");
 
@@ -92,7 +92,7 @@ The calendar is simplified for the example: it has no 53rd week, so a real one n
 ```ts nocheck
 import { yuga as base } from "yugajs";
 
-const yuga = base.with(customChronology, { calendars: Record<string, CustomChronology> });
+const yuga = base.with([customChronology, { calendars: Record<string, CustomChronology> }]);
 ```
 
 The calendars by id. A registered id replaces a built-in calendar of the same id (`"persian"`, `"coptic"`), except `"gregory"` and `"iso8601"`, in any casing, which are refused. So is a calendar that lacks one of the functions `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear`: its id is unknown, as any unknown id of `chronology()`.

@@ -3,7 +3,7 @@ title: round
 description: Round, floor and ceil to a unit or an increment of one, from dayjs-plugin-round and moment-round.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces [dayjs-plugin-round](https://github.com/michaelhazan/dayjs-plugin-round), with the increments of Moment.js's `moment-round`.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces [dayjs-plugin-round](https://github.com/michaelhazan/dayjs-plugin-round), with the increments of Moment.js's `moment-round`. It installs the [`bounds`](/reference/addons/bounds/) and [`setters`](/reference/addons/setters/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

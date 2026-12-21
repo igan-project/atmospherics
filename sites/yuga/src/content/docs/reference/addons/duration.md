@@ -3,7 +3,7 @@ title: duration
 description: Lengths of time, Day.js's duration plugin.
 ---
 
-Imported from `yugajs/addons`. Adds a new kind of value: durations. Replaces Day.js's `duration` addon.
+Imported from `yugajs/addons`. Adds a new kind of value: durations. Replaces Day.js's `duration` addon. It installs the [`locales`](/reference/addons/locales/) and [`setters`](/reference/addons/setters/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

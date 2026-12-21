@@ -3,7 +3,7 @@ title: advanced-format
 description: More format tokens, Day.js's advancedFormat plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `advancedFormat` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `advancedFormat` plugin. It installs the [`zone-names`](/reference/addons/zone-names/) and [`format`](/reference/addons/format/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -21,7 +21,7 @@ yuga("2024-12-30").format("wo gggg"); // "1st 2025"
 
 ## Adds
 
-Format tokens. `Q` and `Do` are in core already, and `w`, `ww`, `W` and `WW` are in core and [`weeks`](/reference/addons/weeks/).
+Format tokens. `Q` and `Do` are in [`format`](/reference/addons/format/) already, and `w`, `ww`, `W` and `WW` are in [`weeks`](/reference/addons/weeks/).
 
 | Token | Output |
 | --- | --- |

@@ -3,7 +3,7 @@ title: inputs
 description: More kinds of input for yuga, arrays, BigInts, plain objects, Temporal.PlainDate and PlainDateTime. Day.js's arraySupport, bigIntSupport and objectSupport plugins in one addon.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins, and adds `Temporal.PlainDate` and `Temporal.PlainDateTime`, which Day.js has no plugin for. It is one addon: it has no config, and there is no way to install only one of the four.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins, and adds `Temporal.PlainDate` and `Temporal.PlainDateTime`, which Day.js has no plugin for. It is one addon: it has no config, and there is no way to install only one of the four. It installs the [`setters`](/reference/addons/setters/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

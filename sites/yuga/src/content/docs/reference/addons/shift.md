@@ -3,7 +3,7 @@ title: shift
 description: Years, months, days and weeks that start somewhere other than the calendar's, for fiscal years, retail weeks and shifted business days. Replaces Moment.js's moment-fquarter.
 ---
 
-Imported from `yugajs/addons`. Adds a function to `yuga` that makes dates with other periods. Replaces Moment.js's `moment-fquarter`.
+Imported from `yugajs/addons`. Adds a function to `yuga` that makes dates with other periods. Replaces Moment.js's `moment-fquarter`. It installs the [`diff`](/reference/addons/diff/), [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
 
 Fiscal and tax years, retail weeks, and business days that start at 06:00 all need the same thing: an instance whose periods start somewhere other than the calendar's. `yuga.shifted()` creates one, and `year()`, `quarter()`, `startOf()`, `add()`, `diff()` and the rest read the shifted periods.
 
@@ -11,9 +11,9 @@ Install [`weeks`](/reference/addons/weeks/) and [`chronology`](/reference/addons
 
 ```ts
 import { yuga as base } from "yugajs";
-import { weeks, chronology, shift } from "yugajs/addons";
+import { bounds, weeks, chronology, shift } from "yugajs/addons";
 
-const yuga = base.with(weeks, chronology, shift);
+const yuga = base.with(bounds, weeks, chronology, shift);
 
 yuga.shifted("2024-05-15", { year: "04-06" }).year(); // 2025
 ```

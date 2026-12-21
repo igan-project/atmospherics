@@ -3,7 +3,7 @@ title: locale-data
 description: A locale's data, the global one and an instance's, and updateLocale. Day.js's localeData and updateLocale plugins.
 ---
 
-Imported from `yugajs/addons`. Replaces Day.js's `localeData` and `updateLocale` plugins. It adds methods to dates (`instance.localeData()`) and to `yuga` (`yuga.localeData()`, `yuga.updateLocale()`).
+Imported from `yugajs/addons`. Replaces Day.js's `localeData` and `updateLocale` plugins. It adds methods to dates (`instance.localeData()`) and to `yuga` (`yuga.localeData()`, `yuga.updateLocale()`). It installs the [`format`](/reference/addons/format/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";

@@ -64,9 +64,9 @@ Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the 
 
 ```ts
 import { yuga as base } from "yugajs";
-import { chronology } from "yugajs/addons";
+import { bounds, chronology, diff } from "yugajs/addons";
 
-const yuga = base.with(chronology);
+const yuga = base.with(bounds, chronology, diff);
 
 const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
 

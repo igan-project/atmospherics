@@ -3,6 +3,15 @@ title: Compare and diff
 description: Order instances, compare them by a unit, and measure the time between them.
 ---
 
+Comparing by a unit is the [`bounds`](/reference/addons/bounds/) addon, and `diff` is the [`diff`](/reference/addons/diff/) addon. Core has neither: compare with `valueOf()`.
+
+```ts
+import { yuga as base } from "yugajs";
+import { bounds, diff } from "yugajs/addons";
+
+const yuga = base.with(bounds, diff);
+```
+
 ## Compare
 
 ```ts
@@ -21,7 +30,7 @@ The second argument compares by a unit: two instances are the same month when th
 yuga("2024-05-13").isSame("2024-05-12", "week"); // true in en, the week starts on Sunday
 ```
 
-`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of core in yuga. `isBetween` and `isToday` are addons: see [Addons](/start/addons/).
+`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of `bounds` in yuga. `isBetween` and `isToday` are addons of their own: see [Addons](/start/addons/).
 
 ## Diff
 

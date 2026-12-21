@@ -3,13 +3,13 @@ title: parse-zone
 description: Keep the offset written in a string, Moment.js's parseZone.
 ---
 
-Imported from `yugajs/addons`. Adds a function to `yuga`. Adds Moment.js's `moment.parseZone`, which Day.js doesn't have.
+Imported from `yugajs/addons`. Adds a function to `yuga`. Adds Moment.js's `moment.parseZone`, which Day.js doesn't have. It installs the [`locales`](/reference/addons/locales/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { parseZone } from "yugajs/addons";
+import { format, parseZone } from "yugajs/addons";
 
-const yuga = base.with(parseZone);
+const yuga = base.with(format, parseZone);
 
 yuga.parseZone("2024-01-01T10:00:00+05:00").format(); // "2024-01-01T10:00:00+05:00"
 yuga.parseZone("2024-01-01T10:00:00+05:00").utcOffset(); // 300

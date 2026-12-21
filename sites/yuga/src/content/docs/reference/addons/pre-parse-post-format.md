@@ -3,13 +3,13 @@ title: pre-parse-post-format
 description: A locale's preparse and postformat hooks, Day.js's preParsePostFormat plugin.
 ---
 
-Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `preParsePostFormat` plugin.
+Imported from `yugajs/addons`. Adds methods to dates. Replaces Day.js's `preParsePostFormat` plugin. It installs the [`locales`](/reference/addons/locales/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { preParsePostFormat } from "yugajs/addons";
+import { format, preParsePostFormat } from "yugajs/addons";
 
-const yuga = base.with(preParsePostFormat);
+const yuga = base.with(format, preParsePostFormat);
 
 const digits = "٠١٢٣٤٥٦٧٨٩";
 

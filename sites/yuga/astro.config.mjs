@@ -2,10 +2,11 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
 // NOTE: The API reference is written by hand (src/content/docs/reference/): core, then the addons in
-// two groups, each listed by file name. An addon that does both is in both (`locale-data`,
-// `observable`).
+// two groups, each listed by file name. An addon that does both is in both (`locale-data`, `locales`,
+// `observable`). `augment` has its guide, not a page here.
 const methods = [
   "advanced-format",
+  "bounds",
   "buddhist-era",
   "business-days",
   "calendar",
@@ -13,28 +14,37 @@ const methods = [
   "custom-chronology",
   "custom-parse-format",
   "day-of-year",
+  "diff",
+  "format",
+  "get",
   "inputs",
   "is-between",
   "is-dst",
   "is-leap-year",
   "is-today",
   "iso",
+  "lenient-parse",
   "locale-data",
+  "locales",
   "localized-format",
   "observable",
   "pre-parse-post-format",
   "precise-diff",
   "relative-time",
+  "rfc2822",
   "round",
+  "setters",
   "to-array",
   "to-object",
   "weeks",
+  "zone-names",
 ];
 const values = [
   "duration",
   "duration-format",
   "interval",
   "locale-data",
+  "locales",
   "min-max",
   "observable",
   "parse-format",
@@ -64,12 +74,24 @@ const merged = {
   "plain-date-support": "inputs",
   subscribable: "observable",
 };
+// NOTE: The addons new in 0.5.0 (the parts that moved out of core) have no old page to redirect.
+const added = [
+  "bounds",
+  "diff",
+  "format",
+  "get",
+  "lenient-parse",
+  "locales",
+  "rfc2822",
+  "setters",
+  "zone-names",
+];
 const old = {
   extensions: [
-    ...methods.filter((name) => name !== "inputs" && name !== "observable"),
+    ...methods.filter((name) => name !== "inputs" && name !== "observable" && !added.includes(name)),
     ...Object.keys(merged),
   ],
-  plugins: values,
+  plugins: values.filter((name) => !added.includes(name)),
 };
 const renamed = Object.fromEntries([
   ...Object.entries(old).flatMap(([group, names]) =>
@@ -148,6 +170,7 @@ export default defineConfig({
             "start/first-steps",
             "start/addons",
             "start/from-dayjs",
+            "start/upgrade",
             { label: "Playground", link: "/playground/" },
           ],
         },

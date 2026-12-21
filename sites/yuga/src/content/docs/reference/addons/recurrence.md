@@ -3,7 +3,7 @@ title: recurrence
 description: Recurring dates from RFC 5545 rules, the RRULE of iCalendar.
 ---
 
-Imported from `yugajs/addons`. Adds a new kind of value: recurrence rules. Recurring dates from RFC 5545's `RRULE`, `RDATE` and `EXDATE`, the rules calendars share in iCalendar. Its occurrences are instances, tested against every example of the RFC and against [rrule-temporal](https://github.com/ggaabe/rrule-temporal) and [rrule.js](https://github.com/jkbrzt/rrule).
+Imported from `yugajs/addons`. Adds a new kind of value: recurrence rules. Recurring dates from RFC 5545's `RRULE`, `RDATE` and `EXDATE`, the rules calendars share in iCalendar. Its occurrences are instances, tested against every example of the RFC and against [rrule-temporal](https://github.com/ggaabe/rrule-temporal) and [rrule.js](https://github.com/jkbrzt/rrule). It installs the [`zone-names`](/reference/addons/zone-names/), [`bounds`](/reference/addons/bounds/), [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

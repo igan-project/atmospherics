@@ -3,13 +3,13 @@ title: observable
 description: Time as a source you subscribe to, loop over or await, with yuga.every and rule.observe.
 ---
 
-Imported from `yugajs/addons`. Adds a new kind of value (a source of time) and a method to dates, `subscribe()`. `yuga.every(unit)` is a source that emits the time at each wall-clock boundary, a new second, minute, hour, day, week, month or year, and with the [`recurrence`](/reference/addons/recurrence/) addon installed `rule.observe()` emits each future occurrence of a rule.
+Imported from `yugajs/addons`. Adds a new kind of value (a source of time) and a method to dates, `subscribe()`. `yuga.every(unit)` is a source that emits the time at each wall-clock boundary, a new second, minute, hour, day, week, month or year, and with the [`recurrence`](/reference/addons/recurrence/) addon installed `rule.observe()` emits each future occurrence of a rule. It installs the [`bounds`](/reference/addons/bounds/) addon too.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { observable } from "yugajs/addons";
+import { format, observable } from "yugajs/addons";
 
-const yuga = base.with(observable);
+const yuga = base.with(format, observable);
 
 const clock = yuga.every("minute");
 

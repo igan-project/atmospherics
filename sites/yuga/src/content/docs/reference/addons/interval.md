@@ -3,7 +3,7 @@ title: interval
 description: The time between two moments, with Luxon's Interval API and Intl ranges.
 ---
 
-Imported from `yugajs/addons`. Adds a new kind of value: intervals. Inspired by [dayjs-plugin-time-interval](https://www.npmjs.com/package/dayjs-plugin-time-interval), with the API of Luxon's `Interval`. It installs the [`duration`](/reference/addons/duration/) addon too.
+Imported from `yugajs/addons`. Adds a new kind of value: intervals. Inspired by [dayjs-plugin-time-interval](https://www.npmjs.com/package/dayjs-plugin-time-interval), with the API of Luxon's `Interval`. It installs the [`duration`](/reference/addons/duration/), [`diff`](/reference/addons/diff/), [`bounds`](/reference/addons/bounds/) and [`format`](/reference/addons/format/) addons too.
 
 ```ts
 import { yuga as base } from "yugajs";

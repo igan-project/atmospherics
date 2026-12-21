@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds methods to dates. Day.js has no equivalent.
 
 ```ts
 import { yuga as base } from "yugajs";
-import { iso } from "yugajs/addons";
+import { format, iso } from "yugajs/addons";
 
-const yuga = base.with(iso);
+const yuga = base.with(format, iso);
 
 const paris = yuga("2024-05-15T10:20:30+02:00[Europe/Paris]");
 
