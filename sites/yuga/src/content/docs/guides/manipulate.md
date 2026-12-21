@@ -25,8 +25,8 @@ yuga().startOf("isoWeek"); // Monday, in every locale
 
 `week` starts on the locale's first day of the week, read from `Intl`. `isoWeek` always starts on Monday.
 
-The [`round`](/reference/extensions/round/) extension rounds to a unit or an increment of one: `round(15, "minute")`, and `floor` and `ceil`.
+The [`round`](/reference/addons/round/) addon rounds to a unit or an increment of one: `round(15, "minute")`, and `floor` and `ceil`.
 
 ## Durations
 
-With the `duration` plugin, `add` and `subtract` also take a duration. See the [`duration` plugin](/reference/plugins/duration/).
+With the `duration` addon, `add` and `subtract` also take a duration. See the [`duration` addon](/reference/addons/duration/).

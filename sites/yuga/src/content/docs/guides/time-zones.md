@@ -33,7 +33,7 @@ paris.offsetName(); // "GMT+2"
 paris.utcOffset(-300); // The same instant at -05:00.
 ```
 
-`yuga()` reads a string with an offset as that moment, in the system's time zone. The [`parse-zone`](/reference/plugins/parse-zone/) plugin keeps the offset written in it instead, Moment.js's `parseZone`.
+`yuga()` reads a string with an offset as that moment, in the system's time zone. The [`parse-zone`](/reference/addons/parse-zone/) addon keeps the offset written in it instead, Moment.js's `parseZone`.
 
 ## Changes of clocks
 
@@ -46,7 +46,7 @@ night.add(1, "hour").format(); // "2024-03-31T03:30:00+02:00"
 night.add(1, "day").format(); // "2024-04-01T01:30:00+02:00"
 ```
 
-The [`is-dst`](/reference/extensions/is-dst/) extension checks if an instance is in daylight saving time, Moment.js's `isDST()`.
+The [`is-dst`](/reference/addons/is-dst/) addon checks if an instance is in daylight saving time, Moment.js's `isDST()`.
 
 ## The default time zone
 
@@ -56,7 +56,7 @@ The [`is-dst`](/reference/extensions/is-dst/) extension checks if an instance is
 
 yuga reads the system's time zone the first time it needs it, and doesn't follow a later change of `process.env.TZ` (Day.js and Luxon do). Set `TZ` before the process starts, or use `tz(zone)` for a time zone that changes. After a change at runtime, results can mix the old and the new zone: `toString()` and the `Date` fallbacks for parsing a non-ISO local string still read the live zone.
 
-A system time zone `Temporal` doesn't know (a malformed `TZ`) or reads differently from `Date` (`EST5`, which `Temporal` reads as UTC) has its offsets read from `Date`, so fields, `startOf`, `endOf`, `diff` and `offsetName()` follow the offset `Date` has at the instant, with daylight saving time. `offsetName()` is then the name of the offset, `GMT-4`, since `Date` has no zone names. Where a result is built with `Temporal` (`preciseDiff`, and the recurrence, shift and interval plugins), the offset of the instant is used as a fixed time zone, so it's right when both instants share an offset and can differ from a named zone across a change of clocks.
+A system time zone `Temporal` doesn't know (a malformed `TZ`) or reads differently from `Date` (`EST5`, which `Temporal` reads as UTC) has its offsets read from `Date`, so fields, `startOf`, `endOf`, `diff` and `offsetName()` follow the offset `Date` has at the instant, with daylight saving time. `offsetName()` is then the name of the offset, `GMT-4`, since `Date` has no zone names. Where a result is built with `Temporal` (`preciseDiff`, and the recurrence, shift and interval addons), the offset of the instant is used as a fixed time zone, so it's right when both instants share an offset and can differ from a named zone across a change of clocks.
 
 ## Fast in every time zone
 

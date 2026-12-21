@@ -42,5 +42,6 @@ Setting a unit is an operation on the wall clock in the instance's time zone. In
 ## More units
 
 - `daysInMonth()` is the number of days in the instance's month.
-- The `weeks` extension adds the locale's week (`weekday`, `weekYear`) and the ISO week year.
-- `day-of-year`, `is-leap-year` and `plural-get-set` (`years()`, `months()`…) add what their names say.
+- The `weeks` addon adds the locale's week (`weekday`, `weekYear`) and the ISO week year.
+- `day-of-year` and `is-leap-year` add what their names say.
+- There are no plural getters and setters (Day.js's `pluralGetSet` plugin is gone): use `minute()`, not `minutes()`.

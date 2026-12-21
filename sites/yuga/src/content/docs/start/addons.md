@@ -1,0 +1,118 @@
+---
+title: Addons
+description: How addons install with with(), one configured module for your app, and what each addon adds.
+---
+
+Core is small on purpose. Everything else is an **addon**: one named export of `yugajs/addons`, so an app only ships what it uses. `yuga.with(addon)` returns a new `yuga` that has it, and leaves the one it was called on as it is.
+
+```ts
+import { yuga as base } from "yugajs";
+import { duration, relativeTime } from "yugajs/addons";
+
+const yuga = base.with(relativeTime, duration);
+
+yuga().subtract(3, "hours").fromNow(); // "3 hours ago"
+yuga.duration({ hours: 1, minutes: 30 }).asMinutes(); // 90
+
+```
+
+`base` is left as it was:
+
+```ts
+"fromNow" in base(); // false, `base` has no relativeTime
+"fromNow" in yuga(); // true
+```
+
+Coming from Day.js? [Migrate from Day.js](/start/from-dayjs/#plugins) maps each Day.js plugin to its addon, and a codemod does the move for you. Each addon below links to its page in the API reference: how it's installed, an example, and everything it adds.
+
+## One module for the app
+
+Make one configured `yuga` and import it everywhere. This replaces Day.js's `dayjs.extend(...)` at the entry of the app:
+
+```ts nocheck
+// src/yuga.ts
+import { yuga as base } from "yugajs";
+import { durationFormat, inputs, relativeTime } from "yugajs/addons";
+
+export const yuga = base.with(inputs, durationFormat).with(relativeTime, { rounding: Math.floor });
+```
+
+```ts nocheck
+// anywhere else
+import { yuga } from "./yuga";
+
+yuga([2024, 4, 15]).fromNow();
+```
+
+A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first. Types follow the factory you made with `with`: a `yuga` without `recurrence` has no `recurrence` method.
+
+## `with`
+
+- **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.
+- **A config** goes after a single addon: `base.with(relativeTime, { rounding: Math.floor })`. A call with several addons gives each its default config, so chain `with` to configure one of them.
+- **The same addon again** returns the same factory when its config is the same object (`===`). A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, the new factory has the new one and the factory you called `with` on keeps its own.
+- **Dependencies are added** for you: `durationFormat` needs `duration`, and `with(durationFormat)` installs it first. A dependency that's installed already is never installed again, so its config stays.
+- **Settings are copied** from the factory you called `with` on when the new one is made (the current locale, the default time zone), then they are independent: `child.locale("fr")` doesn't change the parent's. Time zone data and registered locales are shared by every factory, so a locale you register or change with `updateLocale` is there in all of them.
+- **Instances work across factories.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
+
+## Subpath imports
+
+`yugajs/addons` is the entry the docs use. Bundlers keep only the addons you use (an unused import adds nothing), but code that isn't bundled (Node.js, a test runner, a CDN, Vite's dev server) loads all of it, about 190 KB unminified. There each addon also has an entry of its own, `yugajs/addons/<name>`:
+
+```ts nocheck
+import { relativeTime } from "yugajs/addons/relative-time";
+```
+
+The helpers that addons share, such as `templateFor` and `weekYear`, are public in `yugajs/helpers`, for [addons of your own](/guides/write-an-addon/).
+
+## Parsing
+
+| Addon | Adds |
+| --- | --- |
+| [`custom-parse-format`](/reference/addons/custom-parse-format/) | `yuga(value, format, locale?)` |
+| [`iso`](/reference/addons/iso/) | RFC 9557, week and ordinal dates, more ISO 8601 forms |
+| [`inputs`](/reference/addons/inputs/) | `yuga([2024, 4, 15])`, `yuga({ year: 2024 })`, BigInts, `Temporal.PlainDate`, objects in `set` and `add` |
+| [`pre-parse-post-format`](/reference/addons/pre-parse-post-format/) | A locale's `preparse` and `postformat` |
+| [`parse-format`](/reference/addons/parse-format/) | `yuga.parseFormat()` |
+| [`parse-zone`](/reference/addons/parse-zone/) | `yuga.parseZone`, keeps the offset of a string |
+
+## Formatting and display
+
+| Addon | Adds |
+| --- | --- |
+| [`advanced-format`](/reference/addons/advanced-format/) | `X`, `x`, `k`, `z`, `zzz`, `wo`, `gggg`, `GGGG` |
+| [`localized-format`](/reference/addons/localized-format/) | `LT`, `LTS`, `L`, `LL`, `LLL`, `LLLL` and short forms |
+| [`relative-time`](/reference/addons/relative-time/) | `fromNow`, `from`, `toNow`, `to` |
+| [`calendar`](/reference/addons/calendar/) | `calendar()`: "Tomorrow at 2:05 PM" |
+| [`buddhist-era`](/reference/addons/buddhist-era/) | The `BB` and `BBBB` tokens |
+| [`to-array`](/reference/addons/to-array/) | `toArray()` |
+| [`to-object`](/reference/addons/to-object/) | `toObject()` |
+| [`precise-diff`](/reference/addons/precise-diff/) | `preciseDiff()`: "1 year 2 months 3 days" |
+| [`duration-format`](/reference/addons/duration-format/) | `duration.toLocaleString()` with `Intl.DurationFormat`, moment-duration-format's `format` |
+
+## Units and queries
+
+| Addon | Adds |
+| --- | --- |
+| [`weeks`](/reference/addons/weeks/) | `weekday`, `isoWeek`, `isoWeekday`, `weekYear`, `isoWeeksInYear`, week tokens |
+| [`day-of-year`](/reference/addons/day-of-year/) | `dayOfYear()` |
+| [`is-leap-year`](/reference/addons/is-leap-year/) | `isLeapYear()` |
+| [`business-days`](/reference/addons/business-days/) | `isBusinessDay()`, `businessAdd()`, `businessDiff()`, holidays |
+| [`is-between`](/reference/addons/is-between/) | `isBetween(a, b, unit?, inclusivity?)` |
+| [`is-today`](/reference/addons/is-today/) | `isToday()`, `isTomorrow()`, `isYesterday()` |
+| [`is-dst`](/reference/addons/is-dst/) | `isDST()` |
+| [`round`](/reference/addons/round/) | `round`, `floor`, `ceil` to a unit or an increment |
+| [`min-max`](/reference/addons/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
+| [`shift`](/reference/addons/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
+| [`chronology`](/reference/addons/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
+| [`custom-chronology`](/reference/addons/custom-chronology/) | Your own calendars: a fiscal 4-4-5 calendar, a historical one |
+| [`locale-data`](/reference/addons/locale-data/) | `instance.localeData()`, `yuga.localeData`, `yuga.updateLocale` |
+
+## New kinds of value
+
+| Addon | Adds |
+| --- | --- |
+| [`duration`](/reference/addons/duration/) | `yuga.duration`, `yuga.isDuration`, durations in `add` |
+| [`interval`](/reference/addons/interval/) | `yuga.interval`, the time between two moments |
+| [`recurrence`](/reference/addons/recurrence/) | `yuga.recurrence`, RFC 5545 recurrence rules |
+| [`observable`](/reference/addons/observable/) | `yuga.every`, `rule.observe()`, `day.subscribe()`: time as a source to subscribe to |

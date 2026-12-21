@@ -3,14 +3,14 @@ title: Performance and size
 description: How yuga keeps Temporal off its hot paths, and where to find the current numbers.
 ---
 
-yuga is about 7 kB minified and brotlied, with time zones and every `Intl` locale included. Each extension adds only its own code.
+yuga is about 7 kB minified and brotlied, with time zones and every `Intl` locale included. Each addon adds only its own code.
 
 The exact numbers change with every commit, so they aren't written here. The [reports page](https://vitest.igan.dev/yuga/) has, for the latest commit on `main`:
 
 - every test, in Node.js and in Chromium, Firefox and WebKit;
 - benchmarks of every function against Day.js, Moment.js, Luxon and date-fns;
 - CPU profiles of the benchmarks;
-- the size of core and of each extension, with a map of what's in the bundle.
+- the size of core and of each addon, with a map of what's in the bundle.
 
 Every commit, pull requests included, has its own report at `https://vitest.igan.dev/yuga/<commit>/` for 30 days.
 
@@ -27,5 +27,5 @@ Every commit, pull requests included, has its own report at `https://vitest.igan
 ## Why it's small
 
 - One function per unit accessor, shared by every instance.
-- Parsing formats, localized formats, relative time and the rest are extensions, so core doesn't carry them.
+- Parsing formats, localized formats, relative time and the rest are addons, so core doesn't carry them.
 - No locale files: `Intl` already has them.

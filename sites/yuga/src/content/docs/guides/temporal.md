@@ -12,7 +12,7 @@ yuga(Temporal.Now.zonedDateTimeISO("Asia/Tokyo")); // Keeps its time zone.
 yuga(Temporal.Instant.from("2024-05-15T10:20:00Z"));
 ```
 
-`Temporal.PlainDate` and `Temporal.PlainDateTime` need the `plain-date-support` extension, since they have no time zone of their own: they're read as a wall clock in the instance's time zone.
+`Temporal.PlainDate` and `Temporal.PlainDateTime` need the [`inputs`](/reference/addons/inputs/) addon, since they have no time zone of their own: they're read as a wall clock in the instance's time zone.
 
 ## Out
 
@@ -32,7 +32,7 @@ const day = yuga.tz("2024-05-15 10:20", "Asia/Tokyo");
 if (day.isValid()) day.toTemporal().toPlainTime().toString(); // "10:20:00"
 ```
 
-Use Temporal for what Day.js's API doesn't have, such as `PlainTime` or `PlainYearMonth`, and come back with `yuga(zonedDateTime)`. Other calendars have the whole API with the [`chronology`](/reference/extensions/chronology/) extension; `toTemporal()` is in the ISO calendar.
+Use Temporal for what Day.js's API doesn't have, such as `PlainTime` or `PlainYearMonth`, and come back with `yuga(zonedDateTime)`. Other calendars have the whole API with the [`chronology`](/reference/addons/chronology/) addon; `toTemporal()` is in the ISO calendar.
 
 ## Why it stays fast
 

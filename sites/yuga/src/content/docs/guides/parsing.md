@@ -37,12 +37,13 @@ yuga.tz("2024-05-15 10:20", "Asia/Tokyo").format(); // "2024-05-15T10:20:00+09:0
 
 ## Your own formats
 
-With the `custom-parse-format` extension, a format as the second argument reads the string with the same tokens as [`format`](/guides/format/). A third argument is the locale for month and weekday names, or `true` for strict parsing.
+With the `custom-parse-format` addon, a format as the second argument reads the string with the same tokens as [`format`](/guides/format/). A third argument is the locale for month and weekday names, or `true` for strict parsing.
 
 ```ts
-import { customParseFormat } from "yugajs/extension/custom-parse-format";
+import { yuga as base } from "yugajs";
+import { customParseFormat } from "yugajs/addons";
 
-yuga.extend(customParseFormat);
+const yuga = base.with(customParseFormat);
 
 yuga("15/05/2024", "DD/MM/YYYY");
 yuga("15 mai 2024", "D MMMM YYYY", "fr");
@@ -53,12 +54,13 @@ The literal text of a format has to match the string. Day.js skips over separato
 
 ## The rest of ISO 8601
 
-The `iso` extension reads the ISO 8601 and RFC 9557 forms Temporal reads, which core leaves out to stay small:
+The `iso` addon reads the ISO 8601 and RFC 9557 forms Temporal reads, which core leaves out to stay small:
 
 ```ts
-import { iso } from "yugajs/extension/iso";
+import { yuga as base } from "yugajs";
+import { iso } from "yugajs/addons";
 
-yuga.extend(iso);
+const yuga = base.with(iso);
 
 yuga("2024-05-15T10:20:30+02:00[Europe/Paris]").tz(); // "Europe/Paris"
 yuga("2024-W20-3"); // Wednesday of week 20.
@@ -69,4 +71,4 @@ Without it, ordinal dates such as `2024-136` are invalid rather than read as a m
 
 ## Other inputs
 
-Arrays, objects, `bigint`s and `Temporal.PlainDate`s each have their own extension, so apps only load the ones they use: `array-support`, `object-support`, `big-int-support` and `plain-date-support`. See [Extensions and plugins](/start/extensions/).
+Arrays, objects, `bigint`s and `Temporal.PlainDate`s are read by the [`inputs`](/reference/addons/inputs/) addon, so apps only load them when they use them. See [Addons](/start/addons/).

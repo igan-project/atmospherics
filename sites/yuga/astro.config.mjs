@@ -1,25 +1,93 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 
-// NOTE: The API reference is written by hand (src/content/docs/reference/): core, then a group of
-// extensions and one of plugins, each listed by file name.
+// NOTE: The API reference is written by hand (src/content/docs/reference/): core, then the addons in
+// two groups, each listed by file name. An addon that does both is in both (`locale-data`,
+// `observable`).
+const methods = [
+  "advanced-format",
+  "buddhist-era",
+  "business-days",
+  "calendar",
+  "chronology",
+  "custom-chronology",
+  "custom-parse-format",
+  "day-of-year",
+  "inputs",
+  "is-between",
+  "is-dst",
+  "is-leap-year",
+  "is-today",
+  "iso",
+  "locale-data",
+  "localized-format",
+  "observable",
+  "pre-parse-post-format",
+  "precise-diff",
+  "relative-time",
+  "round",
+  "to-array",
+  "to-object",
+  "weeks",
+];
+const values = [
+  "duration",
+  "duration-format",
+  "interval",
+  "locale-data",
+  "min-max",
+  "observable",
+  "parse-format",
+  "parse-zone",
+  "recurrence",
+  "shift",
+];
+const addons = (names) => names.map((name) => `reference/addons/${name}`);
+
 const reference = {
   label: "API reference",
   collapsed: true,
   items: [
     { label: "yugajs", link: "/reference/" },
-    { label: "Extensions", collapsed: true, items: [{ autogenerate: { directory: "reference/extensions" } }] },
-    { label: "Plugins", collapsed: true, items: [{ autogenerate: { directory: "reference/plugins" } }] },
+    { label: "Methods on dates", collapsed: true, items: addons(methods) },
+    { label: "Values and functions on yuga", collapsed: true, items: addons(values) },
   ],
 };
 
+// NOTE: The pages of 0.4.0's extensions and plugins are all addons now, in `reference/addons`. The four
+// input pages are `inputs`, `subscribable` is part of `observable`, and `plural-get-set` is gone (its
+// old page goes to the guide to getting and setting).
+const merged = {
+  "array-support": "inputs",
+  "big-int-support": "inputs",
+  "object-support": "inputs",
+  "plain-date-support": "inputs",
+  subscribable: "observable",
+};
+const old = {
+  extensions: [
+    ...methods.filter((name) => name !== "inputs" && name !== "observable"),
+    ...Object.keys(merged),
+  ],
+  plugins: values,
+};
+const renamed = Object.fromEntries([
+  ...Object.entries(old).flatMap(([group, names]) =>
+    names.map((name) => [`/reference/${group}/${name}`, `/reference/addons/${merged[name] ?? name}/`])
+  ),
+  ["/reference/extensions/plural-get-set", "/guides/get-and-set/"],
+]);
+
 export default defineConfig({
   site: "https://yuga.igan.dev",
-  // NOTE: Pages that moved: extensions and the Day.js migration into Start, performance into About.
+  // NOTE: Pages that moved: the addons and the Day.js migration into Start, performance into About, and
+  // the reference pages of the extensions and plugins (0.4.0) into `reference/addons`.
   redirects: {
-    "/extensions": "/start/extensions/",
+    "/extensions": "/start/addons/",
+    "/start/extensions": "/start/addons/",
     "/migrate/from-dayjs": "/start/from-dayjs/",
     "/performance": "/about/performance/",
+    ...renamed,
   },
   // NOTE: A page starts loading when the pointer rests on its link or it's focused (and when it's touched
   // or pressed, see the theme's Prefetch.astro), and in browsers with speculation rules it's rendered
@@ -78,7 +146,7 @@ export default defineConfig({
           items: [
             "start/install",
             "start/first-steps",
-            "start/extensions",
+            "start/addons",
             "start/from-dayjs",
             { label: "Playground", link: "/playground/" },
           ],
@@ -94,6 +162,7 @@ export default defineConfig({
             "guides/locales",
             "guides/time-zones",
             "guides/temporal",
+            "guides/write-an-addon",
           ],
         },
         reference,

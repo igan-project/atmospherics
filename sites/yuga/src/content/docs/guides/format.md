@@ -25,7 +25,7 @@ Without a template, `format()` is ISO 8601 at the instance's offset. Text in bra
 | `Q` | `2` |
 | `Z`, `ZZ` | `+02:00`, `+0200` |
 
-The `advanced-format` extension adds the rest of Day.js's `advancedFormat` tokens (`X`, `x`, `k`, `z`, `zzz`, `gggg`…), the `weeks` extension adds the week tokens (`w`, `ww`, `W`, `WW`), and `localized-format` adds the localized templates (`LT`, `L`, `LL`…).
+The `advanced-format` addon adds the rest of Day.js's `advancedFormat` tokens (`X`, `x`, `k`, `z`, `zzz`, `gggg`…), the `weeks` addon adds the week tokens (`w`, `ww`, `W`, `WW`), and `localized-format` adds the localized templates (`LT`, `L`, `LL`…).
 
 ## In other locales
 

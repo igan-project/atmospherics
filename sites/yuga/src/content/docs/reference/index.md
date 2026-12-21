@@ -1,6 +1,6 @@
 ---
 title: yugajs
-description: Everything core yuga exports, without an extension or plugin.
+description: Everything core yuga exports, without an addon.
 ---
 
 Imported from `yugajs`.
@@ -15,7 +15,7 @@ day.add(1, "month").format("dddd, MMMM D"); // "Saturday, June 15"
 day.isBefore("2024-06-01"); // true
 ```
 
-[Extensions](/start/extensions/) add to instances and [plugins](/start/extensions/#plugins) add to `yuga`. Each one's methods are on its own page.
+[Addons](/start/addons/) add to instances and to `yuga`, installed with [`yuga.with()`](#yugawith). Each one's methods are on its own page.
 
 ## Create
 
@@ -37,7 +37,7 @@ yuga("2024-05-15", { locale: "fr" });
 yuga("not a date").isValid(); // false
 ```
 
-The forms with a format need the [`custom-parse-format`](/reference/extensions/custom-parse-format/) extension. Without it, a string with a format is invalid.
+The forms with a format need the [`custom-parse-format`](/reference/addons/custom-parse-format/) addon. Without it, a string with a format is invalid.
 
 ### `yuga.utc()`
 
@@ -113,52 +113,51 @@ yuga.locale("en");
 
 Every registered locale by name (`Ls` is Day.js's name for it), and the built-in English locale.
 
-## Extensions and plugins
+## Addons
 
-### `yuga.extend()` and `yuga.plug()`
-
-```ts nocheck
-yuga.extend(extension: Extension, config?): Factory
-yuga.plug(plugin: Plugin, config?): Factory
-```
-
-Installs an [extension](/start/extensions/) or a [plugin](/start/extensions/#plugins), with its config when it takes one. Install each once, at the entry of your app: installing one again does nothing, and a config given the second time is ignored.
-
-Both return `yuga`, so installs chain, and an install that does nothing (already installed, or not a function) still returns it:
+### `yuga.with()`
 
 ```ts nocheck
-yuga.extend(relativeTime).extend(weeks).plug(duration);
+yuga.with(addon: Addon<Config>, config?: Config): Factory
+yuga.with(...addons: Addon<undefined>[]): Factory
 ```
 
-### `defineExtension()` and `definePlugin()`
-
-```ts nocheck
-import { defineExtension } from "yugajs/extension";
-import { definePlugin } from "yugajs/plugin";
-```
-
-Type helpers for writing your own. An extension gets its config, the instance class and `yuga`. A plugin gets its config, `yuga` and the instance class. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. Declare what you add on `yuga.Yuga` or `yuga.Factory` so it's typed:
+Returns a new factory with the [addons](/start/addons/) installed, and leaves the one it was called on as it is. Calls chain: `yuga.with(a, b).with(c)`. The new factory has its own methods, hooks, settings and format tokens, each a copy of its parent's.
 
 ```ts
-import { defineExtension } from "yugajs/extension";
+import { yuga as base } from "yugajs";
+import { relativeTime, weeks } from "yugajs/addons";
 
-declare module "yugajs" {
-  namespace yuga {
-    interface Yuga {
-      isWeekend(): boolean;
-    }
-  }
-}
+const configured = base.with(relativeTime, { rounding: Math.floor }).with(weeks);
 
-const weekend = defineExtension<undefined>((_, Yuga) => {
-  Yuga.prototype.isWeekend = function (this: yuga.Yuga) {
-    return this.day() === 0 || this.day() === 6;
-  };
-});
-
-yuga.extend(weekend);
-yuga("2024-05-18").isWeekend(); // true
+configured("2024-05-15").isoWeek(); // 20
 ```
+
+- Given an addon and a config, `with` installs it with that config. Given several addons, each has its default config.
+- An addon that is installed already with the same config object (`===`) returns the factory itself. A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, or none (`f.with(a)` on a factory that has `a` with a config), the new factory has the new config and the parent keeps its own.
+- The addons an addon depends on are installed first, with their default config. One that's installed already is never installed again, so its config stays.
+- Settings (the current locale, the default time zone) are copied from the parent when the new factory is made, then independent. Time zone data and the registered locales (`yuga.locale(name, object)`, `updateLocale`) are shared by every factory.
+- An instance of any factory works in the others (`isSame`, `diff`, `isYuga`), and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into `yuga`.
+- It never throws. Something that isn't an addon is skipped, and an addon that throws when it installs is left out, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`; bundlers replace that text, so it costs nothing in production).
+
+`extend` and `plug` are gone, with no aliases: `yuga.extend(a)` and `yuga.plug(b)` are `yuga.with(a, b)`, and it returns a new factory rather than changing `yuga`. See [Migrate from Day.js](/start/from-dayjs/) for the codemod.
+
+### `defineAddon()`
+
+```ts nocheck
+import { defineAddon, type Addon } from "yugajs";
+
+defineAddon<Config>(
+  install: (config: Config, Class: YugaClass, factory: Factory) => void,
+  dependencies?: readonly Addon<never>[]
+): Addon<Config>
+```
+
+Makes an addon, for `with`. It returns the function you pass as it is (with `dependencies` on it), and the call types its arguments. An addon gets its config, the factory's instance class and the factory, and runs once for each factory it is installed in. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. `Addon<undefined>` takes no config. See [Write an addon](/guides/write-an-addon/).
+
+### `yugajs/addons` and `yugajs/helpers`
+
+Every built-in addon is a named export of `yugajs/addons`, and of its own entry, `yugajs/addons/<name>`, for code that isn't bundled. The helpers addons share (`templateFor`, `intlNameOf`, `rtfOf`, `unitWords`, `relativeWords`, `weekYear`) are public in `yugajs/helpers`, for addons of your own.
 
 ## Get and set
 
@@ -280,7 +279,7 @@ format(template?: string): string
 
 Formats with a template in the instance's locale. Text in brackets is kept as is. Without a template it's ISO 8601 with the offset. An invalid instance gives the locale's `invalidDate` (`"Invalid Date"`).
 
-Tokens: `YY YYYY M MM MMM MMMM D DD Do d dd ddd dddd H HH h hh a A m mm s ss SSS Z ZZ Q`, `w ww` (the locale's week) and `W WW` (the ISO week). Extensions add more. See [Format](/guides/format/).
+Tokens: `YY YYYY M MM MMM MMMM D DD Do d dd ddd dddd H HH h hh a A m mm s ss SSS Z ZZ Q`, `w ww` (the locale's week) and `W WW` (the ISO week). Addons add more. See [Format](/guides/format/).
 
 ```ts
 yuga("2024-05-15").format("dddd, MMMM Do YYYY"); // "Wednesday, May 15th 2024"
@@ -293,7 +292,7 @@ locale(): string
 locale(preset: string | Locale, object?: Locale): Yuga
 ```
 
-Gets the instance's locale name, or returns a copy in another locale. The global locale doesn't change. The name is the language only: a tag that names a calendar (`"he-u-ca-hebrew"`) sets the instance's [chronology](/reference/extensions/chronology/) with that extension, and the calendar is ignored without it.
+Gets the instance's locale name, or returns a copy in another locale. The global locale doesn't change. The name is the language only: a tag that names a calendar (`"he-u-ca-hebrew"`) sets the instance's [chronology](/reference/addons/chronology/) with that extension, and the calendar is ignored without it.
 
 ## Time zones
 
@@ -349,7 +348,7 @@ All on the `yuga` namespace: `yuga.Parsable`, `yuga.Unit`…
 
 ### `Parsable`
 
-What `yuga()` reads: `undefined` (now), a string, a number of milliseconds, a `Date`, an instance, a `Temporal.ZonedDateTime` or a `Temporal.Instant`. `null` is invalid. Extensions add more: arrays, objects, BigInts and plain Temporal values.
+What `yuga()` reads: `undefined` (now), a string, a number of milliseconds, a `Date`, an instance, a `Temporal.ZonedDateTime` or a `Temporal.Instant`. `null` is invalid. Addons add more: arrays, objects, BigInts and plain Temporal values.
 
 ### `Unit`
 
@@ -377,4 +376,4 @@ A locale object, the shape of Day.js's.
 
 `yuga.locale(locale)` takes a `yuga.LocaleInput`: a `Locale` whose literal `weekStart` out of 0 to 6, or `yearStart` out of 1 to 7, is a type error. A variable of type `number` still type-checks.
 
-Extensions read more fields: `formats` ([`localized-format`](/reference/extensions/localized-format/)), `relativeTime` ([`relative-time`](/reference/extensions/relative-time/)), `calendar` ([`calendar`](/reference/extensions/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/extensions/pre-parse-post-format/)), and `businessDays` ([`business-days`](/reference/extensions/business-days/)).
+Addons read more fields: `formats` ([`localized-format`](/reference/addons/localized-format/)), `relativeTime` ([`relative-time`](/reference/addons/relative-time/)), `calendar` ([`calendar`](/reference/addons/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/addons/pre-parse-post-format/)), and `businessDays` ([`business-days`](/reference/addons/business-days/)).
