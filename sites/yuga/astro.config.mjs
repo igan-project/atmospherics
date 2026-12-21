@@ -100,7 +100,7 @@ export default defineConfig({
     starlight({
       title: "yuga",
       description:
-        "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in.",
+        "yuga is a date and time library on Temporal with a modern API drawing on Day.js, Luxon and date-fns, time zones and every Intl locale built in.",
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [

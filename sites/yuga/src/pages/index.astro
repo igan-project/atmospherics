@@ -17,7 +17,7 @@ const zones = [
 const format = "ddd D MMM, HH:mm:ss";
 
 const description =
-  "yuga is a date and time library on Temporal with the Day.js API, time zones and every Intl locale built in, in about 7 kB.";
+  "yuga is a date and time library on Temporal with a modern API drawing on Day.js, Luxon and date-fns, time zones and every Intl locale built in, in about 7 kB.";
 
 const structured = {
   "@context": "https://schema.org",
@@ -44,7 +44,7 @@ const structured = {
     next: false,
     // NOTE: Starlight titles a page "<title> | yuga", which on the front page would be "yuga | yuga".
     head: [
-      { tag: "title", content: "yuga: dates and times on Temporal with the Day.js API" },
+      { tag: "title", content: "yuga: dates and times on Temporal, a modern API" },
       // NOTE: Structured data for search engines (https://schema.org): the library this site documents.
       { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(structured) },
     ],
@@ -56,8 +56,8 @@ const structured = {
         <div class="hero-copy">
           <h1>yuga</h1>
           <p class="lede">
-            Dates and times on Temporal, with the Day.js API you already know. Time zones and every
-            Intl locale are built in.
+            Dates and times on Temporal, with a modern API drawing on Day.js, Luxon and date-fns. Time
+            zones and every Intl locale are built in.
           </p>
 
           <div class="install">
@@ -90,7 +90,7 @@ const structured = {
       </section>
 
       <section class="swap igan-home-section" aria-labelledby="swap">
-        <h2 id="swap" class="igan-section-title">The Day.js API, renamed.</h2>
+        <h2 id="swap" class="igan-section-title">Coming from Day.js? Rename it.</h2>
         <pre class="igan-code-block" tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
 <span class="new">import &#123; yuga &#125; from "yugajs";</span>
 

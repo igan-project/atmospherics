@@ -44,7 +44,7 @@ import { yuga } from "./yuga";
 yuga([2024, 4, 15]).fromNow();
 ```
 
-A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first. Types follow the factory you made with `with`: a `yuga` without `recurrence` has no `recurrence` method.
+A file that uses `yuga.recurrence()` imports the module that has it, so the addon is always in the bundle of the code that needs it, whichever file loads first. With Day.js a chunk could call a method another chunk had to install first.
 
 ## `with`
 

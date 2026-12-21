@@ -3,7 +3,7 @@ title: Migrate from Day.js
 description: Run the codemod, make one configured module, map Day.js plugins to yuga's addons, and know the few intentional differences.
 ---
 
-yuga has the API of Day.js core and the parts of its plugins most apps load. For most code, migrating is swapping the import and calling `yuga` where the code called `dayjs`; the methods, formats and units are the same:
+yuga's API draws on Day.js, Luxon and date-fns, and keeps Day.js core and the parts of its plugins most apps load. For most code, migrating is swapping the import and calling `yuga` where the code called `dayjs`; the methods, formats and units are the same:
 
 ```ts nocheck del={1,4} ins={2,5}
 import dayjs from "dayjs";
@@ -114,6 +114,8 @@ Several Day.js plugins are part of yuga's core. The others map to an [addon](/st
 | `duration` | `duration` |
 | `minMax` | `minMax` |
 | `localeData`, `updateLocale` | `localeData` |
+| `negativeYear` | Core |
+| `badMutable`, `devHelper`, `isMoment` | None: the codemod leaves them with a `TODO(yuga)` |
 
 ```ts
 import { yuga as base } from "yugajs";

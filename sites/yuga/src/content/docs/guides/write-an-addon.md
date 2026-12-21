@@ -100,6 +100,22 @@ yuga("2024-05-19").isWeekend(); // false, Sunday
 
 Each factory runs the addon with its own config: `base.with(weekend)` and `base.with(weekend, { days: [5, 6] })` don't share state, so keep state inside the function, not at the top of your module.
 
+## Types
+
+TypeScript knows a method once you declare it, the same way the built-in addons do, by merging into the `yuga.Yuga` interface in the file of the addon:
+
+```ts nocheck
+declare module "yugajs" {
+  export namespace yuga {
+    export interface Yuga {
+      isWeekend(): boolean;
+    }
+  }
+}
+```
+
+The declaration applies to every `yuga` in the program that imports the file, whether or not that factory has the addon installed.
+
 ## Dependencies
 
 The second argument of `defineAddon` lists the addons yours needs. `with` installs a dependency that isn't there yet before yours, with its default config, and never installs it again if it is. The built-in `durationFormat` needs `duration`:
@@ -121,4 +137,3 @@ Import another addon only to depend on it. What addons share lives in `yugajs/he
 - **Install is per factory.** `with` makes a new class, and installs the parent's addons again followed by the new ones, so `install` runs once for each factory, in order. Don't keep state in a module variable that factories would share, and don't patch `yuga` or `Yuga` from `yugajs` itself.
 - **Instances of other factories reach you.** Use `item instanceof Class` to tell your own from another factory's, and `factory(item)` to bring one in.
 - **Never throw.** If your install function throws, `with` leaves the addon out of the new factory, with a `console.warn` in development (`process.env.NODE_ENV` isn't `"production"`). Its dependencies stay installed.
-- **Types follow the factory.** A `yuga` made with `with(weekend)` is the one that has `isWeekend`, not every `yuga` in the program.

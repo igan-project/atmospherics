@@ -94,9 +94,9 @@ The options of `yuga.recurrence(options)`, RFC 5545's parts in camel case. A lis
 | `includeStart` | `boolean` | The start is an occurrence even when it doesn't match the rule, and counts toward `count`. |
 | `duration` | `number \| string \| Duration` | How long each occurrence lasts: milliseconds, an ISO 8601 string such as `"PT1H"`, or a [duration](/reference/addons/duration/). See [Duration](#duration). |
 | `allDay` | `boolean` | `VALUE=DATE`: every date is its start of day, and `toString` writes them without a time. An occurrence lasts one calendar day unless `duration` is set (`contains`, and `intervals` with the interval addon). |
-| `maxIterations` | `number` | See [Limits](#limits). 10,000 by default. |
-| `maxCandidates` | `number` | See [Limits](#limits). 1,000,000 by default. |
-| `maxOccurrences` | `number` | See [Limits](#limits). 100,000 by default. |
+| `maximumIterations` | `number` | See [Limits](#limits). 10,000 by default. |
+| `maximumCandidates` | `number` | See [Limits](#limits). 1,000,000 by default. |
+| `maximumOccurrences` | `number` | See [Limits](#limits). 100,000 by default. |
 
 RFC 5545 has no part for the limits, so `toString` leaves them out. `includeStart` is written as an experimental `X-YUGA-INCLUDE-START:TRUE` line, which other readers skip, and `yuga.recurrence(text)` reads back, so a rule's own text keeps its start as an occurrence.
 
@@ -125,11 +125,11 @@ isValid(): boolean
 ```
 
 - `next` is the first occurrence after a date and `previous` the last one before it, now by default, `null` when there's none. With `inclusive`, an occurrence at the date itself counts, and at either date for `between`.
-- `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maxOccurrences`.
+- `all` is every occurrence, or the first `limit` ones. A rule without `count` or `until` has no end: `all()` is its first `maximumOccurrences`.
 - `iterate` is the occurrences at or after a date, from the start by default, and iterating the rule (`for (const date of rule)`) is all of them. Both are lazy, so a loop can stop anywhere, even in a rule without an end.
-- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a [`duration`](#duration) an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it. An all-day occurrence without a `duration` lasts one calendar day (RFC 5545), so any moment of that day is in the rule. `contains` answers by the rule itself (`count`, `until`, `dates` and `except`): it isn't cut at `maxOccurrences` the way `all()` is, a daily rule with `count: 150000` contains its 120,000th day.
+- `contains` checks if a date is an occurrence, at the same moment. With a unit it checks if an occurrence is in the same unit as the date, in the rule's time zone, as `interval.contains` does: `contains(date, "day")` is whether the rule occurs on that day. `"week"` starts on the locale's first day of the week. With a [`duration`](#duration) an occurrence is a window, `[start, start + duration)`: a date inside it counts, and with a unit so does any window that overlaps the unit, even one that started before it (a two-hour occurrence at 23:00 is on the next day too). A window that ends where the unit starts doesn't overlap it. An all-day occurrence without a `duration` lasts one calendar day (RFC 5545), so any moment of that day is in the rule. `contains` answers by the rule itself (`count`, `until`, `dates` and `except`): it isn't cut at `maximumOccurrences` the way `all()` is, a daily rule with `count: 150000` contains its 120,000th day.
 - `intervals` and `conflicts` are described in [Duration](#duration) and [Conflicts](#conflicts). `between` also takes an [interval](/reference/addons/interval/) as the range, half-open like its `contains`.
-- `count` is the number of occurrences, `maxOccurrences` at most, and `Infinity` for a rule without an end.
+- `count` is the number of occurrences, `maximumOccurrences` at most, and `Infinity` for a rule without an end.
 - An invalid date finds nothing: `next("not a date")` is `null`.
 
 ```ts
@@ -178,7 +178,7 @@ rule.intervals("2024-01-02 00:30", "2024-01-02 01:00").map((i) => i.format("MM-D
 rule.between("2024-01-02 00:30", "2024-01-02 01:00").length; // 0
 ```
 
-- `intervals` takes the occurrences that overlap the range, so one that started before it counts, and one that only touches it doesn't (`inclusive` counts it). `between` takes the ones that start in it. It's `maxOccurrences` at most, and none without a `duration` or for a range it can't read.
+- `intervals` takes the occurrences that overlap the range, so one that started before it counts, and one that only touches it doesn't (`inclusive` counts it). `between` takes the ones that start in it. It's `maximumOccurrences` at most, and none without a `duration` or for a range it can't read.
 
 ### Conflicts
 
@@ -206,7 +206,7 @@ pairs[0].a === standup; // true
 - `at` is the first shared instant, or the start of the first overlap when the rules have a `duration`. It's `null` without a conflict.
 - It works out the answer from the rules' parts, without listing their occurrences (`method: "calculated"`), so it's fast whatever the `count`, and `decided` is `true` even for rules without an end. This covers every frequency and `INTERVAL`, the `BY` parts (`BYSETPOS` too), `until`, any `count`, `includeStart`, all-day rules, `dates`, `except`, durations and time zones.
 - A calculation that needs too much, such as a cycle of over 3,200 years without a conflict, gives up with `decided: false`, so a call can't hang. `conflict` is then `false`, but the rules may still conflict later.
-- Small finite rules (up to 32 occurrences), hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](#limits). A calculation ignores `maxOccurrences` and `maxIterations`.
+- Small finite rules (up to 32 occurrences), hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](#limits). A calculation ignores `maximumOccurrences` and `maximumIterations`.
 - An invalid rule, or a value that isn't a rule, is `{ conflict: false, decided: false, at: null, method: "generated" }`.
 
 `rule.conflicts(rules)` takes a list and returns an array of results in its order, `results[i]` being `rule.conflicts(rules[i])`.
@@ -273,9 +273,9 @@ yuga.recurrence({ frequency: "daily", count: 2 }, springForward).all(); // 03:30
 
 A rule can have no end, or parts that never match, such as February 30th. Queries stop rather than hang or run out of memory, as if the rule had no more occurrences:
 
-- `maxIterations`: a search stops after this many periods in a row without an occurrence, 10,000 by default. A rule whose next date is further away than that reads as finished, and its `next()` is `null`.
-- `maxCandidates`: the same, for the days and times a search checks in a row, 1,000,000 by default.
-- `maxOccurrences`: `all()` and `count()` stop at this many occurrences, 100,000 by default.
+- `maximumIterations`: a search stops after this many periods in a row without an occurrence, 10,000 by default. A rule whose next date is further away than that reads as finished, and its `next()` is `null`.
+- `maximumCandidates`: the same, for the days and times a search checks in a row, 1,000,000 by default.
+- `maximumOccurrences`: `all()` and `count()` stop at this many occurrences, 100,000 by default.
 
 A rule no day matches, such as February 30th, is found when it's made, rather than by searching to these limits: its queries find nothing at once and its `count()` is 0, not `Infinity`. The same goes for a rule whose `until` ends it before any day matches.
 
