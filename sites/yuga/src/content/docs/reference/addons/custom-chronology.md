@@ -135,4 +135,4 @@ To type the ids, add them to `yuga.Chronologies` by declaration merging, as the 
 
 ### Errors reach you
 
-A calendar function is your own code. If it throws, the error reaches the caller of the method that used it, unchanged. A calendar id that isn't registered or known to `Intl` is an invalid instance (`"Invalid Date"`, `NaN` getters), and doesn't throw.
+A calendar function that returns something that isn't a date (a month that isn't a whole number) makes the instance invalid (`"Invalid Date"`, `NaN` getters). A calendar function is your own code, so if it throws, the error reaches the caller of the method that used it, unchanged. A calendar id that isn't registered or known to `Intl` is an invalid instance (`"Invalid Date"`, `NaN` getters), and doesn't throw.
