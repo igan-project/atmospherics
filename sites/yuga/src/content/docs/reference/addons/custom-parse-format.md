@@ -42,6 +42,7 @@ Without the addon a string with a format is invalid.
 - `A` reads the uppercase meridiem the locale writes and `a` the lowercase one.
 - A name (`dddd`, `ddd`, `dd`, `A`, `a`) is at most 5 words, and a word of a name (`MMMM` and `MMM` too) at most 64 characters. `Intl`'s longest names are 3 words and 24 characters; the limits keep a string that doesn't match from taking longer the longer it is.
 - Strict parsing, `true` as the last argument, also makes a string that doesn't format back to itself invalid: overflowing values (`"2024-02-30"`) and weekdays that don't match the date.
+- A weekday with no date doesn't move the date: it stays today, as in Day.js (Moment moves to that weekday of the current week), and strict parsing rejects a weekday that isn't that date's.
 
 ### `YY`
 
