@@ -5,7 +5,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import Mark from "@igan/theme/components/Mark.astro";
 import { highlight } from "../playground/highlight";
 
-const example = `// yuga is in scope, with every extension and plugin installed.
+const example = `// yuga is in scope, with every addon installed.
 const now = yuga();
 
 console.log(now.format("dddd D MMMM YYYY, HH:mm"));
@@ -24,7 +24,7 @@ return now.add(1, "month").startOf("week");
 <StarlightPage
   frontmatter={{
     title: "Playground",
-    description: "Try yuga in the browser, with every extension and plugin installed.",
+    description: "Try yuga in the browser, with every addon installed.",
     tableOfContents: false,
     editUrl: false,
     prev: false,
@@ -32,7 +32,7 @@ return now.add(1, "month").startOf("week");
   }}
 >
   <p>
-    Write JavaScript with <code>yuga</code> in scope. Every extension and plugin is installed, and
+    Write JavaScript with <code>yuga</code> in scope. Every addon is installed, and
     <code>console.log</code> and a <code>return</code> show in the output. The code is kept in the
     link, so copying it shares it.
   </p>

@@ -1,32 +1,37 @@
 /*
- * Runs the playground's code, off the page: yuga with every extension and plugin installed, and a
+ * Runs the playground's code, off the page: yuga with every addon installed, and a
  * `console` whose lines are posted back. The page ends a run that doesn't finish by ending the worker.
  */
-import { yuga } from "yugajs";
-import { advancedFormat } from "yugajs/extension/advanced-format";
-import { arraySupport } from "yugajs/extension/array-support";
-import { bigIntSupport } from "yugajs/extension/big-int-support";
-import { buddhistEra } from "yugajs/extension/buddhist-era";
-import { calendar } from "yugajs/extension/calendar";
-import { customParseFormat } from "yugajs/extension/custom-parse-format";
-import { dayOfYear } from "yugajs/extension/day-of-year";
-import { isBetween } from "yugajs/extension/is-between";
-import { isLeapYear } from "yugajs/extension/is-leap-year";
-import { isToday } from "yugajs/extension/is-today";
-import { iso } from "yugajs/extension/iso";
-import { localeDataExtension } from "yugajs/extension/locale-data";
-import { localizedFormat } from "yugajs/extension/localized-format";
-import { objectSupport } from "yugajs/extension/object-support";
-import { plainDateSupport } from "yugajs/extension/plain-date-support";
-import { pluralGetSet } from "yugajs/extension/plural-get-set";
-import { preParsePostFormat } from "yugajs/extension/pre-parse-post-format";
-import { relativeTime } from "yugajs/extension/relative-time";
-import { toArray } from "yugajs/extension/to-array";
-import { toObject } from "yugajs/extension/to-object";
-import { weeks } from "yugajs/extension/weeks";
-import { duration } from "yugajs/plugin/duration";
-import { localeData } from "yugajs/plugin/locale-data";
-import { minMax } from "yugajs/plugin/min-max";
+import { yuga as base } from "yugajs";
+import {
+  advancedFormat,
+  bounds,
+  buddhistEra,
+  calendar,
+  customParseFormat,
+  dayOfYear,
+  diff,
+  duration,
+  format,
+  get,
+  inputs,
+  isBetween,
+  isLeapYear,
+  isToday,
+  iso,
+  lenientParse,
+  localeData,
+  localizedFormat,
+  minMax,
+  preParsePostFormat,
+  relativeTime,
+  rfc2822,
+  setters,
+  toArray,
+  toObject,
+  weeks,
+  zoneNames,
+} from "yugajs/addons";
 
 export type Line = { level: "log" | "error"; text: string };
 export type Run = { id: number; code: string };
@@ -34,38 +39,45 @@ export type Result = { id: number; lines: Line[] };
 
 if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
 
-for (const extension of [
+const yuga = base.with(
   advancedFormat,
-  arraySupport,
-  bigIntSupport,
+  bounds,
   buddhistEra,
   calendar,
   customParseFormat,
   dayOfYear,
+  diff,
+  duration,
+  format,
+  get,
+  inputs,
   isBetween,
   isLeapYear,
   isToday,
   iso,
-  localeDataExtension,
+  lenientParse,
+  localeData,
   localizedFormat,
-  objectSupport,
-  plainDateSupport,
-  pluralGetSet,
+  minMax,
   preParsePostFormat,
   relativeTime,
+  rfc2822,
+  setters,
   toArray,
   toObject,
   weeks,
-]) {
-  yuga.extend(extension as yuga.Extension<never>);
-}
-
-for (const plugin of [duration, localeData, minMax]) yuga.plug(plugin as yuga.Plugin<never>);
+  zoneNames
+);
 
 /** A value as the playground shows it: instances by what they stand for, the rest as JSON. */
 const show = (value: unknown): string => {
   if (typeof value === "string") return value;
-  if (yuga.isYuga(value)) return value.isValid() ? `yuga(${value.format()})` : "yuga(Invalid Date)";
+  if (yuga.isYuga(value)) {
+    // NOTE: `isYuga` narrows to core's type, and `format` is an addon of this factory.
+    const day = value as ReturnType<typeof yuga>;
+
+    return day.isValid() ? `yuga(${day.format()})` : "yuga(Invalid Date)";
+  }
   if (yuga.isDuration(value)) return `duration(${value.toISOString()})`;
   if (value instanceof Error) return `${value.name}: ${value.message}`;
   if (typeof value === "function") return `[function ${value.name || "anonymous"}]`;

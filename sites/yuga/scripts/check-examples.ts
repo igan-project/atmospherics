@@ -4,8 +4,9 @@
  *
  * Every ```ts block becomes a module of its own. The imports of all blocks on a page are added to
  * each block of that page (and `yuga` from yugajs when no block imports it), so a page imports an
- * extension once, like an app does. A block marked ```ts nocheck is skipped (polyfill imports,
- * Day.js code).
+ * addon once, like an app does. The first one-line `const yuga = base.with(...)` of a page is added to
+ * the blocks that don't make a `yuga` of their own, so a page sets its factory up once. A block
+ * marked ```ts nocheck is skipped (polyfill imports, Day.js code).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -24,6 +25,7 @@ const pages = (directory: string): string[] =>
   });
 
 const imports = /^import .*;$/gm;
+const setup = /^const yuga = base\.with\(.*\);$/m;
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
@@ -40,12 +42,17 @@ for (const page of pages(docs)) {
     shared.add('import { yuga } from "yugajs";');
   }
 
+  const factory = blocks.map((code) => code.match(setup)?.[0]).find(Boolean);
   const name = relative(docs, page).replace(/\W/g, "_");
 
   blocks.forEach((code, index) => {
     const body = code.replace(imports, "");
+    const own = /^(?:export )?const yuga\b/m.test(body);
 
-    writeFileSync(join(out, `${name}_${index}.ts`), `${[...shared].join("\n")}\n${body}\nexport {};\n`);
+    writeFileSync(
+      join(out, `${name}_${index}.ts`),
+      `${[...shared].join("\n")}\n${factory && !own ? `${factory}\n` : ""}${body}\nexport {};\n`
+    );
     count++;
   });
 }

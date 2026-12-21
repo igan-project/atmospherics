@@ -17,7 +17,7 @@ const zones = [
 const format = "ddd D MMM, HH:mm:ss";
 
 const description =
-  "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in, in about 9 kB.";
+  "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in, with a core of about 6 kB.";
 
 const structured = {
   "@context": "https://schema.org",
@@ -92,7 +92,10 @@ const structured = {
       <section class="swap igan-home-section" aria-labelledby="swap">
         <h2 id="swap" class="igan-section-title">Coming from Day.js? Rename the calls.</h2>
         <pre class="igan-code-block" tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
-<span class="new">import &#123; yuga &#125; from "yugajs";</span>
+<span class="new">import &#123; yuga as base &#125; from "yugajs";
+import &#123; format &#125; from "yugajs/addons";
+
+const yuga = base.with(format);</span>
 
 <span class="gone">dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span>
 <span class="new">yuga().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span></code></pre>
@@ -109,13 +112,15 @@ const structured = {
             <h3>No locale files</h3>
             <p>
               Any BCP 47 tag works, built from <code>Intl</code> on first use. Time zones are in
-              core, not plugins.
+              core, not addons.
             </p>
           </div>
           <div>
-            <h3>About 9 kB</h3>
+            <h3>A core of about 6 kB</h3>
+
             <p>
-              Everything else is an extension you import on its own. Every commit publishes its{" "}
+              Core is only the engine. Everything else, <code>format</code> included, is an addon you
+              install on its own. Every commit publishes its{" "}
               <a class="igan-link" href="https://vitest.igan.dev/yuga/">tests, benchmarks and size</a>.
             </p>
           </div>
@@ -137,7 +142,12 @@ const structured = {
 
   if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
 
-  const [{ yuga }, { tick: write }] = await Promise.all([import("yugajs"), import("@igan/theme/tick.ts")]);
+  const [{ yuga: base }, { format }, { tick: write }] = await Promise.all([
+    import("yugajs"),
+    import("yugajs/addons/format"),
+    import("@igan/theme/tick.ts"),
+  ]);
+  const yuga = base.with(format);
   const tick = () => {
     for (const output of outputs) {
       write(output, yuga().tz(output.dataset.zone!).format(output.dataset.format));

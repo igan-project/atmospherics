@@ -2,25 +2,117 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
 
-// NOTE: The API reference is written by hand (src/content/docs/reference/): core, then a group of
-// extensions and one of plugins, each listed by file name.
+// NOTE: The API reference is written by hand (src/content/docs/reference/): core, then the addons in
+// two groups, each listed by file name. An addon that does both is in both (`locale-data`, `locales`,
+// `observable`). `augment` has its guide, not a page here.
+const methods = [
+  "advanced-format",
+  "bounds",
+  "buddhist-era",
+  "business-days",
+  "calendar",
+  "chronology",
+  "conversions",
+  "custom-chronology",
+  "custom-parse-format",
+  "day-of-year",
+  "diff",
+  "format",
+  "get",
+  "inputs",
+  "is-between",
+  "is-dst",
+  "is-leap-year",
+  "is-today",
+  "iso",
+  "lenient-parse",
+  "locale-data",
+  "locales",
+  "localized-format",
+  "observable",
+  "pre-parse-post-format",
+  "precise-diff",
+  "relative-time",
+  "rfc2822",
+  "round",
+  "setters",
+  "to-array",
+  "to-object",
+  "weeks",
+  "zone-names",
+];
+const values = [
+  "duration",
+  "duration-format",
+  "interval",
+  "locale-data",
+  "locales",
+  "min-max",
+  "observable",
+  "parse-format",
+  "parse-zone",
+  "recurrence",
+  "recurrence-conflicts",
+  "shift",
+];
+const addons = (names) => names.map((name) => `reference/addons/${name}`);
+
 const reference = {
   label: "API reference",
   collapsed: true,
   items: [
     { label: "yugajs", link: "/reference/" },
-    { label: "Extensions", collapsed: true, items: [{ autogenerate: { directory: "reference/extensions" } }] },
-    { label: "Plugins", collapsed: true, items: [{ autogenerate: { directory: "reference/plugins" } }] },
+    { label: "Methods on dates", collapsed: true, items: addons(methods) },
+    { label: "Values and functions on yuga", collapsed: true, items: addons(values) },
   ],
 };
 
+// NOTE: The pages of 0.4.0's extensions and plugins are all addons now, in `reference/addons`. The four
+// input pages are `inputs`, `subscribable` is part of `observable`, and `plural-get-set` is gone (its
+// old page goes to the guide to getting and setting).
+const merged = {
+  "array-support": "inputs",
+  "big-int-support": "inputs",
+  "object-support": "inputs",
+  "plain-date-support": "inputs",
+  subscribable: "observable",
+};
+// NOTE: The addons new in 0.5.0 (the parts that moved out of core) have no old page to redirect.
+const added = [
+  "bounds",
+  "diff",
+  "format",
+  "get",
+  "lenient-parse",
+  "locales",
+  "rfc2822",
+  "setters",
+  "zone-names",
+];
+const old = {
+  extensions: [
+    ...methods.filter((name) => name !== "inputs" && name !== "observable" && !added.includes(name)),
+    ...Object.keys(merged),
+  ],
+  plugins: values.filter((name) => !added.includes(name)),
+};
+const renamed = Object.fromEntries([
+  ...Object.entries(old).flatMap(([group, names]) =>
+    names.map((name) => [`/reference/${group}/${name}`, `/reference/addons/${merged[name] ?? name}/`])
+  ),
+  ["/reference/extensions/plural-get-set", "/guides/get-and-set/"],
+]);
+
 export default defineConfig({
   site: "https://yuga.igan.dev",
-  // NOTE: Pages that moved: extensions and the Day.js migration into Start, performance into About.
+  // NOTE: Pages that moved: the addons and the Day.js migration into Start, performance into About, and
+  // the reference pages of the extensions and plugins (0.4.0) into `reference/addons`.
   redirects: {
-    "/extensions": "/start/extensions/",
+    "/extensions": "/start/addons/",
+    "/start/extensions": "/start/addons/",
     "/migrate/from-dayjs": "/start/from-dayjs/",
     "/performance": "/about/performance/",
+    ...renamed,
   },
   // NOTE: A page starts loading when the pointer rests on its link or it's focused (and when it's touched
   // or pressed, see the theme's Prefetch.astro), and in browsers with speculation rules it's rendered
@@ -96,8 +188,9 @@ export default defineConfig({
           items: [
             "start/install",
             "start/first-steps",
-            "start/extensions",
+            "start/addons",
             "start/from-dayjs",
+            "start/upgrade",
             { label: "Playground", link: "/playground/" },
           ],
         },
@@ -112,6 +205,8 @@ export default defineConfig({
             "guides/locales",
             "guides/time-zones",
             "guides/temporal",
+            "guides/write-an-addon",
+            "guides/augment",
             "guides/temporal-cheat-sheet",
           ],
         },

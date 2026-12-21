@@ -3,9 +3,14 @@ title: Locales
 description: Every Intl locale, without locale files, and locales of your own.
 ---
 
-Day.js ships a file for each locale. yuga builds a locale out of `Intl` the first time it's used, from any BCP 47 language tag, so there is nothing to import:
+Day.js ships a file for each locale. yuga builds a locale out of `Intl` the first time it's used, from any BCP 47 language tag, so there is nothing to import. Locales are the [`locales`](/reference/addons/locales/) addon, which `format` installs. Without it, every instance is English and there is no `yuga.locale`.
 
 ```ts
+import { yuga as base } from "yugajs";
+import { bounds, format, locales } from "yugajs/addons";
+
+const yuga = base.with(locales, format, bounds);
+
 yuga("2024-05-15").locale("fr").format("dddd D MMMM"); // "mercredi 15 mai"
 yuga("2024-05-15").locale("ru").format("D MMMM"); // "15 мая", the form used in a date
 yuga("2024-05-15").locale("he").format("dddd"); // "יום רביעי"
@@ -21,6 +26,8 @@ A locale gives:
 ## The global locale
 
 `yuga.locale(name)` sets the locale of every new instance and returns its name. `instance.locale(name)` returns a copy in another locale.
+
+With [factories made by `with`](/start/addons/#with), the global locale is each factory's own: a new factory starts with its parent's and then they are independent, so `child.locale("fr")` doesn't change the parent. The registered locales, including what `updateLocale` changes, are shared by every factory.
 
 ```ts
 yuga.locale("de");
@@ -44,7 +51,7 @@ yuga.locale("en-work", {
 yuga("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
 ```
 
-What an extension asks `Intl` for (localized templates, relative time, time ranges) is in the locale's name when `Intl` has data for it, and in English otherwise: a locale named `"custom"` gets English templates, not the host's language.
+What an addon asks `Intl` for (localized templates, relative time, time ranges) is in the locale's name when `Intl` has data for it, and in English otherwise: a locale named `"custom"` gets English templates, not the host's language.
 
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
 
@@ -57,12 +64,13 @@ yuga("2024-05-15").locale("fr").format("dddd"); // "mercredi"
 
 ## Localized formats
 
-`L`, `LL`, `LT` and the other localized templates come with the `localized-format` extension, built from `Intl`:
+`L`, `LL`, `LT` and the other localized templates come with the `localized-format` addon, built from `Intl`:
 
 ```ts
-import { localizedFormat } from "yugajs/extension/localized-format";
+import { yuga as base } from "yugajs";
+import { localizedFormat } from "yugajs/addons";
 
-yuga.extend(localizedFormat);
+const yuga = base.with(localizedFormat);
 
 yuga("2024-05-15").locale("de").format("LL"); // "15. Mai 2024"
 yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
@@ -84,12 +92,13 @@ Production bundles drop the warning, and it has no option to turn it off. To fix
 
 ## Calendars
 
-A locale is a language, in the ISO calendar. The [`chronology`](/reference/extensions/chronology/) extension puts an instance in another calendar, and a tag that names one (`"fa-u-ca-persian"`) sets it. Changing the locale keeps the calendar:
+A locale is a language, in the ISO calendar. The [`chronology`](/reference/addons/chronology/) addon puts an instance in another calendar, and a tag that names one (`"fa-u-ca-persian"`) sets it. Changing the locale keeps the calendar:
 
 ```ts
-import { chronology } from "yugajs/extension/chronology";
+import { yuga as base } from "yugajs";
+import { chronology } from "yugajs/addons";
 
-yuga.extend(chronology);
+const yuga = base.with(chronology);
 
 const day = yuga("2024-05-15").locale("fa-u-ca-persian");
 
