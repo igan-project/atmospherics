@@ -16,7 +16,10 @@
 .man { grid-area: man; align-self: start; margin-top: var(--s4); border-bottom: 2px solid var(--ink); }
 .man .ht { width: 100%; margin-bottom: -.35rem; }
 
-.day table { width: 100%; margin-inline: -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+/* NOTE: With enlarged text the four hours keep the width their words need (in rem, so never at the usual
+   size) and the table scrolls in its own box, not the page. */
+.day { overflow-x: auto; }
+.day table { width: 100%; min-width: 28rem; margin-inline: -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
 .day caption { padding: 0 4px .3rem; text-align: left; font: 1rem/1.3 var(--loud); }
 .day thead td { width: 5.6rem; }
 .day thead th { padding: 0 0 .1rem .1rem; text-align: left; font: 600 var(--t-ui)/1.2 var(--text); }
@@ -42,7 +45,7 @@
 .day td.shut .w { background: var(--plate-yellow); }
 
 .say { margin-top: var(--s4); }
-.say :is(h2, .line) { margin: 0; font: 1.625rem/1.15 var(--loud); letter-spacing: -.02em; text-wrap: balance; }
+.say :is(h2, .line) { margin: 0; font: min(1.625rem, 11vw)/1.15 var(--loud); letter-spacing: -.02em; text-wrap: balance; }
 .say p:not(.line) { margin-top: .3rem; line-height: 1.45; }
 
 .change { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; margin-top: var(--s3); }
@@ -59,6 +62,9 @@
 .after p { max-width: 36rem; font-size: var(--t-ui); line-height: 1.45; }
 .after .go { display: flex; flex-wrap: wrap; gap: var(--s3); max-width: none; margin-top: var(--s4); }
 
+/* The footer's cut name is ink on light paper and yellow on dark, as --voice-line is. */
+.home .igan-foot .cut.ink { fill: var(--voice-line); }
+
 /* Below the poster. */
 .part { padding-block: var(--s8) 0; overflow-wrap: anywhere; }
 .three, .order { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6); }
@@ -70,7 +76,8 @@
 .home .three dd { margin: 0; }
 .nope { margin-top: var(--s8); padding-block: var(--s7); background: #141214; color: var(--plate-yellow); }
 :root[data-theme="dark"] .nope { background: var(--plate-yellow); color: var(--on-yellow); }
-.nope .loud2 { max-width: 14ch; }
+/* NOTE: The window caps here and on the h1 only bite with enlarged text, where a word would not fit. */
+.nope .loud2 { max-width: 14ch; font-size: min(var(--t-loud-2), 14vw); }
 .nope .lead { max-width: 34rem; margin-top: var(--s4); }
 .order > div p { max-width: 30rem; margin-top: var(--s4); }
 .order ol { padding: 0; list-style: none; counter-reset: n; }
@@ -78,10 +85,18 @@
 .order li:first-child { border-top: 2px solid var(--ink); }
 .order li::before { content: counter(n); grid-row: 1 / 3; font: 1.6rem/1.2 var(--loud); }
 .order li p { max-width: 36rem; margin-top: .1rem; }
+/* NOTE: With enlarged text on a phone the number stands above, so the words keep the column. */
+.order ol { container-type: inline-size; }
+@container (max-width: 15rem) {
+  .order li { display: block; }
+  .order li::before { display: block; }
+}
 .wont { padding-bottom: var(--s9); }
 .wont ul { display: grid; gap: .4rem; margin-top: var(--s5); padding: 0; list-style: none; font-size: var(--t-lead); }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* NOTE: The docs opt in to a crossfade between pages; without this, arriving from them logs an error. */
+  @view-transition { navigation: auto; }
   .swap td.moved { animation: put 160ms cubic-bezier(.3, 0, .1, 1) backwards; }
   @keyframes put { from { transform: translateY(-1.1rem); } }
 }
@@ -97,14 +112,14 @@
 
 @media (max-width: 47.99rem) {
   .site { display: flex; flex-direction: column; padding-block: var(--s5) var(--s6); }
-  .site h1 { font-size: clamp(1.75rem, 9vw, 3rem); }
+  .site h1 { font-size: clamp(min(1.75rem, 12vw), 9vw, 3rem); }
   .man { order: 1; width: min(76vw, 24rem); margin: var(--s4) auto 0; border: 0; }
   .day { order: 2; padding-top: 0; border: 0; }
   .site .lead { order: 3; margin: var(--s4) 0 var(--s5); }
   .after { order: 4; margin: 0; }
   .day caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .day :is(table, tbody, thead) { display: block; margin: 0; }
-  .day tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .day :is(table, tbody, thead) { display: block; min-width: 0; margin: 0; }
+  .day tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; min-width: calc(18rem - 8px); }
   .day thead td { display: none; }
   .day thead th { padding: .1rem 0 .1rem .2rem; }
   .day tbody th { grid-column: 1 / -1; display: flex; align-items: baseline; gap: .5rem; margin-top: .35rem; padding: .25rem 0 0; }
@@ -127,7 +142,10 @@
 
 @media (forced-colors: active) {
   .day tbody td, .change span { border: 1px solid CanvasText; }
-  .day tbody td svg { fill: CanvasText; }
+  .day :is(td, td.moved) svg { fill: CanvasText; }
+  .home .igan-foot .cut.ink { fill: CanvasText; }
+  /* NOTE: A chosen box is on Highlight (the theme's base.css): its tick takes the text's colour. */
+  .change input:checked + span::before { border-color: HighlightText; background: HighlightText; }
 }
 
 @media print {

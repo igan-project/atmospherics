@@ -121,7 +121,7 @@ const order = [
           <h1 id="_top" class="loud1">Everything gets a place, or a reason</h1>
           <div class="left">
             <p class="lead">Give it your events, rooms, people and rules. Get back a plan that keeps every rule. hidori is a scheduling solver, and it’s still being planned.</p>
-            <div class="day" data-pagefind-ignore>
+            <div class="day" role="group" aria-label="The day’s plan" data-pagefind-ignore>
               <table role="table" aria-describedby="rules">
                 <caption>One day, three rooms, eleven events</caption>
                 <thead role="rowgroup">
@@ -180,7 +180,7 @@ const order = [
           <p><i>Hidori</i> (<span lang="ja">日取り</span>) is Japanese for choosing the date of an event. This one also picks the room and the people.</p>
         </div>
         <dl>
-          {uses.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}
+          {uses.map(([term, text]) => <div><dt>{term}</dt>{" "}<dd>{text}</dd></div>)}
         </dl>
       </section>
 
@@ -197,7 +197,7 @@ const order = [
           <p>It is planned in Rust, with a TypeScript API for Node and other server runtimes. It should work on its own, or with <a href="https://pora.igan.dev">pora</a>, which knows which times are free.</p>
         </div>
         <ol>
-          {order.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+          {order.map(([name, text]) => <li><h3>{name}</h3>{" "}<p>{text}</p></li>)}
         </ol>
       </section>
 
@@ -245,7 +245,21 @@ const order = [
   };
 
   for (const box of boxes) box.onchange = change;
-  // NOTE: A browser may bring back a ticked box when the reader returns to the page.
-  if (boxes.some((box) => box.checked)) change();
-  addEventListener("pageshow", change);
+  // NOTE: A browser may bring back a ticked box when the reader returns to the page. Nothing is rewritten
+  // otherwise: the result is a live region, and would be announced.
+  const restore = () => boxes.some((box) => box.checked) && change();
+  restore();
+
+  // NOTE: With enlarged text the table scrolls in its box, which the keyboard then has to reach (Safari
+  // doesn't focus a scrolling box by itself).
+  const scroller = document.querySelector<HTMLElement>(".day")!;
+  const reach = () => {
+    if (scroller.scrollWidth > scroller.clientWidth) scroller.tabIndex = 0;
+    else scroller.removeAttribute("tabindex");
+  };
+  addEventListener("resize", reach);
+  addEventListener("pageshow", () => {
+    restore();
+    reach();
+  });
 </script>
