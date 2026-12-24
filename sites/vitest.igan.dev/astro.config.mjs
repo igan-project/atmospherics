@@ -15,7 +15,6 @@ const reports = ["yuga", "vitest-report"];
 // pages are written by hand (src/content/docs/reference/).
 const reference = {
   label: "API reference",
-  collapsed: true,
   items: [
     { label: "@igan/vitest-report", link: "/reference/" },
     { label: "size", link: "/reference/size/" },
@@ -48,10 +47,11 @@ export default defineConfig({
       head: [
         { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://vitest.igan.dev/og.png" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "vitest-report: a caliper measuring the name" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
       ],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/vitest.igan.dev/" },
-      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/green.css", "@igan/theme/legacy.css"],
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/green.css"],
       // NOTE: The same overrides as yuga.igan.dev.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
@@ -62,7 +62,7 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
       },
       expressiveCode,
-      sidebar: ["docs", "docs/profiles", "docs/cli", "docs/ci", reference],
+      sidebar: [{ label: "Guides", items: ["docs", "docs/profiles", "docs/cli", "docs/ci"] }, reference],
     }),
   ],
 });
