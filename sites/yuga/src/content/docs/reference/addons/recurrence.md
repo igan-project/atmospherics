@@ -225,6 +225,26 @@ console.log(payday);
 // RRULE:FREQ=MONTHLY;COUNT=3;BYDAY=-1FR>
 ```
 
+## All-day dates in another time zone
+
+An all-day occurrence is the start of its day in the rule's time zone, an instant. Converting it to another zone can change its date. To read the dates in another zone, move the rule first, an all-day rule keeps its dates:
+
+```ts
+const birthday = yuga.recurrence({ frequency: "yearly", allDay: true }, yuga.tz("2024-05-10", "Asia/Jerusalem"));
+const occurrence = birthday.next("2025-01-01");
+
+occurrence?.tz("America/New_York").date(); // 9
+birthday.tz("America/New_York").next("2025-01-01")?.date(); // 10
+```
+
+For an occurrence you already have, keep its wall clock:
+
+```ts
+const birthday = yuga.recurrence({ frequency: "yearly", allDay: true }, yuga.tz("2024-05-10", "Asia/Jerusalem"));
+
+birthday.next("2025-01-01")?.tz("America/New_York", true).date(); // 10
+```
+
 ## Other calendars
 
 `calendar` and `skip` are RFC 7529's `RSCALE` and `SKIP`, written `RSCALE=HEBREW;SKIP=FORWARD` in text. Install the [`chronology`](/reference/addons/chronology/) addon, which has the calendars (or [`custom-chronology`](/reference/addons/custom-chronology/) for your own). `byMonth`, `byMonthDay`, `byYearDay` and the nth weekday of `byDay` are then the calendar's. The start, `until` and the occurrences stay Gregorian instants.
