@@ -1,0 +1,38 @@
+---
+// NOTE: In place of Starlight's 404 (`disable404Route`): the theme's poster, with pora's clock across
+// the 0.
+import clock from "@igan/theme/img/clock.png";
+import NotFound from "@igan/theme/components/NotFound.astro";
+import "@igan/theme/voices/blue.css";
+
+const links = [
+  { label: "Glossary", href: "/glossary/" },
+  { label: "Plan", href: "/plan/" },
+];
+const actions = [
+  { label: "Read the glossary", href: "/glossary/" },
+  { label: "See the plan", href: "/plan/" },
+];
+---
+
+<NotFound
+  name="pora"
+  links={links}
+  line="The rest of pora isn’t built yet. This page isn’t even planned."
+  actions={actions}
+  tool={{
+    src: clock.src,
+    width: clock.width,
+    height: clock.height,
+    style: "width: var(--clock-width, 22%); left: var(--clock-left, 40%); top: -4%; rotate: 5deg",
+  }}
+/>
+
+<style is:global>
+  @media (max-width: 47.99rem) {
+    .not-found {
+      --clock-width: 33%;
+      --clock-left: 34%;
+    }
+  }
+</style>

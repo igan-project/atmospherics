@@ -20,7 +20,15 @@ export default defineConfig({
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
         { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
-        { tag: "meta", attrs: { name: "twitter:card", content: "summary" } },
+        { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+        { tag: "meta", attrs: { property: "og:image", content: "https://pora.igan.dev/og.png" } },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "pora: repeating events that stay correct when you edit them, still being planned",
+          },
+        },
       ],
       // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
       plugins: [
@@ -30,9 +38,11 @@ export default defineConfig({
             "pora is a scheduling framework in the making, built on yuga: repeating events that stay correct when you edit them.",
         }),
       ],
+      // NOTE: The 404 page is src/pages/404.astro.
+      disable404Route: true,
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/pora/" },
-      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/blue.css"],
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/blue.css", "./src/styles/glossary.css"],
       // NOTE: Light and dark, with the theme's switch in place of Starlight's picker.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
@@ -43,7 +53,10 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
       },
       expressiveCode,
-      sidebar: ["glossary", "plan"],
+      sidebar: [
+        { label: "Read", items: ["glossary", "plan"] },
+        { label: "Built on", items: [{ label: "yuga docs", link: "https://yuga.igan.dev/start/install/" }] },
+      ],
     }),
   ],
 });
