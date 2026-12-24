@@ -2,27 +2,19 @@
 /*
  * The front page's hero: a number clamped in a caliper's jaws, as many pixels wide as it says. The
  * script measures the room between the jaws, draws that number and writes it into the sentence, again
- * when the window changes. Without scripts the number is a drawn 960 and the sentence has no number.
+ * when the window changes. Without scripts there is no number: three blank blocks fill the jaws, and the
+ * sentence says only that. caliper-measure.js writes the sentence with the number before the first paint,
+ * and plays the measurement: the jaw slides shut, and the touch gives the number.
  */
-import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Install from "@igan/theme/components/Install.astro";
 import Poster from "@igan/theme/components/Poster.astro";
 import jawA from "../assets/jaw-a.png";
 import jawB from "../assets/jaw-b.png";
+import measure from "./caliper-measure.js?raw";
 
 const ticks = Array.from({ length: 24 }, (_, index) => index * 100);
-const letters = [..."960"].map((glyph, index) => ({
-  glyph,
-  ink: "green" as const,
-  quad: (index % 2
-    ? [[index * 320 + 5, 3], [index * 320 + 315, 9], [index * 320 + 315, 214], [index * 320 + 5, 220]]
-    : [[index * 320 + (index ? 5 : 0), 10], [index * 320 + (index < 2 ? 315 : 320), 0], [index * 320 + (index < 2 ? 315 : 320), 220], [index * 320 + (index ? 5 : 0), 212]]) as [
-    [number, number],
-    [number, number],
-    [number, number],
-    [number, number],
-  ],
-}));
+// The blank blocks, with the corners the digits have (the script below, and caliper-measure.js).
+const blocks = ["M0 10L315 0L315 220L0 212Z", "M325 3L635 9L635 214L325 220Z", "M645 10L960 0L960 220L645 212Z"];
 ---
 
 <Poster as="section" class="caliper">
@@ -32,10 +24,12 @@ const letters = [..."960"].map((glyph, index) => ({
     </div>
     <img class="ht ja" src={jawA.src} width={jawA.width} height={jawA.height} alt="" />
     <img class="ht jb" src={jawB.src} width={jawB.width} height={jawB.height} alt="" />
-    <div class="num"><CutLetters viewBox="0 0 960 220" preserveAspectRatio="none" letters={letters} /></div>
+    <div class="num">
+      <svg viewBox="0 0 960 220" preserveAspectRatio="none">{blocks.map((d) => <path class="cut green" d={d} />)}</svg>
+    </div>
   </div>
   <div class="wrap intro">
-    <h1 class="loud1">This number is <span class="measure">as wide as its jaws</span>. We measured.</h1>
+    <h1 class="loud1"><span class="say">These blocks fill the jaws exactly</span>. We measured.</h1>
     <div>
       <p class="lead">
         vitest-report does the same to your code: tests, benchmarks, CPU profiles and bundle size, on one
@@ -48,6 +42,8 @@ const letters = [..."960"].map((glyph, index) => ({
     </div>
   </div>
 </Poster>
+{/* NOTE: Inline, right after the hero: run any later, the finished picture would flash before the measurement. */}
+<script is:inline set:html={measure} />
 
 <script>
   import { cut, type Quad } from "@igan/theme/cut.ts";
@@ -120,6 +116,7 @@ const letters = [..."960"].map((glyph, index) => ({
 
   .jb {
     left: calc(100% - var(--gutter) - var(--h) * 0.9);
+    pointer-events: auto;
   }
 
   .beam {
@@ -180,7 +177,7 @@ const letters = [..."960"].map((glyph, index) => ({
     overflow-wrap: break-word;
   }
 
-  .measure {
+  .say {
     font-variant-numeric: tabular-nums;
   }
 
