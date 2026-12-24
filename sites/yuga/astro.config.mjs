@@ -1,6 +1,9 @@
+import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
+import starlightVersions from "starlight-versions";
+import versions from "./versions.json" with { type: "json" };
 
 // NOTE: The API reference is written by hand (src/content/docs/reference/): core, then the addons in
 // two groups, each listed by file name. An addon that does both is in both (`locale-data`, `locales`,
@@ -102,6 +105,9 @@ const renamed = Object.fromEntries([
   ),
   ["/reference/extensions/plural-get-set", "/guides/get-and-set/"],
 ]);
+// NOTE: Older minors' docs (see README.md). Until there is one, the plugin is left out: it needs a version.
+const { archived, current } = versions;
+const older = archived.map((slug) => ({ slug }));
 
 export default defineConfig({
   site: "https://yuga.igan.dev",
@@ -122,6 +128,8 @@ export default defineConfig({
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
+    // NOTE: Starlight's own sitemap would list the older versions' pages too.
+    sitemap({ filter: (page) => !archived.some((minor) => new URL(page).pathname.startsWith(`/${minor}/`)) }),
     starlight({
       title: "yuga",
       description:
@@ -143,20 +151,28 @@ export default defineConfig({
         },
       ],
       // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
+      routeMiddleware: "./src/version-head.ts",
       plugins: [
+        ...(older.length
+          ? [starlightVersions({ current: { label: current }, versions: older, exclude: ["404.md"] })]
+          : []),
         starlightLlmsTxt({
           projectName: "yuga",
           description:
             "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in.",
+          // NOTE: The latest docs only (`llms-full.txt` reads it too, see `patches/`).
+          exclude: archived.map((minor) => `${minor}/**`),
         }),
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
       customCss: ["@igan/theme/theme.css", "@igan/theme/starlight.css", "./src/styles/yuga.css"],
-      // NOTE: The igan look is dark only, so the theme picker is gone and the page is always dark.
+      // NOTE: The igan look is dark only, so the theme picker is gone (the version
+      // picker takes its place) and the page is always dark.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
-        ThemeSelect: "@igan/theme/components/starlight/Empty.astro",
+        ThemeSelect: "./src/components/VersionSelect.astro",
+        PageTitle: "./src/components/PageTitle.astro",
         SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",
