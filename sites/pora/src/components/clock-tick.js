@@ -22,7 +22,11 @@
       strip.animate([at(0, y(0)), at(HIT, y(0), "ease-out"), at(HIT + 45, y(.16, -1.8), "ease-in-out"), at(FALL, y(.1, .5), "cubic-bezier(.5, 0, 1, .7)"), at(LAND, y(1), "cubic-bezier(0, .4, .5, 1)"), at(LAND + 75, y(.9, .35), "cubic-bezier(.5, 0, 1, .6)"), at(LAND + 150, y(1), "ease-out"), at(LAND + 190, y(.98), "ease-in"), at(LAND + 230, y(1)), at(MS, y(1))], { duration: MS, fill: "both" }),
       before.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: LAND / MS }, { opacity: 0, offset: (LAND + 30) / MS }, { opacity: 0, offset: 1 }], { duration: MS, fill: "both" })];
     strip.style.transformOrigin = "50% 0"; mine.forEach(a => a.pause());
-    const drop = () => { if (playing === mine) stop(); }; addEventListener("resize", drop, { once: true }); forget = () => removeEventListener("resize", drop);
+    const drop = () => { if (playing === mine) stop(); };
+    // A phone's toolbar collapsing fires resize too: only a new size of what was measured ends the motion
+    // (the clock's size can follow the window's height: svh in CutClock.astro).
+    const size = () => `${clock.offsetWidth} ${clock.offsetHeight}`, was = size(), resized = () => { if (size() !== was) drop(); };
+    addEventListener("resize", resized); forget = () => removeEventListener("resize", resized);
     const src = f => { const i = new Image(); i.src = f; return i.decode(); }, url = e => getComputedStyle(e).backgroundImage.slice(5, -2); let ok = false;
     try { ok = await Promise.race([Promise.all([src(url(hands[0].parentNode)), src(url(hands[0]))]).then(() => true), new Promise(r => setTimeout(r, 1500))]); } catch {}
     if (!ok || playing !== mine) return drop();

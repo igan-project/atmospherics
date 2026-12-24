@@ -22,7 +22,11 @@
       ...[svg, blank].map(e => e.animate([s(0, 0), ...press.map(p => s(...p))], o)),
       svg.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: t(TOUCH + 20) }, { opacity: 1, offset: t(TOUCH + 21) }, { opacity: 1, offset: 1 }], o),
       blank.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: t(TOUCH + 20) }, { opacity: 0, offset: t(TOUCH + 21) }, { opacity: 0, offset: 1 }], o)];
-    mine.forEach(a => a.pause()); const drop = () => { if (playing === mine) stop(); }; addEventListener("resize", drop, { once: true }); forget = () => removeEventListener("resize", drop);
+    mine.forEach(a => a.pause()); const drop = () => { if (playing === mine) stop(); };
+    // A phone's toolbar collapsing fires resize too: only a new size of what was measured ends the motion
+    // (the caliper follows the width only).
+    const size = () => num.offsetWidth, was = size(), resized = () => { if (size() !== was) drop(); };
+    addEventListener("resize", resized); forget = () => removeEventListener("resize", resized);
     let ok = false; try { ok = await Promise.race([Promise.all([...gauge.querySelectorAll("img")].map(i => i.decode())).then(() => true), new Promise(r => setTimeout(r, 1500))]); } catch {}
     if (!ok || playing !== mine) return drop();
     const start = document.timeline.currentTime + 80; mine.forEach(a => { a.play(); a.startTime = start; }); mine[0].finished.then(drop, () => {});
