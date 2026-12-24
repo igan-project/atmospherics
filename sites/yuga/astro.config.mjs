@@ -1,5 +1,7 @@
 import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
+import { expressiveCode } from "@igan/theme/expressive-code.mjs";
+import { fontLicences } from "@igan/theme/licences.mjs";
 import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
 import starlightVersions from "starlight-versions";
@@ -129,6 +131,7 @@ export default defineConfig({
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
+    fontLicences(),
     // NOTE: Starlight's own sitemap would list the older versions' pages too.
     sitemap({ filter: (page) => !archived.some((minor) => new URL(page).pathname.startsWith(`/${minor}/`)) }),
     starlight({
@@ -138,7 +141,7 @@ export default defineConfig({
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
-        { tag: "meta", attrs: { name: "theme-color", content: "#000000" } },
+        { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         // NOTE: Cloudflare Web Analytics: page views without cookies. The token names the site, it isn't secret.
@@ -167,9 +170,8 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
-      customCss: ["@igan/theme/theme.css", "@igan/theme/starlight.css", "./src/styles/yuga.css"],
-      // NOTE: The igan look is dark only, so the theme picker is gone (the version
-      // picker takes its place) and the page is always dark.
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/magenta.css", "@igan/theme/legacy.css", "./src/styles/yuga.css"],
+      // NOTE: Light and dark, with the theme's switch beside the version picker.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
         ThemeSelect: "./src/components/VersionSelect.astro",
@@ -178,27 +180,7 @@ export default defineConfig({
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",
       },
-      expressiveCode: {
-        themes: ["github-dark-default"],
-        styleOverrides: {
-          borderRadius: "0",
-          borderColor: "transparent",
-          codeFontFamily: "var(--igan-code)",
-          uiFontFamily: "var(--igan-code)",
-          // NOTE: Colors, not igan's variables: expressive-code works out contrast from them. They
-          // are `--igan-gray-6` and `--igan-black`.
-          codeBackground: "#0d0d0d",
-          frames: {
-            editorBackground: "#0d0d0d",
-            terminalBackground: "#0d0d0d",
-            editorTabBarBackground: "#000",
-            terminalTitlebarBackground: "#000",
-            editorActiveTabBackground: "#0d0d0d",
-            editorActiveTabIndicatorTopColor: "var(--igan-magenta)",
-            frameBoxShadowCssValue: "none",
-          },
-        },
-      },
+      expressiveCode,
       sidebar: [
         {
           label: "Start",

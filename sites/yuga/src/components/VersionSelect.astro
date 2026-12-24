@@ -1,6 +1,7 @@
 ---
-// NOTE: The version picker, in place of Starlight's theme picker (the site is always dark): in the top bar,
-// and in the menu on small screens. It's there once there's an older version to pick.
+// NOTE: The version picker, and the light and dark switch, in place of Starlight's theme
+// picker: in the top bar, and in the menu on small screens. The picker is there once there's an older version to pick.
+import ThemeSwitch from "@igan/theme/components/ThemeSwitch.astro";
 import { all, archived, current, sameOrStart, split } from "../versions";
 
 const { id } = Astro.locals.starlightRoute;
@@ -22,17 +23,7 @@ const options = await Promise.all(all.map(async (minor) => ({ minor, href: await
   )
 }
 
-<style>
-  select {
-    background: var(--igan-black);
-    border: 1px solid var(--sl-color-gray-5);
-    color: var(--igan-white);
-    cursor: pointer;
-    font-family: var(--igan-code);
-    font-size: var(--sl-text-sm);
-    padding: 0.25rem 0.5rem;
-  }
-</style>
+<ThemeSwitch />
 
 <script>
   customElements.define(

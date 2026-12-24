@@ -1,11 +1,12 @@
 ---
-import "@igan/theme/theme.css";
-import "@igan/theme/page.css";
+import "@igan/theme/legacy-page.css";
+import "@igan/theme/legacy.css";
 import Bar from "@igan/theme/components/Bar.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
 import Mark from "@igan/theme/components/Mark.astro";
 import Preload from "@igan/theme/components/Preload.astro";
+import ThemeScript from "@igan/theme/components/ThemeScript.astro";
 import Run from "@igan/theme/components/Run.astro";
 import Slash from "@igan/theme/components/Slash.astro";
 
@@ -89,9 +90,10 @@ const structured = {
 <!doctype html>
 <html lang="en">
   <head>
+    <ThemeScript />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f7f6f3" />
     <Preload />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>

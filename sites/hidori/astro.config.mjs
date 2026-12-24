@@ -1,4 +1,6 @@
 import starlight from "@astrojs/starlight";
+import { expressiveCode } from "@igan/theme/expressive-code.mjs";
+import { fontLicences } from "@igan/theme/licences.mjs";
 import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
 
@@ -9,6 +11,7 @@ export default defineConfig({
   // ahead: the router (the theme's ClientNav.astro) swaps their content and can't use a rendered page.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [
+    fontLicences(),
     starlight({
       title: "hidori",
       description:
@@ -16,7 +19,7 @@ export default defineConfig({
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
-        { tag: "meta", attrs: { name: "theme-color", content: "#000000" } },
+        { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary" } },
       ],
       // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
@@ -29,36 +32,17 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/hidori/" },
-      customCss: ["@igan/theme/theme.css", "@igan/theme/starlight.css"],
-      // NOTE: The igan look is dark only, so the theme picker is gone and the page is always dark.
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/yellow.css"],
+      // NOTE: Light and dark, with the theme's switch in place of Starlight's picker.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
-        ThemeSelect: "@igan/theme/components/starlight/Empty.astro",
+        ThemeSelect: "@igan/theme/components/starlight/ThemeSelect.astro",
+        PageTitle: "@igan/theme/components/starlight/PageTitle.astro",
         SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",
       },
-      expressiveCode: {
-        themes: ["github-dark-default"],
-        styleOverrides: {
-          borderRadius: "0",
-          borderColor: "transparent",
-          codeFontFamily: "var(--igan-code)",
-          uiFontFamily: "var(--igan-code)",
-          // NOTE: Colors, not igan's variables: expressive-code works out contrast from them. They
-          // are `--igan-gray-6` and `--igan-black`.
-          codeBackground: "#0d0d0d",
-          frames: {
-            editorBackground: "#0d0d0d",
-            terminalBackground: "#0d0d0d",
-            editorTabBarBackground: "#000",
-            terminalTitlebarBackground: "#000",
-            editorActiveTabBackground: "#0d0d0d",
-            editorActiveTabIndicatorTopColor: "var(--igan-magenta)",
-            frameBoxShadowCssValue: "none",
-          },
-        },
-      },
+      expressiveCode,
       sidebar: ["glossary", "plan"],
     }),
   ],

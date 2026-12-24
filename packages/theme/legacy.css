@@ -1,14 +1,9 @@
 /*
- * igan's shared look. igan.dev and every library's docs (yuga.igan.dev, …) import this file, so a
- * change here changes all of them.
- *
- * The palette is the logo's: its magenta, its long shadow and black. Black text on magenta is
- * 4.2:1, so it is kept for large type (display, headings); text under about 1.2rem on magenta is
- * white (4.9:1).
+ * TEMPORARY. The look of the home pages and the playground that are not rebuilt yet: a dark island,
+ * the same in both themes. Delete an import as soon as its page is rebuilt, and this file and
+ * legacy-page.css with the last one.
  */
-@import "@fontsource-variable/unbounded";
-@import "@fontsource-variable/archivo";
-@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
 
 :root {
   --igan-magenta: #de0055;
@@ -33,9 +28,9 @@
   --igan-pass: #3ccf8e;
   --igan-fail: #ff7a45;
 
-  --igan-display: "Unbounded Variable", "Arial Black", sans-serif;
-  --igan-text: "Archivo Variable", system-ui, sans-serif;
-  --igan-code: "JetBrains Mono Variable", ui-monospace, monospace;
+  --igan-display: var(--loud);
+  --igan-text: var(--text);
+  --igan-code: var(--code);
 
   /* A modular scale of 1.333 (a fourth) from a 1.0625rem base. */
   --igan-step-0: 1.0625rem;
@@ -69,34 +64,6 @@
     var(--igan-cut) 100%,
     0 calc(100% - var(--igan-cut))
   );
-
-  /* Scrollbars in the theme: a thin magenta thumb on black, the page's and every block's. */
-  scrollbar-color: var(--igan-magenta) var(--igan-black);
-  scrollbar-width: thin;
-}
-
-/* NOTE: For browsers without `scrollbar-color` (Safari before 26), which ignore it otherwise. */
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar {
-    width: 0.5rem;
-    height: 0.5rem;
-    background: var(--igan-black);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--igan-magenta);
-  }
-}
-
-::selection {
-  background: var(--igan-magenta);
-  color: var(--igan-white);
-}
-
-:focus-visible {
-  outline: 3px solid var(--igan-white);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--igan-black);
 }
 
 /*
@@ -364,4 +331,173 @@
     opacity: 0;
     translate: 0.12em -0.12em;
   }
+}
+
+/*
+ * A docs site's front page (yuga.igan.dev's, vitest.igan.dev's): a Starlight splash page whose content
+ * is `<div class="igan-home not-content">`, with igan.dev's hero. It runs edge to edge under the top
+ * bar: the splash template's content panel keeps its padding and width for the docs.
+ */
+.content-panel:has(.igan-home) {
+  padding: 0;
+}
+
+/* Starlight's page footer (edit link, prev and next) is empty here: the page has its own. */
+main:has(.igan-home) .content-panel:has(.igan-home) ~ footer,
+.content-panel:has(.igan-home) > .sl-container > footer {
+  display: none;
+}
+
+main[data-pagefind-body]:has(.igan-home) {
+  padding-bottom: 0;
+}
+
+.content-panel:has(.igan-home) > .sl-container {
+  max-width: none;
+}
+
+/* The splash template's title panel: the hero carries the name. */
+main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
+  display: none;
+}
+
+/* Under Starlight's top bar, which is its own height. */
+.igan-home .igan-fold {
+  min-height: calc(100svh - var(--sl-nav-height));
+}
+
+.igan-home {
+  color: var(--igan-white);
+  font-family: var(--igan-text);
+  font-size: var(--igan-step-0);
+  line-height: 1.55;
+}
+
+.igan-home a {
+  color: inherit;
+}
+
+/* The hero (`.igan-hero`): the copy, and a piece showing the library at work beside it. */
+.igan-home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  gap: 3rem;
+  padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
+}
+
+.igan-home-hero > :is(.hero-copy, figure) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The name is the hero, in the logo's type, tight and black on magenta. Each page sets its size. */
+.igan-home-hero h1 {
+  margin: 0;
+  font-family: var(--igan-display);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.igan-home-hero .lede {
+  max-width: 32rem;
+  margin: 2.5rem 0 2rem;
+  color: var(--igan-white);
+  font-size: var(--igan-step-1);
+  line-height: 1.35;
+}
+
+.igan-home-hero .install {
+  max-width: 24rem;
+}
+
+.igan-home-hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin: 2rem 0 0;
+}
+
+/* Get started: a small piece that lifts off its shadow, as the cards do. */
+.igan-home-hero .start {
+  --igan-radius: 0.75rem;
+  --igan-cut: 0.9rem;
+  --igan-lift: -0.3rem;
+}
+
+.igan-home .primary {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  background: var(--igan-black);
+  color: var(--igan-white);
+  font-family: var(--igan-display);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The piece's clip-path cuts an outline outside it, so the ring is drawn inside. */
+.igan-home .primary:focus-visible {
+  outline-offset: -6px;
+}
+
+.igan-home .primary:hover {
+  color: var(--igan-magenta);
+}
+
+.igan-home .secondary {
+  color: var(--igan-white);
+  font-weight: 600;
+  text-decoration-color: var(--igan-black);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.igan-home .secondary:hover {
+  text-decoration-color: var(--igan-white);
+}
+
+/* The piece beside the copy: black on the magenta, landing with the hero's falling shadow. */
+.igan-home-hero figure {
+  margin: 0;
+  padding: 1.75rem 2rem 2rem;
+  background: var(--igan-black);
+  color: var(--igan-white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-home-hero figure {
+    animation: igan-land 600ms var(--igan-ease) both;
+  }
+}
+
+@keyframes igan-land {
+  from {
+    translate: var(--igan-lift) var(--igan-lift);
+  }
+}
+
+/* The sections under the hero. */
+.igan-home-section {
+  padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
+}
+
+@media (max-width: 52rem) {
+  .igan-home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.content-panel:has(.igan-home) { background: var(--igan-black); }
+/* The splash template hides the docs' title strip: the hero carries the name. */
+main:has(.igan-home) .content-panel:not(:has(.igan-home)) { display: none; }
+
+/* The old islands are black in both themes, so what stands on them takes the dark values. */
+.igan-home, .igan-fold {
+  color-scheme: dark;
+  --paper: #1e1b1e; --sheet: #141214; --well: #1e1b1e; --ink: #eceae5; --ink-2: #b9b5b3; --ink-3: #969190;
+  --rule: #343034; --pass: #54d49a; --fail: #ff9a66; --voice: #de0055; --on-voice: #fff; --focus: #fff;
 }

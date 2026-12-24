@@ -5,17 +5,22 @@
   "description": "igan's shared look: colors, type, the mark and the pieces every igan site is built from",
   "type": "module",
   "exports": {
-    "./theme.css": "./theme.css",
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
     "./page.css": "./page.css",
     "./starlight.css": "./starlight.css",
-    "./mark.svg": "./mark.svg",
-    "./banner.svg": "./banner.svg",
+    "./legacy.css": "./legacy.css",
+    "./legacy-page.css": "./legacy-page.css",
+    "./voices/*": "./voices/*",
     "./components/*": "./components/*",
-    "./tick.ts": "./tick.ts"
-  },
-  "dependencies": {
-    "@fontsource-variable/archivo": "5.3.0",
-    "@fontsource-variable/jetbrains-mono": "5.3.0",
-    "@fontsource-variable/unbounded": "5.3.0"
+    "./img/*": "./img/*",
+    "./fonts/*": "./fonts/*",
+    "./cut.ts": "./cut.ts",
+    "./tick.ts": "./tick.ts",
+    "./expressive-code.mjs": "./expressive-code.mjs",
+    "./licences.mjs": "./licences.mjs",
+    "./mark.svg": "./mark.svg",
+    "./wordmark.svg": "./wordmark.svg",
+    "./banner.svg": "./banner.svg"
   }
 }
