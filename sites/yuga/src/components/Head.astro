@@ -1,11 +1,18 @@
 ---
-// NOTE: Starlight's head, the display type fetched with the page (see the theme's Preload.astro), and
-// a page loaded as soon as its link is touched or pressed (Prefetch.astro).
+// NOTE: Starlight's head, the display type fetched with the page (see the theme's Preload.astro), a
+// page loaded as soon as its link is touched or pressed (Prefetch.astro), and moving between docs
+// pages without loading them in full (ClientNav.astro).
 import Default from "@astrojs/starlight/components/Head.astro";
+import ClientNav from "@igan/theme/components/ClientNav.astro";
 import Prefetch from "@igan/theme/components/Prefetch.astro";
 import Preload from "@igan/theme/components/Preload.astro";
+
+// NOTE: The front page and the playground have scripts that run once, when the page loads: both are
+// always loaded in full, as is a page reached from them.
+const docs = !["/", "/playground/"].includes(Astro.url.pathname);
 ---
 
 <Default><slot /></Default>
 <Preload />
 <Prefetch />
+{docs && <ClientNav />}

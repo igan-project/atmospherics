@@ -311,8 +311,8 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
 
 /*
  * Moving between docs pages: the page cross-fades quickly, and the sidebar's magenta piece slides
- * from the old page's link to the new one. Browsers without cross-document view transitions just
- * load the page.
+ * from the old page's link to the new one. A site with the theme's ClientNav.astro swaps the page in
+ * place; the others load it, and `@view-transition` animates that where the browser can.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

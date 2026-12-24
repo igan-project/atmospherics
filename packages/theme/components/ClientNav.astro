@@ -1,0 +1,102 @@
+---
+// NOTE: Moving between a Starlight site's docs pages swaps the content instead of loading the page, with
+// Astro's router. The sidebar and the search are kept as they are; the rest of the page is the new one's.
+// A page without this (one with its own scripts, which run once) is loaded in full. Browsers without view transitions
+// swap with no animation.
+import { ClientRouter } from "astro:transitions";
+---
+
+<ClientRouter fallback="swap" />
+
+<style is:global>
+  /* NOTE: starlight.css times the transitions only for readers who allow motion; the others get none. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  const keep = "data-astro-transition-persist";
+
+  // Keeps `element` in place of `incoming`. The new page gets an empty slot for it, so that `incoming` is
+  // never connected to the document: Starlight's elements add their listeners when they are.
+  function keepElement(element: Element, incoming: Element, id: string) {
+    const slot = incoming.ownerDocument.createElement("div");
+
+    element.setAttribute(keep, id);
+    slot.setAttribute(keep, id);
+    incoming.replaceWith(slot);
+  }
+
+  // Starlight's hash of the sidebar's links. A page with another sidebar (another version of the docs) is
+  // loaded in full: its sidebar and search differ, and Starlight's scripts set them up once.
+  const hash = (page: Document) => page.querySelector<HTMLElement>("sl-sidebar-state-persist")?.dataset.hash;
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    const { loader } = event;
+
+    event.loader = async () => {
+      await loader();
+      const next = hash(event.newDocument);
+      if (next && hash(document) && next !== hash(document)) event.preventDefault();
+    };
+  });
+
+  document.addEventListener("astro:before-swap", ({ newDocument }) => {
+    // Search keeps its index and its keyboard shortcut. Its dialog closes on a picked result.
+    const search = document.querySelector("site-search");
+    const nextSearch = newDocument.querySelector("site-search");
+    search?.querySelector("dialog")?.close();
+    if (search && nextSearch) {
+      // starlight-versions' notice in an older version's search links to the latest of the page it's on.
+      const notice = ".starlight-versions-pagefind-notice";
+      const nextNotice = nextSearch.querySelector(notice);
+      if (nextNotice) search.querySelector(notice)?.replaceWith(nextNotice);
+      keepElement(search, nextSearch, "search");
+    }
+
+    const pane = document.getElementById("starlight__sidebar");
+    if (!pane) return;
+
+    const { scrollTop } = pane;
+    const groups = [...pane.querySelectorAll("details")];
+    const open = groups.map((group) => group.open);
+    // The mobile menu closes on a pick.
+    if (pane.matches("[popover]:popover-open")) pane.hidePopover();
+
+    const next = newDocument.getElementById("starlight__sidebar");
+
+    if (next) {
+      const href = next.querySelector('sl-sidebar-state-persist a[aria-current="page"]')?.getAttribute("href");
+
+      for (const link of pane.querySelectorAll("sl-sidebar-state-persist a")) {
+        if (link.getAttribute("href") === href) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+
+      // The mobile menu's footer marks the section and holds the version picker: take the new page's.
+      const footer = next.querySelector(".sidebar-content > :last-child");
+      if (footer) pane.querySelector(".sidebar-content > :last-child")?.replaceWith(footer);
+
+      keepElement(pane, next, "sidebar");
+    }
+
+    document.addEventListener(
+      "astro:after-swap",
+      () => {
+        // Moving the sidebar into the new page resets its scroll, and reconnects Starlight's elements
+        // that set each group as the first page had it: put both back, and open the current page's group.
+        groups.forEach((group, i) => (group.open = open[i]!));
+        pane.scrollTop = scrollTop;
+
+        let group = document.querySelector('#starlight__sidebar a[aria-current="page"]')?.closest("details");
+        for (; group; group = group.parentElement?.closest("details")) group.open = true;
+      },
+      { once: true }
+    );
+  });
+</script>
