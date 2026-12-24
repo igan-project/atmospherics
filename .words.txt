@@ -3,6 +3,7 @@ animatable
 Archivo
 astrojs
 brotlied
+codemod
 BYDAY
 BYHOUR
 byuga

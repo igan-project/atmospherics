@@ -1,25 +1,25 @@
 ---
 title: yuga vs Luxon
-description: yuga vs Luxon compared with real output. Both are immutable and handle time zones across daylight saving changes. yuga is a modern API on Temporal with Day.js-compatible calls, and is about half the size of Luxon.
+description: yuga vs Luxon compared with real output. Both are immutable and handle time zones across daylight saving changes. yuga is a modern API on Temporal drawing on Day.js, Luxon and date-fns, and is about half the size of Luxon for a zoned add and format.
 ---
 
-Luxon and yuga both get time zones right: add a day across a daylight saving change in either and you land on the same wall-clock time. They differ in the API. Luxon has its own, with objects (`plus({ days: 1 })`), its own format tokens (`yyyy-MM-dd`) and `Duration` results. yuga's chained API is Day.js-compatible (`add(1, "day")`, `YYYY-MM-DD`), so Day.js code carries over, and its [`interval`](/reference/plugins/interval/), [`duration`](/reference/plugins/duration/) and [`recurrence`](/reference/plugins/recurrence/) plugins add what Luxon users reach for. Luxon is built on `Date` and `Intl`. yuga is built on [`Temporal`](https://tc39.es/proposal-temporal/), so it needs a polyfill where `Temporal` isn't native yet.
+Luxon and yuga both get time zones right: add a day across a daylight saving change in either and you land on the same wall-clock time. They differ in the API. Luxon has its own, with objects (`plus({ days: 1 })`), its own format tokens (`yyyy-MM-dd`) and `Duration` results. yuga's calls and tokens are ones Day.js users know (`add(1, "day")`, `YYYY-MM-DD`), and its [`interval`](/reference/addons/interval/), [`duration`](/reference/addons/duration/) and [`recurrence`](/reference/addons/recurrence/) addons add intervals, durations and repeating events. Luxon is built on `Date` and `Intl`. yuga is built on [`Temporal`](https://tc39.es/proposal-temporal/), so it needs a polyfill where `Temporal` isn't native yet.
 
 ## At a glance
 
-|                  | yuga                                    | Luxon                                    |
-| ---------------- | --------------------------------------- | ---------------------------------------- |
-| API style        | Chained and immutable: `add(1, "month")` (Day.js-compatible) | Chained, objects: `plus({ months: 1 })`  |
-| Mutability       | Immutable                               | Immutable                                |
-| Time zones       | Built in                                | Built in, over `Intl`                    |
-| Locales          | Every `Intl` locale                     | Every `Intl` locale                      |
-| Size (brotli)    | ~9 kB                                   | ~20 kB (`DateTime`)                      |
-| Temporal-based   | Yes                                     | No                                       |
-| Recurrence rules | RFC 5545 rules (`RRULE`) with [`recurrence`](/reference/plugins/recurrence/), and `conflicts` to find clashing schedules | None built in                          |
-| Live clocks      | `yuga.every("minute")` emits at each wall-clock boundary | None built in                            |
-| Custom calendars | Fiscal and Jalali via the `custom-chronology` extension | `Intl` calendars                         |
+|                  | yuga                                              | Luxon                                    |
+| ---------------- | ------------------------------------------------- | ---------------------------------------- |
+| API style        | Chained: `add(1, "month")`                        | Chained, objects: `plus({ months: 1 })`  |
+| Mutability       | Immutable                                         | Immutable                                |
+| Time zones       | Built in                                          | Built in, over `Intl`                    |
+| Locales          | Every `Intl` locale, optional packs               | Every `Intl` locale                      |
+| Size (brotli)    | 9.6 kB                                            | 19.4 kB (`DateTime`)                     |
+| Temporal-based   | Yes                                               | No                                       |
+| Recurrence rules | RFC 5545, with the [`recurrence`](/reference/addons/recurrence/) addon | Not built in |
+| Live clocks      | [`yuga.every`](/reference/addons/observable/)     | Not built in                             |
+| Custom calendars | The [`custom-chronology`](/reference/addons/custom-chronology/) addon | Not built in. Output in `Intl`'s calendars |
 
-Sizes are for a typical import, a zoned `add` and `format`, with the versions in yuga's `devDependencies`. The live numbers are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
+Sizes are minified and brotlied, measured on 2026-12-24 by bundling a zoned `add` and `format`, with yuga 0.5.0's build, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has every `Intl` locale, and no `Temporal` polyfill. The others are English only. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
 
 ## The same task in both
 
@@ -29,7 +29,10 @@ These run on Luxon 3.7.2 and yuga 0.5.0 in `TZ=UTC`. None of their output depend
 
 ```ts nocheck
 import { DateTime } from "luxon";
-import { yuga } from "yugajs";
+import { yuga as base } from "yugajs";
+import { bounds, diff, format, lenientParse, locales } from "yugajs/addons";
+
+const yuga = base.with(bounds, diff, format, lenientParse, locales);
 
 // New York springs forward on 2024-03-10
 DateTime.fromISO("2024-03-09T12:00", { zone: "America/New_York" }).plus({ days: 1 }).toFormat("yyyy-MM-dd HH:mm ZZ"); // "2024-03-10 12:00 -04:00"
@@ -52,7 +55,7 @@ DateTime.fromISO("nope").toFormat("yyyy-MM-dd"); // "Invalid DateTime"
 yuga("nope").format("YYYY-MM-DD"); // "Invalid Date"
 ```
 
-Luxon's `fromISO` reads ISO 8601 only, where yuga reads the loose strings Day.js does. Neither throws on a string it can't read: you get an invalid instance and check `isValid`. See [Parsing](/guides/parsing/).
+Luxon's `fromISO` reads ISO 8601 only, where yuga's `lenient-parse` addon reads the loose strings Day.js does. Neither throws on a string it can't read: you get an invalid instance and check `isValid`. See [Parsing](/guides/parsing/).
 
 ### Format with a locale
 
@@ -61,7 +64,7 @@ DateTime.fromISO("2024-05-15T10:20", { zone: "Asia/Tokyo" }).setLocale("fr").toF
 yuga.tz("2024-05-15 10:20", "Asia/Tokyo").locale("fr").format("dddd D MMMM, HH:mm"); // "mercredi 15 mai, 10:20"
 ```
 
-Both take the names from `Intl`, with no locale files. The tokens differ: Luxon's `cccc d` is yuga's `dddd D`.
+Both take the names from `Intl`, with no locale files to import. A [locale pack](/guides/locales/#locale-packs) makes yuga's text the same in every browser. The tokens differ: Luxon's `cccc d` is yuga's `dddd D`.
 
 ### Diff
 
@@ -73,7 +76,7 @@ yuga("2024-03-01").diff("2024-01-15", "month"); // 1
 yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.5172413793103448
 ```
 
-Luxon's `diff` returns a `Duration`, and you read the unit from it. yuga's returns a number, rounded down unless you pass `true`. For months and days together, yuga has the [`preciseDiff`](/reference/extensions/precise-diff/) extension.
+Luxon's `diff` returns a `Duration`, and you read the unit from it. yuga's returns a number, rounded down unless you pass `true`. For months and days together, yuga has the [`precise-diff`](/reference/addons/precise-diff/) addon.
 
 ### Start of a unit
 

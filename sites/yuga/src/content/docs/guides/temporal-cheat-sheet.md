@@ -6,11 +6,10 @@ description: Everyday date tasks in Temporal, Date and yuga, side by side.
 How to do the everyday date tasks with `Date`, with native `Temporal` and with yuga. Every snippet was run, with `TZ=UTC` unless it says otherwise. Where `Temporal` has no direct way, the shortest correct code is shown. For what yuga adds and when to skip it, see [Why not just use Temporal?](/about/why-not-temporal/). To pass values between the two, see [Working with Temporal](/guides/temporal/).
 
 ```ts
-import { customParseFormat } from "yugajs/extension/custom-parse-format";
-import { localizedFormat } from "yugajs/extension/localized-format";
+import { yuga as base } from "yugajs";
+import { bounds, customParseFormat, diff, format, lenientParse, localizedFormat } from "yugajs/addons";
 
-yuga.extend(customParseFormat);
-yuga.extend(localizedFormat);
+const yuga = base.with(bounds, customParseFormat, diff, format, lenientParse, localizedFormat);
 ```
 
 ## Now in a time zone
@@ -57,7 +56,7 @@ yuga("2024-5-15").format("YYYY-MM-DD"); // "2024-05-15"
 yuga("15/05/2024 10:20", "DD/MM/YYYY HH:mm").format("YYYY-MM-DD HH:mm"); // "2024-05-15 10:20"
 ```
 
-The pattern form needs the `custom-parse-format` extension. See [Parsing](/guides/parsing/).
+The pattern form needs the `customParseFormat` addon, and a loose string such as `"2024-5-15"` needs `lenientParse`. See [Parsing](/guides/parsing/).
 
 ## Add a month
 
