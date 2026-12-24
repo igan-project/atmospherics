@@ -1,0 +1,42 @@
+---
+// NOTE: Starlight's footer, and under it (on a docs page, not a splash page) whose library this is.
+// It's put together from the same virtual modules as Starlight's own: the theme has no dependency on
+// Starlight to import its component from. Without its "Built with Starlight" line, which no site shows.
+import EditLink from "virtual:starlight/components/EditLink";
+import LastUpdated from "virtual:starlight/components/LastUpdated";
+import Pagination from "virtual:starlight/components/Pagination";
+import By from "../By.astro";
+
+const { hasSidebar, siteTitle } = Astro.locals.starlightRoute;
+---
+
+<footer class="sl-flex">
+  <div class="meta sl-flex">
+    <EditLink />
+    <LastUpdated />
+  </div>
+  <Pagination />
+  {hasSidebar && <By name={siteTitle} />}
+</footer>
+
+<style>
+  @layer starlight.core {
+    footer {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .meta {
+      gap: 0.75rem 3rem;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      font-size: var(--sl-text-sm);
+      color: var(--sl-color-gray-3);
+    }
+
+    .meta > :global(p:only-child) {
+      margin-inline-start: auto;
+    }
+  }
+</style>

@@ -10,6 +10,7 @@
 import "../page.css";
 import Bar from "./Bar.astro";
 import CutLetters from "./CutLetters.astro";
+import Icons from "./Icons.astro";
 import Prefetch from "./Prefetch.astro";
 import Preload from "./Preload.astro";
 import ThemeScript from "./ThemeScript.astro";
@@ -38,7 +39,7 @@ const narrow = tool.narrowStyle?.split(";").filter((declaration) => declaration.
     <title>{title} | {name}</title>
     <meta name="description" content={line} />
     <meta name="theme-color" content="#f7f6f3" />
-    <link rel="icon" type="image/svg+xml" href={favicon} />
+    {name === "igan" ? <link rel="icon" type="image/svg+xml" href={favicon} /> : <Icons />}
     <ThemeScript />
     <Preload />
     <Prefetch />

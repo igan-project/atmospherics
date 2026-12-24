@@ -3,6 +3,7 @@
 import EditLink from "@astrojs/starlight/components/EditLink.astro";
 import LastUpdated from "@astrojs/starlight/components/LastUpdated.astro";
 import Pagination from "@astrojs/starlight/components/Pagination.astro";
+import By from "@igan/theme/components/By.astro";
 ---
 
 <footer class="sl-flex">
@@ -11,6 +12,7 @@ import Pagination from "@astrojs/starlight/components/Pagination.astro";
     <EditLink />
     <LastUpdated />
   </div>
+  {Astro.locals.starlightRoute.hasSidebar && <By name="vitest-report" />}
 </footer>
 
 <style>
