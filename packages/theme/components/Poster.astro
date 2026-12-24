@@ -1,0 +1,27 @@
+---
+/*
+ * The loud layer's frame: paper with grain, the light values even in a dark page, clipped at its
+ * edges. A home page has one on top; the 404 is one.
+ */
+interface Props {
+  as?: "div" | "section" | "header" | "main" | "footer";
+  /** `yellow` is hidori's ground: only ink goes on it. */
+  ground?: "paper" | "yellow";
+  id?: string;
+  class?: string;
+}
+
+const { as: Tag = "div", ground = "paper", id, class: className } = Astro.props;
+---
+
+<Tag id={id} class:list={["poster", "paper", { yellow: ground === "yellow" }, className]}>
+  <slot />
+</Tag>
+
+<style is:global>
+  .poster.yellow {
+    --focus: var(--on-yellow);
+    --voice-line: var(--on-yellow);
+    background-color: var(--plate-yellow);
+  }
+</style>

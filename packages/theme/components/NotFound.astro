@@ -1,0 +1,187 @@
+---
+/*
+ * The whole 404 page: one poster with 404 cut on it, the site's tool across the 0, a line and links.
+ * The site's page imports its voice (`@igan/theme/voices/blue.css`) and passes the rest:
+ *
+ *   <NotFound name="pora" links={barLinks} line="…" actions={[{ label, href }]} tool={{ src, width, height, style }} />
+ *
+ * `tool.style` places the picture in the art box, for example "width: 34%; left: 37.5%; top: 6%".
+ */
+import "../page.css";
+import Bar from "./Bar.astro";
+import CutLetters from "./CutLetters.astro";
+import Prefetch from "./Prefetch.astro";
+import Preload from "./Preload.astro";
+import ThemeScript from "./ThemeScript.astro";
+
+interface Props {
+  name: string;
+  /** The bar's links (Bar.astro's). */
+  links: { label: string; href: string; current?: boolean; wide?: boolean; wider?: boolean }[];
+  title?: string;
+  line: string;
+  actions: { label: string; href: string }[];
+  tool: { src: string; width: number; height: number; style?: string; narrowStyle?: string };
+  favicon?: string;
+}
+
+const { name, links, title = "No page here", line, actions, tool, favicon = "/favicon.svg" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | {name}</title>
+    <meta name="description" content={line} />
+    <meta name="theme-color" content="#f7f6f3" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <ThemeScript />
+    <Preload />
+    <Prefetch />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Bar name={name} label={name} links={links} />
+    <main id="main" class="poster paper not-found">
+      <div class="art" aria-hidden="true">
+        <div class="strip"></div>
+        <div class="strip right"></div>
+        <CutLetters class="four left" viewBox="0 0 300 420" preserveAspectRatio="none" letters={[{ glyph: "4", quad: [[0, 14], [296, 4], [280, 410], [4, 418]] }]} />
+        <CutLetters class="four last" viewBox="0 0 300 420" preserveAspectRatio="none" letters={[{ glyph: "4", quad: [[20, 6], [300, 16], [298, 416], [2, 408]] }]} />
+        <div class="zero">
+          <CutLetters viewBox="0 0 300 420" letters={[{ glyph: "0", quad: [[52, 30], [262, 20], [240, 396], [36, 386]], ink: "ink" }]} />
+        </div>
+        <img class="ht tool" src={tool.src} width={tool.width} height={tool.height} alt="" style={tool.style} />
+      </div>
+      <div class="wrap message">
+        <h1 class="loud1">{title}</h1>
+        <div>
+          <p class="lead">{line}</p>
+          <p class="go">
+            {actions.map(({ label, href }, index) => <a class:list={["btn", { line: index > 0 }]} href={href}>{label}</a>)}
+          </p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  main {
+    flex: 1;
+    padding: min(1.6vw, 1.6rem) 0 var(--s8);
+  }
+
+  .art {
+    position: relative;
+    height: min(28.5vw, 28.5rem);
+    max-width: var(--page);
+    margin-inline: auto;
+  }
+
+  .art > * {
+    position: absolute;
+  }
+
+  .strip {
+    top: 0;
+    left: -100vw;
+    right: 65%;
+    height: 100%;
+    background: var(--strip);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 4.2vw) 100%, 0 100%);
+  }
+
+  .strip.right {
+    left: 64%;
+    right: -100vw;
+    clip-path: polygon(min(4.2vw, 3.78rem) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .art :global(.four) {
+    position: absolute;
+    top: 4%;
+    width: 28%;
+    height: 92%;
+  }
+
+  .art :global(.left) {
+    left: var(--gutter);
+  }
+
+  .art :global(.last) {
+    right: var(--gutter);
+  }
+
+  .zero {
+    top: 80%;
+    left: 37%;
+    width: 22%;
+    background: var(--strip);
+    clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+    rotate: 16deg;
+  }
+
+  .zero :global(svg) {
+    display: block;
+    width: 100%;
+  }
+
+  .message {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5fr 3.4fr 5fr;
+    column-gap: var(--s5);
+    margin-top: var(--s7);
+  }
+
+  .message > div {
+    grid-column: 3;
+  }
+
+  .message .lead {
+    font-size: clamp(1.0625rem, 0.55rem + 1vw, var(--t-lead));
+  }
+
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+
+  @media (max-width: 47.99rem) {
+    .art {
+      height: 44vw;
+    }
+
+    .zero {
+      top: 84%;
+      left: 31%;
+      width: 34%;
+    }
+
+    .art :global(.four) {
+      width: 27%;
+    }
+
+    .message {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s4);
+      margin-top: 48vw;
+    }
+
+    .message > div {
+      grid-column: 1;
+    }
+  }
+</style>
