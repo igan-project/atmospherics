@@ -25,7 +25,7 @@ hidori doesn't need pora, and pora doesn't need hidori.
 
 ## Where it runs
 
-On servers: Node first, then Bun and Deno. The solver is Rust, installed from npm as a prebuilt native addon, with no separate service to run. A browser build isn't planned. An app can solve on its server and send the plan to the page.
+On servers: Node first, then Bun. The solver is Rust, installed from npm as a prebuilt native addon, with no separate service to run. A browser build isn't planned. An app can solve on its server and send the plan to the page.
 
 ## Order
 
