@@ -6,9 +6,13 @@ import { current, sameOrStart, split } from "../versions";
 const { id } = Astro.locals.starlightRoute;
 const { version } = split(id);
 const latest = version === current ? null : await sameOrStart(id, current);
+// NOTE: The front page and the 404 draw their own title.
+const own = ["/", "/404/", "/404"].includes(Astro.url.pathname);
 ---
 
-<Default>
+{
+  !own && (
+    <Default>
   {
     latest && (
       <p class="old-version">
@@ -17,3 +21,5 @@ const latest = version === current ? null : await sameOrStart(id, current);
     )
   }
 </Default>
+  )
+}

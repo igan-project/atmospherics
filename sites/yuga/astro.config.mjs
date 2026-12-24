@@ -141,8 +141,8 @@ export default defineConfig({
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
-        { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
+        { tag: "meta", attrs: { property: "og:image:alt", content: "yuga: A modern date and time API on Temporal" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
         // NOTE: Cloudflare Web Analytics: page views without cookies. The token names the site, it isn't secret.
         {
@@ -170,7 +170,7 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project/yuga" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/yuga/" },
-      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/magenta.css", "@igan/theme/legacy.css", "./src/styles/yuga.css"],
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/magenta.css", "./src/styles/yuga.css"],
       // NOTE: Light and dark, with the theme's switch beside the version picker.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
@@ -181,6 +181,8 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
       },
       expressiveCode,
+      // NOTE: src/pages/404.astro is the 404.
+      disable404Route: true,
       sidebar: [
         {
           label: "Start",

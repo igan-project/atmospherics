@@ -1,0 +1,33 @@
+@import "./splash.css";
+
+.y404 { min-height: calc(100svh - var(--sl-nav-height)); box-sizing: border-box; padding: min(1.6vw, 1.6rem) 0 var(--s8); }
+.y404 .art { position: relative; height: min(28.5vw, 28.5rem); max-width: var(--page); margin-inline: auto; }
+.y404 .art > * { position: absolute; margin: 0; }
+.y404 .strip { top: 0; left: -100vw; right: 65%; height: 100%; background: var(--strip); clip-path: polygon(0 0, 100% 0, calc(100% - 4.2vw) 100%, 0 100%); }
+.y404 .strip.right { left: 64%; right: -100vw; clip-path: polygon(min(4.2vw, 3.78rem) 0, 100% 0, 100% 100%, 0 100%); }
+.y404 .art .four { top: 4%; width: 28%; height: 92%; }
+.y404 .art .left { left: var(--gutter); }
+.y404 .art .last { right: var(--gutter); }
+.y404 .zero { top: 80%; left: 37%; width: 22%; background: var(--strip); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); rotate: 16deg; }
+.y404 .zero svg { display: block; width: 100%; }
+.y404 .art .tool { width: 34%; height: auto; left: 37.5%; top: 6%; rotate: 100deg; }
+.y404 .message { position: relative; display: grid; grid-template-columns: 5fr 3.4fr 5fr; column-gap: var(--s5); margin-top: var(--s7); }
+.y404 .message > * { margin-top: 0; min-width: 0; }
+.y404 .message > div { grid-column: 3; }
+.y404 .message .lead { font-size: clamp(1.0625rem, 0.55rem + 1vw, var(--t-lead)); }
+.y404 .go { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+
+@media (max-width: 47.99rem) {
+  .y404 .art { height: 44vw; }
+  .y404 .zero { top: 84%; left: 31%; width: 34%; }
+  .y404 .art .four { width: 27%; }
+  .y404 .art .tool { width: 52%; left: 29%; top: 0; }
+  .y404 .message { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); margin-top: 48vw; }
+  .y404 .message > div { grid-column: 1; }
+}
+
+/* NOTE: The picture keeps its paper and ink: on a dark forced scheme the strips would go and the 0 with them. */
+@media (forced-colors: active) {
+  .y404 .art { forced-color-adjust: none; background: #e4e2dc; }
+  .y404 .art .cut:not(.ink) { fill: var(--magenta); }
+}

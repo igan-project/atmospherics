@@ -1,0 +1,66 @@
+/* The playground: the title block, then two panes to the edges of the page beside the sidebar. */
+:root[data-has-sidebar]:has(.playground) .content-panel + .content-panel { padding: 0; border: 0; }
+:root[data-has-sidebar]:has(.playground) .content-panel + .content-panel > .sl-container { max-width: none; margin: 0; }
+:root:has(.playground) .content-panel > .sl-container > footer { display: none; }
+:root:has(.playground) .sl-markdown-content { margin-top: 0; }
+:root:has(.playground) main { padding-bottom: 0; }
+
+.playground { display: grid; border-block: 2px solid var(--ink); }
+.playground .pane { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.playground .pane + .pane { border-top: 2px solid var(--ink); background: var(--paper); }
+.playground .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-height: 3rem; margin: 0; padding: 0 0.5rem 0 var(--docs-pad); border-bottom: 2px solid var(--ink); }
+.playground .bar h2 { margin: 0 auto 0 0; font: 1.125rem / 1 var(--loud); color: var(--ink); }
+.playground .bar > * { margin-block: 0; }
+.playground .bar button { height: 2rem; padding: 0 0.75rem; border: 0; background: none; color: var(--ink); font: 600 var(--t-ui) / 1 var(--text); cursor: pointer; }
+.playground .bar button:hover { background: var(--ink); color: var(--sheet); }
+.playground .bar button:active { translate: 0 2px; }
+.playground .status { padding-right: 0.5rem; font: 600 var(--t-ui) / 1 var(--text); color: var(--pass); }
+.playground .status.bad { color: var(--fail); }
+
+/* The textarea and its coloured copy share one cell, set alike to the pixel. */
+.playground .editor { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 26rem; margin: 0; overflow: hidden; }
+.playground .editor > * { grid-area: 1 / 1; box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem var(--docs-pad); border: 0; border-radius: 0; font: 400 0.875rem / 1.7 var(--code); letter-spacing: normal; tab-size: 2; white-space: pre; overflow-wrap: normal; }
+.playground .highlight { overflow: hidden; background: none; color: var(--ink); pointer-events: none; }
+.playground .highlight code { display: block; padding: 0; background: none; font: inherit; }
+.playground .highlight .comment { color: var(--ink-3); }
+.playground .highlight .string { color: var(--blue); }
+.playground .highlight :is(.keyword, .operator) { color: var(--magenta-text); }
+.playground textarea { min-height: 26rem; resize: vertical; background: transparent; color: transparent; caret-color: var(--ink); }
+.playground textarea::selection { background: color-mix(in srgb, var(--magenta) 30%, transparent); color: transparent; }
+.playground textarea:focus-visible { outline-offset: -4px; }
+
+.playground .output { flex: 1; display: block; position: relative; min-height: 8rem; margin: 0; padding: 1rem var(--docs-pad) 1.5rem; overflow: auto; font: 400 0.9375rem / 1.55 var(--code); color: var(--ink); overflow-wrap: anywhere; }
+.playground .output:focus-visible { outline-offset: -4px; }
+.playground .output > pre { margin: 0; padding: 0.28rem 0; border: 0; background: none; color: var(--ink); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.playground .output > pre.error { color: var(--fail); }
+.playground .output > pre.returned { margin-top: 1rem; padding: 0.8rem 1.6rem 0.8rem 1rem; background: var(--ink); color: var(--sheet); clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%); }
+.playground .empty { margin: 0; font-family: var(--text); color: var(--ink-2); }
+
+/* While a run takes a while: stripes along the pane's top edge, moving along the slash. */
+.playground .output::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: repeating-linear-gradient(-45deg, var(--voice) 0 6px, transparent 6px 12px); opacity: 0; }
+.playground .output[data-state="running"]::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .playground .output[data-state="running"]::before { animation: yuga-stripes 600ms linear infinite; }
+}
+/* One stripe's width along the edge, 12px across the 45 degrees: the loop has no seam. */
+@keyframes yuga-stripes { to { background-position-x: 16.97px; } }
+
+.hint { margin: 0; padding: 1rem var(--docs-pad) 2rem; font-size: var(--t-ui); color: var(--ink-2); }
+
+@media (min-width: 72rem) {
+  .playground { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: calc(100vh - 20rem); }
+  .playground .pane + .pane { border-top: 0; border-left: 2px solid var(--ink); }
+  .playground .pane + .pane .bar { padding-left: 1.5rem; }
+  .playground .output { padding-inline: 1.5rem; }
+}
+
+/* Without scripts nothing runs: the code reads as text. */
+@media (scripting: none) {
+  .playground .highlight, .playground .bar button { display: none; }
+  .playground textarea { color: var(--ink); }
+}
+
+@media print {
+  .playground textarea { display: none; }
+  .playground .highlight { white-space: pre-wrap; }
+}

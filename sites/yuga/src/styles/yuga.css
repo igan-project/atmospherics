@@ -1,9 +1,360 @@
 /*
- * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`; this
- * is what only yuga's pages have: the 404 page.
+ * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`.
  */
 
-/* The 404 page's title, in magenta as on vitest.igan.dev's. */
-:root:has(.not-found) h1#_top {
-  color: var(--igan-magenta);
+/*
+ * NOTE: The search button. Starlight's own rules for it outrank the theme's `site-search > button`
+ * (a scoped attribute beats two element names), so they're said again here with more weight.
+ */
+header site-search > button[data-open-modal][data-open-modal] {
+  height: var(--control);
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 400 var(--t-ui) / 1 var(--text);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* NOTE: Five links, the picker and the switch don't fit a docs bar here. API and Playground are in the sidebar. */
+@media (min-width: 50rem) and (max-width: 58rem) {
+  :root[data-has-sidebar] header .social-icons nav a:is([href$="/reference/"], [href="/playground/"]) {
+    display: none;
+  }
+
+  :root[data-has-sidebar] header .social-icons nav a:nth-last-child(-n + 2) {
+    display: block;
+  }
+}
+
+/* The pages without a sidebar have room for all five from a tablet up. */
+@media (min-width: 48rem) {
+  :root:not([data-has-sidebar]) header .social-icons nav a {
+    display: block;
+  }
+}
+
+@media (min-width: 50rem) {
+  :root:not([data-has-sidebar]) header .title-wrapper {
+    flex: 0 1 auto;
+    min-width: max-content;
+  }
+}
+
+@media (max-width: 49.99rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: var(--control);
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* The front page and the 404: the bar on the poster's paper with no line, as on every igan home page. */
+:root:has(.yh, .y404) header.header {
+  border-bottom: 0;
+  background: var(--paper);
+}
+
+/*
+ * On a phone the front page and the 404 keep the name, with the search and the links after it. The
+ * theme's `margin-left` on `site-search` has no box to act on, so the wrapper around it has it.
+ */
+@media (max-width: 49.99rem) {
+  :root:has(.yh, .y404) header.header > .header > div:has(site-search) {
+    margin-left: auto;
+  }
+
+  :root:has(.yh, .y404) header .right-group {
+    margin-left: 0;
+  }
+}
+
+/* NOTE: A container query, so large text drops the name and leaves the room to the links. */
+header.header > .header {
+  container: bar / inline-size;
+}
+
+@media (max-width: 49.99rem) {
+  @container bar (min-width: 20rem) {
+    :root:has(.yh, .y404):not([data-has-sidebar]) header .site-title .name {
+      display: inline;
+    }
+  }
+}
+
+/* NOTE: A stacked before and after table: the theme's 48% on the first cell would outlast the stacking. */
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba td:first-child {
+    width: auto;
+  }
+}
+
+/*
+ * Text at 200%. What's sized in `rem` stops growing with it where the screen can't hold it: the two
+ * side columns and the controls. The bar's links keep to one line and scroll in the room that's left.
+ */
+:root {
+  --control: min(2.5rem, max(40px, 12vw));
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-sidebar-width: min(calc(var(--gutter) + 15.5rem), 35vw);
+  }
+}
+
+header site-search {
+  min-width: 0;
+}
+
+header site-search > button[data-open-modal][data-open-modal] {
+  min-width: var(--control);
+  overflow: hidden;
+  white-space: nowrap;
+  container: search / inline-size;
+}
+
+/* NOTE: The field gives up its room to large text, down to the icon alone. */
+@media (min-width: 50rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 17rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 13rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 9rem);
+  }
+}
+
+@container search (max-width: 5rem) {
+  header site-search > button > :is(span, kbd) {
+    display: none;
+  }
+}
+
+header.header > .header,
+header .right-group {
+  column-gap: min(var(--s5), 2vw);
+}
+
+header .right-group,
+header .right-group .social-icons {
+  min-width: 0;
+}
+
+header .right-group .social-icons {
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+}
+
+header .right-group .social-icons nav {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+header .right-group theme-switch {
+  flex: none;
+}
+
+header .right-group .social-icons nav {
+  column-gap: min(var(--s5), 2vw);
+}
+
+header .right-group version-select {
+  min-width: min(6.5rem, 16vw);
+}
+
+header .right-group version-select select {
+  width: 100%;
+}
+
+/*
+ * The title block runs on behind the contents column, which starts under it: the two share a grid, so
+ * neither needs a fixed height.
+ */
+@media screen and (min-width: 72rem) {
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+
+  [data-has-toc] .main-frame > div > .main-pane:has(.title-block),
+  [data-has-toc] .main-pane:has(.title-block) > main {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 3;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    width: auto;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) ~ .content-panel {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) > .right-sidebar-container {
+    z-index: 1;
+    grid-area: 2 / 2;
+    width: min(calc(13rem + var(--gutter) * 2), 24vw);
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+
+  .title-block h1 {
+    max-width: min(50rem, calc(100% - 19rem));
+  }
+}
+
+/* NOTE: A container query's `rem` follows the text size: with large text the title takes the tool's room. */
+.title-block {
+  container: title / inline-size;
+}
+
+@container title (max-width: 40rem) {
+  @media (min-width: 50rem) {
+    .title-block h1,
+    .title-block .title-lead {
+      max-width: 100%;
+    }
+
+    .title-block h1 {
+      max-width: calc(100% + var(--docs-pad));
+      padding-right: min(0.7em, 2vw);
+    }
+  }
+
+  .title-block::after {
+    display: none;
+  }
+}
+
+/* NOTE: No room for the name beside the search and the menu: the mark stays, the name is still read. */
+@container bar (max-width: 10rem) {
+  :root[data-has-sidebar] header .site-title .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The older version's notice sits on the title block. */
+.old-version + .title-block {
+  margin-top: 0;
+}
+
+/* NOTE: The parity page's tables are too wide for the column: they scroll in it, not the page. */
+:root:has(link[rel="canonical"][href*="/about/dayjs-parity/"]) .sl-markdown-content table:not(.igan-legend) {
+  display: block;
+}
+
+/* A before and after table: the old code is grey, and a stacked row has one rule. */
+.sl-markdown-content .ba td:first-child code {
+  color: inherit;
+}
+
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba tbody tr td {
+    border: 0;
+  }
+}
+
+starlight-tabs .tab > [role="tab"] {
+  box-shadow: none;
+}
+
+mobile-starlight-toc summary .toggle,
+mobile-starlight-toc summary .display-current {
+  font-size: var(--t-small);
+}
+
+/* No rules between the reference's members. */
+:root:has(link[rel="canonical"][href*="/reference/"]) .sl-markdown-content .level-h3 {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* NOTE: The changelog is rendered by its loader, without the heading wrappers: the section mark is here. */
+:root:has(link[rel="canonical"][href*="/about/changelog/"]) .sl-markdown-content > h2 {
+  position: relative;
+  margin-top: 3.75rem;
+  padding-top: 1.35rem;
+
+  /* A release is the changelog's section: its number is set large. */
+  &:not(:where(.not-content *)) {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  &::before {
+    right: 0;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  &::after {
+    width: 4rem;
+    height: 0.65rem;
+    background: var(--voice-line);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+  }
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+/* NOTE: The search dialog: Starlight's rules for the results' corners and the field outrank the theme's. */
+#starlight__search#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested) {
+  border-radius: 0;
+}
+
+#starlight__search#starlight__search input.pagefind-ui__search-input:focus {
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
