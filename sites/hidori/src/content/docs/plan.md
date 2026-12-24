@@ -27,6 +27,12 @@ hidori doesn't need pora, and pora doesn't need hidori.
 
 On servers: Node first, then Bun. The solver is Rust, installed from npm as a prebuilt native addon, with no separate service to run. A browser build isn't planned. An app can solve on its server and send the plan to the page.
 
+## One solver, two packages
+
+- **Solver:** a plain Rust library that knows nothing about Node.
+- **Node package:** a thin binding over the solver, with the TypeScript API. Published first, as `hidori` on npm. Installing it doesn't need Rust.
+- **Rust crate:** the same solver on crates.io, later, once its API has settled. If hidori ends up on top of an existing solver, there may be no crate.
+
 ## Order
 
 1. **Test:** 50 events, 10 rooms and a few rules, solved by a small search of our own and by existing solvers, including OR-Tools CP-SAT and SolverForge. This compares quality, speed and how much code each one takes.
@@ -36,6 +42,7 @@ On servers: Node first, then Bun. The solver is Rust, installed from npm as a pr
 5. **Replanning:** pins, and as few moves as possible.
 6. **pora connection:** slots from pora, and a plan saved through its previews.
 7. **Learned preferences.**
+8. **Rust crate**, if the solver is our own.
 
 ## Cases it has to get right
 
