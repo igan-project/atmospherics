@@ -278,10 +278,11 @@ A rule can have no end, or parts that never match, such as February 30th. Querie
 `next`, `previous` and `between` tell a rule that ended from a search that stopped at a limit:
 
 ```ts
-const rule = yuga.recurrence({ frequency: "daily", byMonthDay: 13, maximumIterations: 1 }, "2024-01-01 09:00");
+// February 29th, with a search that stops after one year without it.
+const leapDay = yuga.recurrence({ frequency: "yearly", byMonth: 2, byMonthDay: 29, maximumIterations: 1 }, "2024-02-29 09:00");
 
-rule.next("2024-02-01"); // null
-rule.next("2024-02-01", false, { decided: true }); // { date: null, decided: false }
+leapDay.next("2024-03-01"); // null
+leapDay.next("2024-03-01", false, { decided: true }); // { date: null, decided: false }
 ```
 
 A rule no day matches, such as February 30th, is found when it's made, rather than by searching to these limits: its queries find nothing at once and its `count()` is 0, not `Infinity`. The same goes for a rule whose `until` ends it before any day matches.

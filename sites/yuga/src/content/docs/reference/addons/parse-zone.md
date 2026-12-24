@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds a function to `yuga`. Adds Moment.js's `mome
 
 ```ts
 import { yuga as base } from "yugajs";
-import { format, parseZone } from "yugajs/addons";
+import { format, parseZone, rfc2822 } from "yugajs/addons";
 
-const yuga = base.with(format, parseZone);
+const yuga = base.with(format, parseZone, rfc2822);
 
 yuga.parseZone("2024-01-01T10:00:00+05:00").format(); // "2024-01-01T10:00:00+05:00"
 yuga.parseZone("2024-01-01T10:00:00+05:00").utcOffset(); // 300
