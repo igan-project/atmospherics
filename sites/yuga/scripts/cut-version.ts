@@ -6,7 +6,7 @@
  * keep being checked against that minor's yugajs, and `<new minor>` becomes the latest (see README.md).
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -56,6 +56,16 @@ try {
   write(sidebar, { ...config, excluded: [...new Set([...config.excluded, ...there.unversioned])].sort() });
   cpSync(join(site, "src/content/docs", old), join(root, "src/content/docs", old), { recursive: true });
   cpSync(sidebar, join(root, "src/content/versions", `${old}.json`), { recursive: true });
+  // NOTE: The copied install commands would install the latest release: they name the old minor.
+  for (const file of readdirSync(join(root, "src/content/docs", old), { recursive: true, encoding: "utf8" })) {
+    if (!/\.mdx?$/.test(file)) continue;
+
+    const page = join(root, "src/content/docs", old, file);
+    const install = /\b((?:pnpm|yarn|bun) add|npm (?:install|i)) yugajs(?![\w@/-])/g;
+
+    writeFileSync(page, readFileSync(page, "utf8").replace(install, `$1 yugajs@${old}`));
+  }
+
   write(join(root, "versions.json"), { ...here, current: next, archived: [old, ...there.archived] });
   run("pnpm", ["add", "--save-dev", "--save-exact", `yugajs-${old}@npm:yugajs@${yugajs}`]);
   console.log(`${old} is archived with yugajs ${yugajs}, and ${next} is the latest.`);

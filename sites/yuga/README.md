@@ -38,6 +38,6 @@ latest. Then:
   the canonical links follow them;
 - run `pnpm check && pnpm build`.
 
-Only pages, their sidebar and their images are copied. Components, the home page, the playground and the
+The copied install commands name the old minor (`yugajs@0.4`). Only pages, their sidebar and their images are copied. Components, the home page, the playground and the
 changelog are not versioned: the home page and the playground run the latest yugajs, and the changelog
 lists every release.
