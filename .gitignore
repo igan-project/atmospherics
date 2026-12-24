@@ -33,7 +33,7 @@ __pycache__/
 .venv/
 
 .astro/
-.examples/
+.examples*/
 
 # wrangler's local state
 .wrangler/

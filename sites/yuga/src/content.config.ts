@@ -2,6 +2,8 @@ import { defineCollection } from "astro:content";
 import type { Loader } from "astro/loaders";
 import { docsLoader } from "@astrojs/starlight/loaders";
 import { docsSchema } from "@astrojs/starlight/schema";
+import { docsVersionsLoader } from "starlight-versions/loader";
+import versions from "../versions.json";
 
 const repository = "https://github.com/igan-project/yuga";
 // NOTE: The library moved into `packages/yugajs`; the root path is tried after it so the build works
@@ -69,5 +71,7 @@ const docsWithChangelog = (): Loader => {
 };
 
 export const collections = {
+  // NOTE: The older versions' sidebars (`content/versions/`), written by `scripts/cut-version.ts`.
+  ...(versions.archived.length > 0 && { versions: defineCollection({ loader: docsVersionsLoader() }) }),
   docs: defineCollection({ loader: docsWithChangelog(), schema: docsSchema() }),
 };
