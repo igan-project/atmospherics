@@ -182,6 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  astro@7.4.14: d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad
   starlight-llms-txt@0.12.0: 1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128
 
 importers:
@@ -204,16 +205,16 @@ importers:
     dependencies:
       '@astrojs/starlight':
         specifier: 0.43.2
-        version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@igan/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       astro:
         specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       starlight-llms-txt:
         specifier: 0.12.0
-        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
+        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -235,7 +236,7 @@ importers:
         version: link:../../packages/theme
       astro:
         specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       temporal-polyfill:
         specifier: 1.0.9
         version: 1.0.9
@@ -257,16 +258,16 @@ importers:
     dependencies:
       '@astrojs/starlight':
         specifier: 0.43.2
-        version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@igan/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       astro:
         specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       starlight-llms-txt:
         specifier: 0.12.0
-        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
+        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -285,13 +286,13 @@ importers:
         version: 3.7.7
       '@astrojs/starlight':
         specifier: 0.43.2
-        version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@igan/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       astro:
         specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -316,19 +317,19 @@ importers:
         version: 3.7.7
       '@astrojs/starlight':
         specifier: 0.43.2
-        version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@igan/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       astro:
         specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+        version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       starlight-llms-txt:
         specifier: 0.12.0
-        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
+        version: 0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)
       starlight-versions:
         specifier: 0.10.2
-        version: 0.10.2(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2)
+        version: 0.10.2(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2)
       temporal-polyfill:
         specifier: 1.0.9
         version: 1.0.9
@@ -3350,11 +3351,11 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
+  '@astrojs/mdx@8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@astrojs/markdown-satteri': 0.4.10
-      astro: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       es-module-lexer: 3.0.5
 
   '@astrojs/prism@4.1.2':
@@ -3371,16 +3372,16 @@ snapshots:
       sitemap: 10.0.0
       zod: 4.6.7
 
-  '@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       '@astrojs/sitemap': 3.7.7
       '@pagefind/default-ui': 1.6.0
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      astro: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
-      astro-expressive-code: 0.44.4(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+      astro: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      astro-expressive-code: 0.44.4(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       bcp-47: 2.1.2
       hast-util-format: 1.1.0
       hast-util-select: 6.0.5
@@ -4296,13 +4297,13 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  astro-expressive-code@0.44.4(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)):
+  astro-expressive-code@0.44.4(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)):
     dependencies:
-      astro: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
-  astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1):
+  astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@astrojs/internal-helpers': 0.13.3
@@ -5906,13 +5907,13 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
-  starlight-llms-txt@0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2):
+  starlight-llms-txt@0.12.0(patch_hash=1ca7e0e89ac905820711e0fae1f771ed4bd2e0fdf8c37a1b24a980f293905128)(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2):
     dependencies:
-      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      '@astrojs/starlight': 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+      '@astrojs/mdx': 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
+      '@astrojs/starlight': 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@types/hast': 3.0.5
       '@types/micromatch': 4.0.10
-      astro: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      astro: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
       github-slugger: 2.0.0
       hast-util-select: 6.0.5
       micromatch: 4.0.8
@@ -5927,9 +5928,9 @@ snapshots:
       - '@astrojs/markdown-satteri'
       - supports-color
 
-  starlight-versions@0.10.2(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2):
+  starlight-versions@0.10.2(@astrojs/starlight@0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(supports-color@10.2.2):
     dependencies:
-      '@astrojs/starlight': 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+      '@astrojs/starlight': 0.43.2(astro@7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@pagefind/default-ui': 1.6.0
       github-slugger: 2.0.0
       hast-util-from-html: 2.1.0
