@@ -116,16 +116,24 @@
   .yh .under { grid-template-columns: minmax(0, 1fr); margin-top: 37vw; row-gap: var(--s6); }
   .yh .under h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
   .yh .proof { grid-column: 1; }
-  .yh .proof pre { font-size: 0.8125rem; }
+  .yh pre, .yh .proof pre { font-size: 0.8125rem; }
+  .yh pre { padding: 0.9rem 1rem; }
+  .yh .igan-foot .run svg { height: 40vw; }
   .yh .go .igan-install { flex: 1 1 100%; }
   .yh .go .igan-install .box { width: auto; }
   .yh .go .btn { flex: 1; }
+}
+
+/* NOTE: The sections stack a pixel later than the hero, so a 768 tablet has them in one column. */
+@media (max-width: 48rem) {
   .yh section.wrap { padding-block: var(--s7); }
   .yh :is(.cases article, .tongues .wrap, .from, .fast, .know dl) { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (forced-colors: active) {
   .yh .night { forced-color-adjust: none; background: #e4e2dc; }
+  /* The theme paints cut letters CanvasText, which is white in a dark scheme: on this paper they stay magenta. */
+  .yh .night .cut:not(.blue) { fill: var(--magenta); }
 }
 
 @media print {

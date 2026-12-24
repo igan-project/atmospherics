@@ -25,3 +25,9 @@
   .y404 .message { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); margin-top: 48vw; }
   .y404 .message > div { grid-column: 1; }
 }
+
+/* NOTE: The picture keeps its paper and ink: on a dark forced scheme the strips would go and the 0 with them. */
+@media (forced-colors: active) {
+  .y404 .art { forced-color-adjust: none; background: #e4e2dc; }
+  .y404 .art .cut:not(.ink) { fill: var(--magenta); }
+}
