@@ -320,6 +320,9 @@ importers:
       wrangler:
         specifier: 4.170.0
         version: 4.170.0(@cloudflare/workers-types@5.20261201.1)(@types/node@26.6.11)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+      yugajs-0.4:
+        specifier: npm:yugajs@0.4.0
+        version: yugajs@0.4.0
 
 packages:
 

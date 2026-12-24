@@ -1,6 +1,49 @@
 {
-  "current": "0.4",
-  "archived": [],
-  "unversioned": ["404", "about/changelog", "playground"],
-  "moved": {}
+  "current": "0.5",
+  "archived": [
+    "0.4"
+  ],
+  "unversioned": [
+    "404",
+    "about/changelog",
+    "playground"
+  ],
+  "moved": {
+    "reference/extensions/advanced-format": "reference/addons/advanced-format",
+    "reference/extensions/array-support": "reference/addons/inputs",
+    "reference/extensions/big-int-support": "reference/addons/inputs",
+    "reference/extensions/buddhist-era": "reference/addons/buddhist-era",
+    "reference/extensions/business-days": "reference/addons/business-days",
+    "reference/extensions/calendar": "reference/addons/calendar",
+    "reference/extensions/chronology": "reference/addons/chronology",
+    "reference/extensions/custom-parse-format": "reference/addons/custom-parse-format",
+    "reference/extensions/day-of-year": "reference/addons/day-of-year",
+    "reference/extensions/is-between": "reference/addons/is-between",
+    "reference/extensions/is-dst": "reference/addons/is-dst",
+    "reference/extensions/is-leap-year": "reference/addons/is-leap-year",
+    "reference/extensions/is-today": "reference/addons/is-today",
+    "reference/extensions/iso": "reference/addons/iso",
+    "reference/extensions/locale-data": "reference/addons/locale-data",
+    "reference/extensions/localized-format": "reference/addons/localized-format",
+    "reference/extensions/object-support": "reference/addons/inputs",
+    "reference/extensions/plain-date-support": "reference/addons/inputs",
+    "reference/extensions/plural-get-set": "guides/get-and-set",
+    "reference/extensions/pre-parse-post-format": "reference/addons/pre-parse-post-format",
+    "reference/extensions/precise-diff": "reference/addons/precise-diff",
+    "reference/extensions/relative-time": "reference/addons/relative-time",
+    "reference/extensions/round": "reference/addons/round",
+    "reference/extensions/to-array": "reference/addons/to-array",
+    "reference/extensions/to-object": "reference/addons/to-object",
+    "reference/extensions/weeks": "reference/addons/weeks",
+    "reference/plugins/duration": "reference/addons/duration",
+    "reference/plugins/duration-format": "reference/addons/duration-format",
+    "reference/plugins/interval": "reference/addons/interval",
+    "reference/plugins/locale-data": "reference/addons/locale-data",
+    "reference/plugins/min-max": "reference/addons/min-max",
+    "reference/plugins/parse-format": "reference/addons/parse-format",
+    "reference/plugins/parse-zone": "reference/addons/parse-zone",
+    "reference/plugins/recurrence": "reference/addons/recurrence",
+    "reference/plugins/shift": "reference/addons/shift",
+    "start/extensions": "start/addons"
+  }
 }
