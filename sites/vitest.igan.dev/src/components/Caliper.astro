@@ -1,0 +1,227 @@
+---
+/*
+ * The front page's hero: a number clamped in a caliper's jaws, as many pixels wide as it says. The
+ * script measures the room between the jaws, draws that number and writes it into the sentence, again
+ * when the window changes. Without scripts the number is a drawn 960 and the sentence has no number.
+ */
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import Install from "@igan/theme/components/Install.astro";
+import Poster from "@igan/theme/components/Poster.astro";
+import jawA from "../assets/jaw-a.png";
+import jawB from "../assets/jaw-b.png";
+
+const ticks = Array.from({ length: 24 }, (_, index) => index * 100);
+const letters = [..."960"].map((glyph, index) => ({
+  glyph,
+  ink: "green" as const,
+  quad: (index % 2
+    ? [[index * 320 + 5, 3], [index * 320 + 315, 9], [index * 320 + 315, 214], [index * 320 + 5, 220]]
+    : [[index * 320 + (index ? 5 : 0), 10], [index * 320 + (index < 2 ? 315 : 320), 0], [index * 320 + (index < 2 ? 315 : 320), 220], [index * 320 + (index ? 5 : 0), 212]]) as [
+    [number, number],
+    [number, number],
+    [number, number],
+    [number, number],
+  ],
+}));
+---
+
+<Poster as="section" class="caliper">
+  <div class="gauge" aria-hidden="true">
+    <div class="beam">
+      <div class="scale">{ticks.map((at) => <b style={`left:${at}px`}>{at || "px"}</b>)}</div>
+    </div>
+    <img class="ht ja" src={jawA.src} width={jawA.width} height={jawA.height} alt="" />
+    <img class="ht jb" src={jawB.src} width={jawB.width} height={jawB.height} alt="" />
+    <div class="num"><CutLetters viewBox="0 0 960 220" preserveAspectRatio="none" letters={letters} /></div>
+  </div>
+  <div class="wrap intro">
+    <h1 class="loud1">This number is <span class="measure">as wide as its jaws</span>. We measured.</h1>
+    <div>
+      <p class="lead">
+        vitest-report does the same to your code: tests, benchmarks, CPU profiles and bundle size, on one
+        static page for every commit.
+      </p>
+      <div class="go">
+        <Install command="pnpm add -D @igan/vitest-report" />
+        <a class="btn" href="/docs/">Get started</a>
+      </div>
+    </div>
+  </div>
+</Poster>
+
+<script>
+  import { cut, type Quad } from "@igan/theme/cut.ts";
+
+  const svg = document.querySelector<SVGSVGElement>(".gauge .num svg")!;
+  const box = svg.parentElement!;
+  const sentence = document.querySelector<HTMLElement>(".caliper .measure")!;
+  let last = 0;
+
+  const draw = () => {
+    const width = Math.round(box.getBoundingClientRect().width);
+    if (width === last || width === 0) return;
+    last = width;
+
+    const digits = [...String(width)];
+    const each = width / digits.length;
+    const gap = width < 400 ? 3 : 5;
+
+    sentence.textContent = `${width.toLocaleString("en")} pixels wide`;
+    svg.setAttribute("viewBox", `0 0 ${width} 220`);
+    svg.replaceChildren(
+      ...digits.map((digit, index) => {
+        const left = index * each + (index ? gap : 0);
+        const right = (index + 1) * each - (index < digits.length - 1 ? gap : 0);
+        const quad: Quad = index % 2
+          ? [[left, 3], [right, 9], [right, 214], [left, 220]]
+          : [[left, 10], [right, 0], [right, 220], [left, 212]];
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "cut green");
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("d", cut(digit, quad));
+        return path;
+      }),
+    );
+  };
+
+  draw();
+  new ResizeObserver(draw).observe(box);
+</script>
+
+<style>
+  :global(.caliper) {
+    padding-top: min(1.5vw, 1.5rem);
+  }
+
+  .gauge {
+    --h: min(30vw, 30rem);
+    /* The width of the fixed jaw. */
+    --a: calc(var(--h) * 0.273);
+    position: relative;
+    max-width: var(--page);
+    height: var(--h);
+    margin-inline: auto;
+  }
+
+  .gauge > * {
+    position: absolute;
+  }
+
+  .ja,
+  .jb {
+    top: 0;
+    width: auto;
+    height: var(--h);
+  }
+
+  .ja {
+    left: var(--gutter);
+  }
+
+  .jb {
+    left: calc(100% - var(--gutter) - var(--h) * 0.9);
+  }
+
+  .beam {
+    top: 24.5%;
+    right: -100vw;
+    left: var(--gutter);
+    height: 17%;
+    overflow: hidden;
+    border-block: 3px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .scale {
+    position: absolute;
+    inset: 0;
+    left: calc(var(--a) - 3px);
+    background:
+      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 100px) 0 0 / 100% 70% no-repeat,
+      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 50px) 0 0 / 100% 50% no-repeat,
+      repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px) 0 0 / 100% 32% no-repeat;
+  }
+
+  .scale b {
+    position: absolute;
+    bottom: 6%;
+    padding-left: 0.45rem;
+    font: clamp(0.75rem, 1.5vw, 1.375rem) / 1 var(--loud);
+  }
+
+  .num {
+    top: 47%;
+    right: calc(var(--gutter) + var(--h) * 0.9 - 2px);
+    left: calc(var(--gutter) + var(--a) - 2px);
+    height: 50%;
+  }
+
+  .num :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .intro {
+    display: grid;
+    /* The second column keeps room for the whole install command on a tablet. */
+    grid-template-columns: minmax(0, 7fr) minmax(min(25.5rem, 56%), 6fr);
+    gap: var(--s7);
+    padding-block: var(--s7) var(--s8);
+  }
+
+  .intro > * {
+    min-width: 0;
+  }
+
+  .measure {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+
+  @media (max-width: 47.99rem) {
+    .gauge {
+      --h: 58vw;
+    }
+
+    .jb {
+      left: calc(100% - var(--gutter) - var(--h) * 0.3);
+    }
+
+    .num {
+      right: calc(var(--gutter) + var(--h) * 0.3 - 2px);
+    }
+
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
+    }
+
+    .go > :global(.igan-install),
+    .go > .btn {
+      flex: 1 1 100%;
+    }
+
+    .go :global(.box) {
+      width: auto;
+    }
+
+    .go :global(code) {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .scale {
+      forced-color-adjust: none;
+      --ink: CanvasText;
+    }
+  }
+</style>

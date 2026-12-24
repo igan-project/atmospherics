@@ -1,59 +1,47 @@
 ---
-/*
- * vitest.igan.dev's front page: what @igan/vitest-report is, and a way into the reports of every
- * package that publishes them. A Starlight splash page, as yuga.igan.dev's is, so its top bar (and
- * search) is the docs', and its hero is the same (`@igan/theme/starlight.css`).
- */
-import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+// vitest.igan.dev's front page: what @igan/vitest-report is, and a way into the reports of every
+// package that publishes them.
+import "@igan/theme/page.css";
+import "@igan/theme/voices/green.css";
+import Bar from "@igan/theme/components/Bar.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
-import Install from "@igan/theme/components/Install.astro";
-import Run from "@igan/theme/components/Run.astro";
-import Slash from "@igan/theme/components/Slash.astro";
+import Prefetch from "@igan/theme/components/Prefetch.astro";
+import Preload from "@igan/theme/components/Preload.astro";
+import ThemeScript from "@igan/theme/components/ThemeScript.astro";
+import "../bar.css";
+import Caliper from "../components/Caliper.astro";
+import { published } from "../data/published";
+import { pageLinks } from "../links";
 
-// NOTE: Real files and counts, and the headline, from yuga's report of 4 December 2026
-// (https://vitest.igan.dev/yuga/): the same files as igan.dev's card.
-const files = [
-  { name: "tests/unit/dst.test.ts", tests: 28 },
-  { name: "tests/unit/iso.test.ts", tests: 26 },
-  { name: "tests/unit/min-max.test.ts", tests: 29 },
-];
+// NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest) and
+// `/<package>/<sha>/` (any commit from the last 30 days). A new one is one more entry (and one in
+// `astro.config.mjs`, for the sitemap).
+const packages = await Promise.all(
+  [
+    {
+      name: "yuga",
+      title: "yugajs",
+      summary: "A modern date and time API on Temporal, run against Day.js, Moment.js, Luxon and date-fns.",
+      size: "Core, brotlied",
+      blocks: true,
+    },
+    {
+      name: "vitest-report",
+      title: "vitest-report",
+      summary: "The reporter behind these pages, reporting on its own tests.",
+      size: "The reporter, brotlied",
+      blocks: false,
+    },
+  ].map(async (entry) => ({ ...entry, run: await published(entry.name) })),
+);
 
-// NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest, its METRICS
-// link) and `/<package>/<sha>/` (any commit from the last 30 days). A new one is one more entry.
-const packages = [
-  {
-    name: "yuga",
-    package: "yugajs",
-    summary:
-      "A modern date and time API on Temporal. Its benchmarks run against Day.js, Moment.js and Luxon, its size is traced to each declaration.",
-    links: [
-      { label: "DOCS", href: "https://yuga.igan.dev" },
-      { label: "METRICS", href: "/yuga/" },
-      { label: "NPM", href: "https://www.npmjs.com/package/yugajs" },
-    ],
-  },
-  {
-    name: "vitest-report",
-    package: "@igan/vitest-report",
-    summary: "The reporter behind these pages, reporting on its own tests.",
-    links: [
-      { label: "DOCS", href: "/docs/" },
-      { label: "METRICS", href: "/vitest-report/" },
-      { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
-    ],
-  },
-];
+const title = "vitest-report: tests, benchmarks and size of every commit";
+const description =
+  "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page, and the reports igan's libraries publish with it.";
+const image = "https://vitest.igan.dev/og.png";
 
-const config = `// vitest.config.ts
-import { defineConfig } from "vitest/config";
-import { vitestReport } from "@igan/vitest-report";
-
-export default defineConfig({
-  test: {
-    reporters: ["default", vitestReport()],
-  },
-});`;
-
+// NOTE: Structured data for search engines (https://schema.org): the library this site documents.
 const structured = {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
@@ -68,176 +56,396 @@ const structured = {
   license: "https://opensource.org/licenses/MIT",
   author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
 };
+
+const panels = [
+  ["Tests", "One square per test, one strip per file. A folder with a failure is never collapsed."],
+  ["Benchmarks", "Your library against the others, with how much faster or slower it is than the fastest one."],
+  ["Bundle size", "Every byte, traced through the source map to the file and declaration that produced it."],
+  ["Profiles", "A CPU and an allocation flame graph of each benchmark, to see why one library is slower."],
+];
+
+// NOTE: REPORT in cut letters, running off the foot: each letter's four corners.
+const run = (
+  [
+    ["R", [38, 26], [258, 8], [252, 420], [38, 420]],
+    ["E", [272, 10], [480, 24], [480, 420], [266, 420]],
+    ["P", [494, 24], [716, 8], [708, 420], [494, 420]],
+    ["O", [730, 8], [956, 24], [956, 420], [722, 420]],
+    ["R", [970, 24], [1190, 8], [1190, 420], [970, 420]],
+    ["T", [1200, 8], [1402, 24], [1402, 420], [1204, 420]],
+  ] as const
+).map(([glyph, a, b, c, d]) => ({
+  glyph,
+  ink: "green" as const,
+  quad: [[...a], [...b], [...c], [...d]] as [[number, number], [number, number], [number, number], [number, number]],
+}));
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: "vitest-report",
-    description:
-      "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle size into one static page, and the reports igan's libraries publish with it.",
-    template: "splash",
-    editUrl: false,
-    prev: false,
-    next: false,
-    // NOTE: Starlight titles a page "<title> | vitest-report", which here would be the name twice.
-    head: [
-      { tag: "title", content: "vitest-report: tests, benchmarks and size of every commit" },
-      // NOTE: Structured data for search engines (https://schema.org): the library this site documents.
-      { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(structured) },
-    ],
-  }}
->
-  <div class="igan-home not-content">
-    <div class="igan-fold">
-      <section class="igan-hero igan-home-hero">
-        <div class="hero-copy">
-          <h1>vitest-<br />report</h1>
-          <p class="lede">
-            A Vitest reporter for tests, benchmarks, CPU profiles and bundle size, on one static page
-            for every commit.
-          </p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <ThemeScript />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f6f3" />
+    <link rel="canonical" href="https://vitest.igan.dev/" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="vitest-report" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://vitest.igan.dev/" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="vitest-report" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content="vitest-report: a caliper measuring the name" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
+    <Preload />
+    <Prefetch />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Bar name="vitest-report" label="vitest-report" links={[...pageLinks.slice(0, -1), { label: "igan", href: "https://igan.dev", wide: true }, ...pageLinks.slice(-1)]} />
+    <main id="main" data-pagefind-body>
+      <Caliper />
 
-          <div class="install">
-            <Install pkg="@igan/vitest-report" dev />
-          </div>
+      <section class="wrap read" aria-labelledby="read">
+        <h2 id="read" class="h2">Read one</h2>
+        {
+          packages.map(({ name, title, summary, size, blocks, run }) => (
+            <article class="rep">
+              <div>
+                <h3>
+                  <a href={`/${name}/`}>{title}</a>
+                </h3>
+                <p>{summary}</p>
+              </div>
+              <div>
+                {blocks && run.files && (
+                  <div
+                    class="files"
+                    role="img"
+                    aria-label={`${run.files.length} test files, one block each, as wide as its tests`}
+                  >
+                    {run.files.map(({ tests }) => (
+                      <i style={`flex:${tests} 1 ${((tests / run.files!.reduce((sum, file) => sum + file.tests, 0)) * 580).toFixed(2)}%`} />
+                    ))}
+                  </div>
+                )}
+                {(run.passed || run.size) && (
+                  <p class="cap">
+                    {blocks && run.files && (
+                      <>
+                        Its {run.files.length} test files, {run.failed ? `${run.failed} tests failing` : "none failing"}.
+                        More tests, wider block.{" "}
+                      </>
+                    )}
+                    {run.commit && run.when && (
+                      <>
+                        Commit {run.commit}, {run.when} UTC.
+                      </>
+                    )}
+                  </p>
+                )}
+                <dl>
+                  {run.passed && (
+                    <div>
+                      <dt>Tests passed</dt>
+                      <dd>{run.passed}</dd>
+                    </div>
+                  )}
+                  {run.size && (
+                    <div>
+                      <dt>{size}</dt>
+                      <dd>{run.size}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </article>
+          ))
+        }
+        <p class="note">
+          Each page is main’s latest run. Add a commit's hash for that commit’s, from the last 30 days: <code
+            >/yuga/&lt;sha&gt;/</code
+          >
+        </p>
+      </section>
 
-          <p class="actions">
-            <span class="start igan-lift"><a class="primary igan-piece" href="/docs/">Get started</a></span>
-            <a class="secondary" href="/yuga/">See a report</a>
+      <section class="wrap set" aria-labelledby="set">
+        <div>
+          <h2 id="set" class="h2">Set it up</h2>
+          <p>
+            Add the reporter, run your tests, open the page. A run that fails still gets its report, with
+            every failure listed.
           </p>
         </div>
+        <div>
+          <figure class="frame">
+            <figcaption><span>vitest.config.ts</span></figcaption>
+            <pre tabindex="0" role="region" aria-label="vitest.config.ts"><code><span class="k">import</span> {"{"} defineConfig {"}"} <span class="k">from</span> <span class="s">"vitest/config"</span>;
+<span class="k">import</span> {"{"} vitestReport {"}"} <span class="k">from</span> <span class="s">"@igan/vitest-report"</span>;
 
-        <figure class="run igan-piece" aria-label="A report's headline and test files">
-          <figcaption>4,381 tests passing. Fastest in 132 of 192 benchmarks. 6.99 kB brotli.</figcaption>
-          <Run files={files} stack fill />
-        </figure>
-
-        <Slash />
+<span class="k">export</span> <span class="k">default</span> defineConfig({"{"}
+  test: {"{"}
+    reporters: [<span class="s">"default"</span>, vitestReport()],
+  {"}"},
+{"}"});</code></pre>
+          </figure>
+          <figure class="frame">
+            <pre tabindex="0" role="region" aria-label="Commands"><code>vitest run && vitest bench
+npx vitest-report open</code></pre>
+          </figure>
+        </div>
       </section>
 
-      <section class="packages igan-home-section" aria-labelledby="packages">
-        <h2 id="packages" class="igan-section-title">The reports</h2>
-        <p class="note">
-          Each page is main's latest run. Add a commit's hash for that commit's, from the last 30 days:
-          <code>/yuga/&lt;sha&gt;/</code>.
-        </p>
-        <ul>
-          {
-            packages.map((entry) => (
-              <li class="igan-lift">
-                <div class="igan-piece igan-card">
-                  <h3>{entry.name}</h3>
-                  <p class="igan-card-id">{entry.package}</p>
-                  <p>{entry.summary}</p>
-                  <nav aria-label={`${entry.name} links`}>
-                    {entry.links.map(({ label, href }) => (
-                      <a href={href}>{label}</a>
-                    ))}
-                  </nav>
+      <section class="band" aria-labelledby="page">
+        <div class="wrap">
+          <h2 id="page">One page. Everything you’d argue about.</h2>
+          <dl>
+            {
+              panels.map(([term, text]) => (
+                <div>
+                  <dt>{term}</dt>
+                  <dd>{text}</dd>
                 </div>
-              </li>
-            ))
-          }
-        </ul>
+              ))
+            }
+          </dl>
+        </div>
       </section>
-
-      <section class="use igan-home-section" aria-labelledby="use">
-        <h2 id="use" class="igan-section-title">Use it</h2>
-        <pre class="igan-code-block" tabindex="0" aria-label="vitest.config.ts"><code>{config}</code></pre>
-        <p>
-          Then <code>vitest run && vitest bench</code> and <code>npx vitest-report open</code>. The <a
-            class="igan-link"
-            href="/docs/">docs</a
-          > cover benchmarks, <a class="igan-link" href="/docs/profiles/">profiles</a>, bundle size and <a
-            class="igan-link"
-            href="/docs/ci/">publishing the page from CI</a
-          >.
-        </p>
-      </section>
-    </div>
-
+    </main>
     <Footer>
-      vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
-        href="https://github.com/igan-project/atmospherics">atmospherics</a
-      >.
+      vitest-report is an <a href="https://igan.dev">igan</a> library, MIT licensed. Its reports are kept for
+      30 days per commit.
+      <CutLetters slot="run" viewBox="0 0 1440 260" preserveAspectRatio="none" letters={run} />
     </Footer>
-  </div>
-</StarlightPage>
+  </body>
+</html>
 
 <style>
-  /* The page's frame, the hero and its actions are every docs site's (`@igan/theme/starlight.css`). */
-
-  /*
-   * The name is yuga's size, on two lines, unless its column is too narrow for that: "vitest-" is
-   * about 3.8 times as wide as its size.
-   */
-  .hero-copy {
-    container-type: inline-size;
+  .read,
+  .set {
+    padding-block: var(--s8) 0;
   }
 
-  h1 {
-    font-size: min(clamp(5rem, 20vw, 13rem), 26cqi);
-  }
-
-  /* A report in miniature, a piece of the logo: its headline, then the run. */
-  .run {
-    --igan-radius: 1.25rem;
-    font-size: 0.8125rem;
-  }
-
-  .run figcaption {
-    padding-bottom: 1rem;
-    margin-bottom: 0.5rem;
-    border-bottom: 2px solid var(--igan-magenta);
-    color: var(--igan-white);
-    font-family: var(--igan-display);
-    font-weight: 700;
-    font-size: 1.05rem;
-    line-height: 1.35;
-  }
-
-  .run :global(.file) {
-    padding: 0.55rem 0;
-  }
-
-  /*
-   * Its squares pass one by one (Run.astro), and the headline lights up once the longest file is
-   * done, as a report's would.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    .run figcaption {
-      animation: done 1ms steps(1) 650ms both;
-    }
-  }
-
-  @keyframes done {
-    from {
-      color: var(--igan-gray-4);
-    }
-  }
-
-  .note,
-  .use p {
-    max-width: 46rem;
-    margin: 0 0 2rem;
-    color: var(--igan-gray-2);
-  }
-
-  :is(.note, .use p) code {
-    color: var(--igan-white);
-    font: 0.9375rem var(--igan-code);
-  }
-
-  .packages ul {
+  .rep {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 4fr 8fr;
+    gap: var(--s6);
+    margin-top: var(--s5);
+    padding-block: var(--s5) var(--s6);
+    border-top: 2px solid var(--ink);
   }
 
-  .use pre {
-    margin-bottom: 1.5rem;
+  .rep > *,
+  .set > * {
+    min-width: 0;
+  }
+
+  .rep h3 {
+    font: clamp(1.75rem, 3vw, 2.75rem) / 1 var(--loud);
+    letter-spacing: -0.035em;
+  }
+
+  .rep h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .rep h3 a:hover {
+    text-decoration: underline 2px;
+    text-decoration-color: var(--voice-line);
+  }
+
+  .rep p {
+    max-width: 24rem;
+    margin-top: var(--s3);
+    color: var(--ink-2);
+  }
+
+  .rep .cap {
+    max-width: none;
+    margin: 0.6rem 0 var(--s5);
+    font-size: var(--t-ui);
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .files i {
+    min-width: 3px;
+    height: 1.25rem;
+    background: var(--green);
+  }
+
+  .rep dl {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: var(--s5);
+  }
+
+  .rep dl > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .rep dd {
+    margin: 0;
+    font: clamp(1.5rem, 2.4vw, 2.125rem) / 1.1 var(--loud);
+    letter-spacing: -0.03em;
+  }
+
+  .rep dt {
+    color: var(--ink-2);
+    font-size: var(--t-ui);
+  }
+
+  .note {
+    padding-top: var(--s4);
+    border-top: 2px solid var(--ink);
+  }
+
+  .set {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--s6);
+    padding-bottom: var(--s8);
+  }
+
+  .set p {
+    max-width: 28rem;
+    margin-top: var(--s3);
+    color: var(--ink-2);
+  }
+
+  .frame + .frame {
+    margin-top: var(--s4);
+  }
+
+  .frame figcaption {
+    display: flex;
+    background: var(--well);
+    box-shadow: inset 0 -2px var(--ink);
+  }
+
+  .frame figcaption span {
+    padding: 0.6rem 1.6rem 0.6rem 1rem;
+    background: var(--ink);
+    color: var(--sheet);
+    font: 600 var(--t-small) / 1 var(--text);
+    clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
+  }
+
+  .frame pre:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .band {
+    padding-block: var(--s8);
+    background: var(--plate-green);
+    color: var(--on-plate);
+  }
+
+  .band h2 {
+    max-width: 14ch;
+    font: clamp(2.2rem, 6vw, 5.5rem) / 0.95 var(--loud);
+    letter-spacing: -0.035em;
+  }
+
+  .band dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s5);
+    margin-top: var(--s7);
+    /* A long word breaks rather than widening the page (large text). */
+    overflow-wrap: anywhere;
+  }
+
+  .band dt {
+    font: 650 var(--t-h3) / 1.3 var(--text);
+  }
+
+  .band ::selection {
+    background: var(--on-plate);
+    color: var(--plate-green);
+  }
+
+  @media (max-width: 47.99rem) {
+    .rep,
+    .set {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
+    }
+
+    .rep dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-content: start;
+    }
+
+    .band dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* NOTE: Two words to a column don't fit at 200% text on the narrowest phones. */
+  @media (max-width: 18rem) {
+    .rep dl,
+    .band dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .files i {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
+  @media print {
+    .band {
+      background: none;
+      color: var(--ink);
+    }
+
+    .files i {
+      background: var(--ink);
+      print-color-adjust: exact;
+    }
+
+    /* A dark page's light code colours would print pale. */
+    .frame span {
+      color: var(--ink);
+    }
+
+    .frame figcaption span {
+      color: var(--sheet);
+      print-color-adjust: exact;
+    }
+  }
+</style>
+
+<style is:global>
+  /* NOTE: On a phone the letters at the foot are drawn taller than their box's own shape. */
+  @media (max-width: 47.99rem) {
+    .igan-foot .run svg { height: 40vw; }
+  }
+</style>
+
+<style is:global>
+  /* NOTE: The theme's twelve columns have gaps wider than the screen with large text on a phone. */
+  @media (max-width: 22rem) {
+    .igan-foot .columns { grid-template-columns: minmax(0, 1fr); }
+    .igan-foot .columns > * { grid-column: auto; min-width: 0; overflow-wrap: anywhere; }
   }
 </style>
