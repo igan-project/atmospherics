@@ -25,43 +25,43 @@ const { label, links } = Astro.props;
 <style>
   nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: var(--s5);
+    font: 500 var(--t-ui) / 1.6 var(--text);
   }
 
   a {
-    color: var(--sl-color-white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: underline;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
+    padding-block: 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
     text-underline-offset: 0.2em;
   }
 
+  a:hover,
   a[aria-current] {
-    text-decoration-thickness: 5px;
+    text-decoration: underline 2px;
   }
 
-  /* Pointing at a link thickens its underline to the current section's weight. */
-  a:is(:hover, :focus-visible) {
-    color: var(--igan-magenta);
-    text-decoration-thickness: 5px;
+  a[aria-current] {
+    text-decoration-color: var(--voice-line);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    a {
-      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
-    }
-  }
-
-  /* NOTE: On a phone the header holds the mark, search and three links: the `wide` ones stay in the docs menu. */
-  @media (max-width: 30rem) {
+  @media (min-width: 50rem) and (max-width: 82rem) {
     nav {
-      gap: 0.9rem;
+      gap: 1rem;
     }
+  }
 
-    a {
-      font-size: 0.85rem;
+  @media (min-width: 50rem) and (max-width: 58rem) {
+    :global(header) a:nth-last-child(-n + 2) {
+      display: none;
+    }
+  }
+
+  /* In the menu's foot, where the group is narrow. */
+  @media (max-width: 49.99rem) {
+    nav {
+      gap: 0 1rem;
     }
 
     :global(header) .wide {

@@ -1,14 +1,14 @@
 ---
-// NOTE: Replaces Starlight's site title: the library's name (Starlight's `title`) in the logo's type,
-// with igan's mark, as every igan library's docs have it.
+// NOTE: Replaces Starlight's site title: igan's mark in the site's voice, and the library's name
+// (Starlight's `title`).
 import Mark from "../Mark.astro";
 
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
-<a class="site-title igan-split" href={siteTitleHref}>
-  <span class="name">{siteTitle}</span>
+<a class="site-title" href={siteTitleHref}>
   <Mark class="by" label="by igan" />
+  <span class="name">{siteTitle}</span>
 </a>
 
 <style>
@@ -16,24 +16,18 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    color: var(--igan-white);
+    color: var(--ink);
+    font: 1.1875rem / 1 var(--loud);
     text-decoration: none;
-  }
-
-  .name {
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    white-space: nowrap;
   }
 
   .site-title :global(.by) {
-    width: 1.5rem;
-    color: var(--igan-magenta);
+    width: 1.375rem;
+    color: var(--voice-line);
   }
 
-  .site-title:hover .name {
-    color: var(--igan-magenta);
+  .site-title:hover :global(.by) {
+    color: var(--ink);
   }
 </style>
