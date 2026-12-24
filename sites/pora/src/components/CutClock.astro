@@ -326,6 +326,17 @@ const scopes = [
     border: 0;
   }
 
+  /* NOTE: A container, as its rem is the reader's font size, however it was made large. */
+  .ctl {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 17rem) {
+    fieldset {
+      flex-wrap: wrap;
+    }
+  }
+
   label {
     position: relative;
     flex: 1 1 auto;
@@ -352,6 +363,13 @@ const scopes = [
     font-weight: 600;
     line-height: 1.1;
     text-align: center;
+  }
+
+  /* NOTE: 44px with the borders. A phone's buttons stay 48px, as designed. */
+  @media (min-width: 48rem) {
+    label span {
+      min-height: 2.5rem;
+    }
   }
 
   label:hover span {
@@ -518,13 +536,6 @@ const scopes = [
 
     .go {
       order: 2;
-    }
-  }
-
-  /* Large text on a phone: the query's rem is the reader's font size. */
-  @media (max-width: 19.99rem) {
-    fieldset {
-      flex-wrap: wrap;
     }
   }
 

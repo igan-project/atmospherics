@@ -6,6 +6,12 @@
   margin-top: var(--s5);
 }
 
+/* NOTE: Starlight's wrapper keeps its own heading size, taller than the heading in it. */
+.sl-markdown-content:has(.series) .sl-heading-wrapper.level-h3 {
+  font-size: var(--t-h3);
+  line-height: 1.25;
+}
+
 .sl-markdown-content:has(.series) .sl-heading-wrapper.level-h3 + :not(.sl-heading-wrapper) {
   margin-top: 0.15rem;
 }
@@ -44,8 +50,8 @@
 }
 
 .sl-markdown-content .series .moved {
-  background: var(--plate-magenta);
-  color: var(--on-plate);
+  background: var(--magenta);
+  color: var(--sheet);
   translate: 0 2rem;
   rotate: -2deg;
 }
