@@ -20,10 +20,13 @@
 .yh .st.r { left: var(--cr); right: -100vw; clip-path: polygon(var(--k) 0, 100% 0, 100% 100%, 0 100%); }
 .yh .night .n01, .yh .night .n03 { top: 5%; height: 90%; }
 .yh .night .n01 { left: var(--gutter); width: calc(var(--cl) - var(--gutter) - var(--k) - var(--h) * 0.06); }
-.yh .night .n03 { right: var(--gutter); width: calc(100% - var(--cr) - var(--gutter) - var(--k) * 0.75); }
-/* The cut runs at 98.4deg. Turned 78.2deg, the lower blade's edge lies on it, and the pivot is on the line. */
+.yh .night .n03 { z-index: 1; right: var(--gutter); width: calc(100% - var(--cr) - var(--gutter) - var(--k) * 0.75); }
+/* Two halves in one place (../home/cut.js moves them): the lower, then the upper with the screw.
+   The cut runs at 98.4deg. Turned 78.2deg, the lower blade's edge lies on it, and the pivot is on the line. */
 .yh .snip { left: calc(var(--cl) - var(--k) * 0.47); top: 47%; width: 0; height: 0; }
-.yh .snip img { position: absolute; margin: 0; max-width: none; width: calc(var(--h) * 1.16); height: auto; left: calc(var(--h) * -0.6073); top: calc(var(--h) * -0.2135); transform-origin: 52.35% 48.7%; rotate: 78.2deg; }
+.yh .snip img { position: absolute; margin: 0; max-width: none; width: calc(var(--h) * 1.02); height: auto; left: calc(var(--h) * -0.5094); top: calc(var(--h) * -0.3165); transform-origin: 49.94% 46.12%; rotate: 78.2deg; pointer-events: none; }
+/* What the mouse can touch: the scissors' halves move, so a box of their size stands still. */
+.yh .snip::after { content: ""; position: absolute; width: calc(var(--h) * 0.42); height: var(--h); left: calc(var(--h) * -0.17); top: calc(var(--h) * -0.47); }
 /* The hour hangs from the corner of the strip it was cut from. */
 .yh .out { --w: calc(var(--h) * 0.66); width: var(--w); height: calc(var(--h) * 0.84); left: calc(var(--cr) - var(--w) + var(--h) * 0.02); top: 96%; transform-origin: 100% 0; rotate: -7deg; background: var(--strip); clip-path: polygon(18.8% 0, 100% 0, 81.2% 100%, 0 100%); }
 .yh .out svg { transform: scale(0.94); }
@@ -93,14 +96,6 @@
 .yh .know dl > div { margin: 0; }
 .yh .know dt { font: 650 var(--t-h3)/1.3 var(--text); }
 .yh .know dd { margin-top: 0.25rem; max-width: 34rem; padding: 0; color: var(--ink-2); }
-
-/* One move: the scissors close and the 02 falls. */
-@media (prefers-reduced-motion: no-preference) {
-  .yh .out { animation: yuga-fall var(--drop) 180ms cubic-bezier(0.5, 0, 0.9, 0.6) backwards; }
-  .yh .snip img { animation: yuga-snip 260ms ease-in-out backwards; }
-  @keyframes yuga-fall { from { transform: rotate(7deg) translateY(-112%); } }
-  @keyframes yuga-snip { from { transform: translateY(calc(var(--h) * -0.18)); } }
-}
 
 @media (max-width: 64rem) {
   .yh .under { column-gap: var(--s4); }
