@@ -22,6 +22,7 @@ email forwarding: the MX records `eforward*.registrar-servers.com` and their SPF
 | --- | --- | --- |
 | `igan.dev` | `igan-dev` | `sites/igan.dev`, static files (`sites/igan.dev/wrangler.jsonc`) |
 | `yuga.igan.dev` | `yuga-docs` | `sites/yuga`, static files (`sites/yuga/wrangler.jsonc`) |
+| `pora.igan.dev` | `pora-docs` | `sites/pora`, static files (`sites/pora/wrangler.jsonc`) |
 | `vitest.igan.dev` | `igan-reports` | `sites/vitest.igan.dev`: its front page as static files (`sites/vitest.igan.dev/wrangler.jsonc`), and every report from an R2 bucket |
 
 Every Worker is in this repository and deployed by Workers Builds (Cloudflare's Git integration), so
@@ -43,6 +44,7 @@ The custom domains are in each `wrangler.jsonc` (`routes`), with previews under 
 | Site | Preview of a branch |
 | --- | --- |
 | `yuga.igan.dev` | `<branch>.yuga.igan.dev` |
+| `pora.igan.dev` | `<branch>.pora.igan.dev` |
 | `vitest.igan.dev` | `<branch>.vitest.igan.dev` |
 | `igan.dev` | `<branch>.preview.igan.dev` (a host of its own: a wildcard over `igan.dev` would sit beside `yuga.` and `vitest.`) |
 

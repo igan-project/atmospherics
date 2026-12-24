@@ -1,17 +1,17 @@
 ---
 title: Glossary
-description: The words pora uses for schedules, series, exceptions, edits and clashes, and what each one means.
+description: The words pora uses for schedules, series, exceptions, edits and conflicts, and what each one means.
 ---
 
-Each word has one meaning in pora's code, docs and errors. Nothing here is released, so a word can still change.
+Each word has one meaning in pora's code, docs and errors. Nothing here is released, so a word can still change. Most words that [yuga](https://yuga.igan.dev) also has mean the same here.
 
 ## What is scheduled
 
 ### Entry
-One thing on a schedule: a single event or a whole series. It has an id, a time source, a duration, a time zone, the resources it uses, and data of your own that pora never reads.
+One thing on a schedule: a single event or a whole series. It has an id, a timing, a duration, a time zone, the resources it uses, and data of your own that pora never reads.
 
-### Time source
-Where an entry's times come from. A [yuga](https://yuga.igan.dev) recurrence rule and a single date are built in, and an app can add others, such as an imported calendar.
+### Timing
+When an entry happens. A yuga recurrence rule and a single date are built in, and an app can add others, such as an imported calendar.
 
 ### Series
 An entry that repeats.
@@ -61,16 +61,19 @@ Undo a cancel, or return a moved occurrence to its original time.
 ### Remove
 Delete a whole entry, with its history.
 
-## Clashes
+## Conflicts
 
-### Clash
-Two entries that want the same resource at the same time, or more of them than its capacity.
+### Conflict
+Two entries that want the same resource at the same time, or more of them than its capacity. yuga's `conflicts()` answers part of this: whether the times of two rules ever meet. pora adds the resource and its capacity.
 
-### Overlap policy
-What happens on a clash: reject the edit, allow it, or allow it up to the capacity.
+### Conflict policy
+What happens on a conflict: reject the edit, allow it, or allow it up to the capacity.
 
-### Checked until
-How far ahead an entry is known to be free of clashes. Most rules are checked for good, endless ones too. A few cases, such as an imported calendar, can only be checked up to a date.
+### Decided
+Whether an answer is final, as in yuga. Most rules are decided for good, endless ones too.
+
+### Decided until
+How far ahead an answer is final when it can't be for good, such as for an imported calendar.
 
 ### Busy time
 When a resource is taken, without saying by what. Safe to show on a public booking page.
@@ -81,7 +84,7 @@ When a resource is available: its opening hours without its busy time.
 ## How it works
 
 ### Engine
-The core of pora. It decides what is on the schedule, what clashes and what is due. It has no timers, storage or UI: the same records and the same time give the same answer.
+The core of pora. It decides what is on the schedule, what conflicts and what is due. It has no timers, storage or UI: the same records and the same time give the same answer.
 
 ### Record
 An entry as it is saved, as plain data: the entry, its exceptions, its earliest and latest times, and its revision.
@@ -93,10 +96,10 @@ A number that goes up on every save, so two people editing the same entry can't 
 A request to change the schedule, such as add, change, move or cancel. It returns the changes to save or a refusal. It never throws.
 
 ### Refusal
-Why a command wasn't accepted: a code and every clash, as data, so an app can write the message in any language.
+Why a command wasn't accepted: a code and every conflict, as data, so an app can write the message in any language.
 
 ### Preview
-What a command would change and what it would clash with, without saving.
+What a command would change and what it would conflict with, without saving.
 
 ### Host
 What runs the engine: it saves records, watches the clock and calls your hooks. A server, a scheduled job and a browser tab can each be one.

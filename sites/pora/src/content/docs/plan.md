@@ -13,7 +13,7 @@ Repeating events are easy to create and hard to edit. When a series is split, it
 
 ## Three layers
 
-1. **Engine:** entries, series edits, clashes and previews. It runs anywhere, servers included, and builds on [yuga](https://yuga.igan.dev) for dates, time zones and recurrence.
+1. **Engine:** entries, series edits, conflicts and previews. It runs anywhere, servers included, and builds on [yuga](https://yuga.igan.dev) for dates, time zones and recurrence.
 2. **View:** a calendar's behavior and accessibility, without a UI framework.
 3. **Parts:** unstyled, accessible components. React first.
 
@@ -23,7 +23,7 @@ Each layer works without the ones after it. Package names aren't final.
 
 1. **Design:** the types, tried on a room booking, a weekly team event, a scheduled job and the main calendar screens. If the result isn't clearly better than using yuga directly, pora stops here.
 2. **Records and edits:** series, exceptions, splits, previews and reading a range.
-3. **Clashes:** yuga's `conflicts()` for rules, and pora's own checks for capacity and for time that isn't a rule.
+3. **Conflicts:** yuga's `conflicts()` for rules, and pora's own checks for capacity and for time that isn't a rule.
 4. **Room booking demo**, and the first experimental release.
 5. **Hosts:** effects, hooks, and what to do about occurrences missed while a server was down.
 6. **View and React parts:** an agenda, a month and the "this one, following or all" dialog, then a week with dragging. This may come before hosts.
