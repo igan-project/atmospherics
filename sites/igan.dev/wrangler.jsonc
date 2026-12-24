@@ -16,7 +16,9 @@
     { "pattern": "preview.igan.dev", "custom_domain": true, "previews_enabled": true, "enabled": false }
   ],
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // NOTE: An unknown address gets `404.html`, with a 404 status.
+    "not_found_handling": "404-page"
   },
   // NOTE: Worker Previews (`wrangler preview`) for every other branch's build. Nothing differs from
   // production: static files only, no bindings.
