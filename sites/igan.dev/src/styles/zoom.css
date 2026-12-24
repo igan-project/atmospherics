@@ -1,0 +1,78 @@
+/*
+ * A narrow screen with the text at 200% (`rem` in a media query follows the reader's text size): the
+ * theme's bar and foot are wider than the screen there. NOTE: Both are fixes to make in the theme.
+ */
+@media (max-width: 24rem) {
+  /* The foot's eleven gaps alone are wider than the screen. */
+  footer.igan-foot .columns {
+    column-gap: min(var(--s5), 2vw);
+  }
+
+  footer.igan-foot .columns > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  footer.igan-foot .wm {
+    max-width: 100%;
+    height: auto;
+    max-height: 2.5rem;
+  }
+}
+
+@media (max-width: 17rem) {
+  footer.igan-foot .columns > * {
+    grid-column: 1 / -1;
+  }
+
+  /* The wordmark, then the links and the switch on a second row, which scrolls away with the page. */
+  header.igan-bar.igan-bar {
+    position: static;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    height: auto;
+    min-height: var(--bar);
+  }
+
+  header.igan-bar.igan-bar .wm {
+    height: min(1.75rem, 14vw);
+  }
+
+  /* The menu from the foot of the screen, clear of the taller bar. */
+  header.igan-bar.igan-bar .pmenu {
+    inset: auto var(--gutter) var(--gutter) auto;
+    max-height: 70dvh;
+  }
+
+  .skip {
+    max-width: calc(100% - 2 * var(--gutter));
+  }
+
+  .skip:not(:focus) {
+    top: -10rem;
+  }
+
+  /* Small enough that "Libraries" and "schedules" stay whole, still larger than at 100%. */
+  .intro h1.loud1 {
+    font-size: min(var(--t-loud-1), 12.5vw);
+  }
+
+  /* The install command on its own lines, with Copy under it, not a few characters beside it. */
+  .libraries .igan-install .box {
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .libraries .igan-install code {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .libraries .igan-install .copy {
+    flex: 1;
+    min-height: 2.75rem;
+    border-top: 2px solid var(--ink);
+    border-left: 0;
+  }
+}

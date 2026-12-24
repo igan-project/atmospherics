@@ -1,0 +1,38 @@
+/*
+ * The home's foot, as the design has it: it follows the theme, and the name running off it keeps its
+ * height on a narrow screen. NOTE: Both are fixes to make in the theme's `Footer`.
+ */
+
+/* `Footer` sets `.paper`, which puts the light values back: take the page's again. */
+footer.igan-foot.paper {
+  color-scheme: inherit;
+  --paper: inherit;
+  --sheet: inherit;
+  --well: inherit;
+  --ink: inherit;
+  --ink-2: inherit;
+  --ink-3: inherit;
+  --magenta: inherit;
+  --magenta-text: inherit;
+  --blue: inherit;
+  --green: inherit;
+  --yellow-text: inherit;
+  --pass: inherit;
+  --fail: inherit;
+  --rule: inherit;
+  --rule-strong: inherit;
+  --strip: inherit;
+  --on-strip: inherit;
+  --wm-shade: inherit;
+  --focus: inherit;
+  --voice: inherit;
+  --on-voice: inherit;
+  --voice-text: inherit;
+  --voice-line: inherit;
+}
+
+@media (max-width: 47.99rem) {
+  footer.igan-foot .run svg {
+    height: 40vw;
+  }
+}

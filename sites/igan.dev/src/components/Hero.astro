@@ -1,0 +1,164 @@
+---
+/*
+ * igan.dev's poster: the big cut IGAN with the worker sitting between the A and the N, the headline,
+ * and every project.
+ */
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import Poster from "@igan/theme/components/Poster.astro";
+import worker from "../assets/worker-rest-cut.webp";
+import workerSmall from "../assets/worker-rest-cut-small.webp";
+import { hero } from "../data/letters";
+import { projects } from "../data/projects";
+---
+
+<Poster as="section">
+  <div class="name" aria-hidden="true">
+    <CutLetters class="letters" viewBox="0 0 1440 560" preserveAspectRatio="none" letters={hero} />
+    <picture>
+      <source media="(max-width: 47.99rem)" srcset={workerSmall.src} width={workerSmall.width} height={workerSmall.height} />
+      <img class="ht worker" src={worker.src} width={worker.width} height={worker.height} alt="" fetchpriority="high" />
+    </picture>
+  </div>
+  <div class="wrap intro">
+    <h1 class="loud1">Libraries for dates, times and the schedules built on them</h1>
+    <div>
+      <p class="lead">
+        igan grows out of years of building calendar and scheduling systems, and of reaching for date libraries that are
+        unmaintained or missing the hard parts. These are the libraries that work needs.
+      </p>
+      <ul class="index">
+        {
+          projects.map(({ name, href, line, plate }) => (
+            <li>
+              <a class={plate} href={href}>
+                <b>{name}</b>
+                <span>{line}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Poster>
+
+<style>
+  .name {
+    position: relative;
+    max-width: var(--page);
+    margin-inline: auto;
+  }
+
+  .name :global(.letters) {
+    width: 100%;
+    height: min(33vw, 32rem);
+  }
+
+  .worker {
+    position: absolute;
+    left: 46.6%;
+    bottom: -5%;
+    width: 39%;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 7fr 6fr;
+    gap: var(--s6);
+    align-items: start;
+    padding-block: 1.75rem var(--s8);
+  }
+
+  .intro > * {
+    min-width: 0;
+  }
+
+  .index {
+    margin-top: var(--s5);
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 0.1rem var(--s4);
+    align-items: baseline;
+    padding: 0.55rem 2rem 0.65rem 0;
+    border-top: 2px solid var(--ink);
+    text-decoration: none;
+  }
+
+  li:last-child a {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  b {
+    font: 1.375rem / 1.15 var(--loud);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .index a:is(:hover, :focus-visible) {
+    --focus: var(--on-plate);
+    outline-offset: -5px;
+    padding-left: 1rem;
+    background: var(--plate-magenta);
+    color: var(--on-plate);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 0 100%);
+  }
+
+  .index a.green:is(:hover, :focus-visible) {
+    background: var(--plate-green);
+  }
+
+  .index a.blue:is(:hover, :focus-visible) {
+    background: var(--plate-blue);
+  }
+
+  .index a.yellow:is(:hover, :focus-visible) {
+    --focus: var(--on-yellow);
+    background: var(--plate-yellow);
+    color: var(--on-yellow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .index a {
+      transition: padding-left var(--quick);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .name :global(.letters) {
+      height: 46vw;
+    }
+
+    .worker {
+      left: 44.6%;
+      bottom: -9%;
+      width: 43%;
+    }
+
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
+    }
+
+    .index a {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* A name wraps only when the text is so large that it would not fit. */
+  @media (max-width: 24rem) {
+    b {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .index a:is(:hover, :focus-visible) {
+      outline: 3px solid Highlight;
+      clip-path: none;
+    }
+  }
+</style>

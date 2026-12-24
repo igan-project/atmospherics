@@ -1,0 +1,160 @@
+---
+/*
+ * The header's projects, under a button. A popover, not an ARIA menu, so opening, Escape and a click
+ * outside need no script. The script keeps `aria-expanded` right and closes it when focus leaves.
+ */
+import { projects } from "../data/projects";
+---
+
+<button class="proj" type="button" popovertarget="projects" aria-controls="projects">Projects</button>
+<div class="pmenu" id="projects" popover>
+  <ul>
+    {
+      projects.map(({ name, href, line, plate }) => (
+        <li>
+          <a class={plate} href={href}>
+            <b>{name}</b>
+            <span>{line}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  const menu = document.getElementById("projects")!;
+  const button = document.querySelector<HTMLButtonElement>(".proj")!;
+
+  button.setAttribute("aria-expanded", "false");
+  menu.addEventListener("beforetoggle", (event) => {
+    button.setAttribute("aria-expanded", String((event as ToggleEvent).newState === "open"));
+  });
+
+  for (const element of [menu, button]) {
+    element.addEventListener("focusout", (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+
+      if (next && next !== button && !menu.contains(next) && menu.matches(":popover-open")) menu.hidePopover();
+    });
+  }
+</script>
+
+<style>
+  .proj {
+    appearance: none;
+    margin: 0;
+    padding: 0.5rem 1.2rem 0.5rem 0;
+    border: 0;
+    background:
+      linear-gradient(45deg, transparent 50%, currentColor 50%) right 0.35rem center / 0.36rem 0.36rem no-repeat,
+      linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 0.36rem 0.36rem no-repeat;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .proj:hover,
+  :global(nav):has(.pmenu:popover-open) .proj {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  :global(nav):has(.pmenu:popover-open) .proj {
+    text-decoration-color: var(--magenta);
+  }
+
+  .proj:active {
+    translate: 0 2px;
+  }
+
+  .pmenu {
+    position: fixed;
+    inset: calc(var(--bar) - 0.25rem) var(--gutter) auto auto;
+    width: min(30rem, 100% - 2 * var(--gutter));
+    max-height: calc(100dvh - var(--bar) - 1rem);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 2px solid var(--ink);
+    background: var(--sheet);
+    color: var(--ink);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 2px solid var(--ink);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 9.6rem 1fr;
+    gap: 0 var(--s3);
+    align-items: baseline;
+    padding: 0.7rem 1.6rem 0.75rem 1rem;
+    color: var(--ink);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  b {
+    font: 1.1875rem / 1.2 var(--loud);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  a:is(:hover, :focus-visible) {
+    --focus: var(--on-plate);
+    outline-offset: -5px;
+    background: var(--plate-magenta);
+    color: var(--on-plate);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
+  }
+
+  a.green:is(:hover, :focus-visible) {
+    background: var(--plate-green);
+  }
+
+  a.blue:is(:hover, :focus-visible) {
+    background: var(--plate-blue);
+  }
+
+  a.yellow:is(:hover, :focus-visible) {
+    --focus: var(--on-yellow);
+    background: var(--plate-yellow);
+    color: var(--on-yellow);
+  }
+
+  @media (max-width: 30rem) {
+    a {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* A name wraps only when the text is so large that it would not fit. */
+  @media (max-width: 24rem) {
+    b {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The arrow is drawn with gradients, which forced colours take away. */
+    .proj::after {
+      content: "\25BE" / "";
+      position: absolute;
+      margin-left: 0.25rem;
+    }
+
+    a:is(:hover, :focus-visible) {
+      outline: 3px solid Highlight;
+      clip-path: none;
+    }
+  }
+</style>
