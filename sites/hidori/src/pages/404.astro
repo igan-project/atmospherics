@@ -1,0 +1,69 @@
+---
+// NOTE: Replaces Starlight's 404 (`disable404Route`): the shared poster, on hidori's yellow.
+import NotFound from "@igan/theme/components/NotFound.astro";
+import "@igan/theme/voices/yellow.css";
+import worker from "../assets/worker-measure-small.webp";
+
+const links = [
+  { label: "Glossary", href: "/glossary/" },
+  { label: "Plan", href: "/plan/" },
+];
+const actions = [
+  { label: "See the plan", href: "/plan/" },
+  { label: "Read the glossary", href: "/glossary/" },
+];
+---
+
+<NotFound
+  name="hidori"
+  links={links}
+  line="This page has no place. For once there’s no reason to go with it, only a wrong or old link."
+  actions={actions}
+  tool={{ src: worker.src, width: worker.width, height: worker.height }}
+/>
+
+<style is:global>
+  /* NOTE: Only ink goes on yellow, so the letters and marks are ink, in both themes. */
+  .poster.not-found {
+    --voice: var(--on-yellow);
+    --voice-line: var(--on-yellow);
+    --focus: var(--on-yellow);
+    background-color: var(--plate-yellow);
+  }
+
+  .not-found .strip {
+    background: none;
+  }
+
+  .not-found .btn:hover {
+    background: var(--strip);
+    border-color: var(--on-yellow);
+    color: var(--on-yellow);
+  }
+
+  .not-found .art .tool {
+    top: -2%;
+    left: 37%;
+    width: 25%;
+  }
+
+  .not-found .art .zero {
+    top: 97%;
+    left: 39%;
+    width: 19%;
+  }
+
+  @media (max-width: 47.99rem) {
+    .not-found .art .tool {
+      top: -4%;
+      left: 31%;
+      width: 39%;
+    }
+
+    .not-found .art .zero {
+      top: 92%;
+      left: 36%;
+      width: 28%;
+    }
+  }
+</style>

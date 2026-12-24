@@ -20,7 +20,17 @@ export default defineConfig({
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
         { tag: "meta", attrs: { name: "theme-color", content: "#f7f6f3" } },
-        { tag: "meta", attrs: { name: "twitter:card", content: "summary" } },
+        { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+        { tag: "meta", attrs: { property: "og:image", content: "https://hidori.igan.dev/og.png" } },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "hidori: Everything gets a place, or a reason. A scheduling solver, still being planned.",
+          },
+        },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
       ],
       // NOTE: llms.txt, llms-full.txt and llms-small.txt, so AI assistants can read the docs.
       plugins: [
@@ -32,7 +42,7 @@ export default defineConfig({
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/igan-project" }],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/hidori/" },
-      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/yellow.css"],
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/yellow.css", "./src/styles/docs.css"],
       // NOTE: Light and dark, with the theme's switch in place of Starlight's picker.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
@@ -43,7 +53,18 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
       },
       expressiveCode,
-      sidebar: ["glossary", "plan"],
+      // NOTE: src/pages/404.astro is the 404 page.
+      disable404Route: true,
+      sidebar: [
+        { label: "Read", items: ["glossary", "plan"] },
+        {
+          label: "Works with",
+          items: [
+            { label: "pora glossary", link: "https://pora.igan.dev/glossary/" },
+            { label: "yuga docs", link: "https://yuga.igan.dev/start/install/" },
+          ],
+        },
+      ],
     }),
   ],
 });
