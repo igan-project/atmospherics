@@ -1,0 +1,52 @@
+---
+// NOTE: The version picker, in place of Starlight's theme picker (the site is always dark): in the top bar,
+// and in the menu on small screens. It's there once there's an older version to pick.
+import { all, archived, current, sameOrStart, split } from "../versions";
+
+const { id } = Astro.locals.starlightRoute;
+const { version } = split(id);
+const options = await Promise.all(all.map(async (minor) => ({ minor, href: await sameOrStart(id, minor) })));
+---
+
+{
+  archived.length > 0 && (
+    <version-select>
+      <select aria-label="Docs version" autocomplete="off">
+        {options.map(({ minor, href }) => (
+          <option value={href} selected={minor === version}>
+            {minor === current ? `v${minor} (latest)` : `v${minor}`}
+          </option>
+        ))}
+      </select>
+    </version-select>
+  )
+}
+
+<style>
+  select {
+    background: var(--igan-black);
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--igan-white);
+    cursor: pointer;
+    font-family: var(--igan-code);
+    font-size: var(--sl-text-sm);
+    padding: 0.25rem 0.5rem;
+  }
+</style>
+
+<script>
+  customElements.define(
+    "version-select",
+    class extends HTMLElement {
+      connectedCallback() {
+        const select = this.querySelector("select")!;
+
+        select.addEventListener("change", () => location.assign(select.value));
+        // NOTE: A page restored by the Back button keeps the picked value; put the page's own back.
+        window.addEventListener("pageshow", () => {
+          select.selectedIndex = [...select.options].findIndex((option) => option.defaultSelected);
+        });
+      }
+    }
+  );
+</script>
