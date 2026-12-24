@@ -93,33 +93,36 @@ yuga().subtract(1, "day").locale("fr").fromNow({ numeric: "auto" }); // "hier"
 
 ### Locales
 
-`en` has Day.js's English, "a few seconds ago", also in another calendar (`en-u-ca-hebrew`). Other locales use `Intl.RelativeTimeFormat`, unless they have a `relativeTime` object. A locale you registered without one, under a name `Intl` has no data for (`"custom"`), gets `en`'s words rather than the host's language.
+`en` has Day.js's English, "a few seconds ago", also in another calendar (`en-u-ca-hebrew`). Other locales use `Intl.RelativeTimeFormat`, unless they have a `relativeTime` object. A locale you defined without one, under a name `Intl` has no data for (`"custom"`), gets `en`'s words rather than the host's language.
 
 A `relativeTime` object has the shape of Day.js's:
 
 ```ts
-yuga.locale("en-short", {
-  ...yuga.en,
-  name: "en-short",
-  relativeTime: {
-    future: "in %s",
-    past: "%s ago",
-    s: "now",
-    m: "1m",
-    mm: "%dm",
-    h: "1h",
-    hh: "%dh",
-    d: "1d",
-    dd: "%dd",
-    M: "1mo",
-    MM: "%dmo",
-    y: "1y",
-    yy: "%dy",
+yuga.define({
+  locales: {
+    "en-short": {
+      ...yuga.en,
+      name: "en-short",
+      relativeTime: {
+        future: "in %s",
+        past: "%s ago",
+        s: "now",
+        m: "1m",
+        mm: "%dm",
+        h: "1h",
+        hh: "%dh",
+        d: "1d",
+        dd: "%dd",
+        M: "1mo",
+        MM: "%dmo",
+        y: "1y",
+        yy: "%dy",
+      },
+    },
   },
 });
 
-yuga().subtract(3, "hours").fromNow(); // "3h ago"
-yuga.locale("en");
+yuga().locale("en-short").subtract(3, "hours").fromNow(); // "3h ago"
 ```
 
-`%d` is the count and `%s` the words. Any of them can be a function instead. A function of the words gets the count, `withoutSuffix`, the key (`"mm"`), whether it's the future, and the `numeric` asked for, so it can leave out the count for `"never"`. Registering a locale with `yuga.locale` also makes it the global one, hence the last line.
+`%d` is the count and `%s` the words. Any of them can be a function instead. A function of the words gets the count, `withoutSuffix`, the key (`"mm"`), whether it's the future, and the `numeric` asked for, so it can leave out the count for `"never"`.

@@ -44,6 +44,7 @@ yuga.duration(0).toLocaleString({ secondsDisplay: "always" }); // "0 sec"
 - A zero duration is `""` in every style but `"digital"`, the same as `Intl`.
 - An invalid duration, or one too long for `Intl`, is the locale's `invalidDate`.
 - A locale `Intl` has no data for, such as a custom one, is English.
+- Safari and older engines word some units differently. The language's [duration pack](/guides/locales/#locale-packs), `yugajs/locale/duration/<tag>`, makes `toLocaleString` write CLDR's words.
 - The microseconds and nanoseconds of a `Temporal.Duration` are kept as a fraction of its milliseconds: `{ microseconds: 1500 }` is "1 ms, 500 μs".
 - A fraction of a millisecond is split into whole microseconds and nanoseconds: `yuga.duration(8572678.37).toLocaleString({ style: "long" })` ends in "678 milliseconds, 370 microseconds".
 

@@ -166,7 +166,7 @@ tz(zone: string, keepLocalTime?: boolean): Interval
 utc(keepLocalTime?: boolean): Interval
 local(keepLocalTime?: boolean): Interval
 locale(): string
-locale(preset: string | Locale): Interval
+locale(preset: string): Interval
 ```
 
 `withStart` and `withEnd` take a new end, or a function of the current one. `tz`, `utc`, `local` and `locale` move both ends, the same as an instance's. Without an argument, `tz()` and `locale()` are the start's.
@@ -194,6 +194,7 @@ console.log(call); // Interval<2024-05-15T10:00:00.000+00:00/2024-05-15T12:30:00
 - `console.log` and `util.inspect` print an interval readably in Node.js, Deno and Bun, as both ends with their offsets and the time zone in `Interval<…>`, in development only: a production build (`process.env.NODE_ENV === "production"`) prints the raw object.
 - `format` formats both ends and joins them with the separator, `" – "` by default.
 - `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
+- Engines don't all write a range the same. The language's [range pack](/guides/locales/#locale-packs), `yugajs/locale/range/<tag>`, makes `formatRange` write CLDR's text in every browser.
 
 ## Recurrence rules
 

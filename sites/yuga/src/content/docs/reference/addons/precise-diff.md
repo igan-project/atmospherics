@@ -1,6 +1,6 @@
 ---
 title: precise-diff
-description: The difference between two instances in several units, Moment.js's moment-precise-range.
+description: The difference between two instances in several units, Moment.js's moment-precise-range, and diff's exact option.
 ---
 
 Imported from `yugajs/addons`. Adds methods to dates. Replaces Moment.js's `moment-precise-range-plugin`. It installs the [`duration`](/reference/addons/duration/) addon itself.
@@ -99,13 +99,30 @@ yuga.preciseDiff("2024-01-01", "2024-01-01"); // ""
 
 For other locales, use `preciseDiff(...).toLocaleString()` of the `duration-format` addon.
 
+### `diff()` with `exact`
+
+```ts nocheck
+diff(that?: Parsable, unit?: Unit, options?: boolean | DiffOptions): number
+```
+
+The addon adds the `exact` option to the [`diff`](/reference/addons/diff/) method it installs. Without this addon `exact` is ignored: `diff` gives the normal Day.js difference and doesn't throw. `yuga.DiffOptions.exact` is declared here.
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `exact` | `boolean` | Use Temporal's calendar arithmetic (`ZonedDateTime#until`, totaled in the unit) instead of Day.js's algorithm: January 31 to February 29 is exactly 1 month. `float` still keeps the fraction. |
+
+```ts
+yuga("2024-02-29").diff("2024-01-31", "month", { exact: true }); // 1
+yuga("2024-02-29").diff("2024-01-31", "month", { float: true, exact: true });
+```
+
 ## Invalid input
 
-Nothing throws. An invalid instance, an unknown unit (the quarter too), a smallest unit larger than the largest or an unknown rounding mode gives an invalid duration, which has `NaN` milliseconds and the ISO string `"P0D"`. Valid instances too, when Temporal can't count calendar units without leaving the range of dates (`largest: "hour"` or less always can). The object has `NaN` parts, and `yuga.preciseDiff` gives `""`.
+Input of the declared types doesn't throw. An invalid instance, an unknown unit (`"quarter"` is a type error), a smallest unit larger than the largest or an unknown rounding mode gives an invalid duration, which has `NaN` milliseconds and the ISO string `"P0D"`. Valid instances too, when Temporal can't count calendar units without leaving the range of dates (`largest: "hour"` or less always can). The object has `NaN` parts, and `yuga.preciseDiff` gives `""`.
 
 ```ts
 yuga("x").preciseDiff("2024-01-01").asMilliseconds(); // NaN
-yuga("2024-01-01").preciseDiff("2025-01-01", { largest: "quarter" }).asMilliseconds(); // NaN
+yuga("2024-01-01").preciseDiff("2025-01-01", { largest: "day", smallest: "year" }).asMilliseconds(); // NaN
 yuga("x").preciseDiff("2024-01-01", true).years; // NaN
 yuga.preciseDiff("x", "2024-01-01"); // ""
 ```

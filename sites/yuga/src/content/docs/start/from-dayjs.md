@@ -189,12 +189,13 @@ The ones you're most likely to meet:
 - Lowercase `q` in a format is a quarter. In Day.js core it's milliseconds.
 - `diff` with an invalid instance is `NaN` in every unit. Day.js gives `0` for months, quarters and years.
 - In the hour repeated when clocks go back, `startOf` and the setters keep the instance's offset, the same as Moment.js and Temporal.
-- `yuga.tz.setDefault(zone)` is the time zone of every new instance, not just of `yuga.tz`.
+- `yuga.tz.default(zone)` returns a new factory, whose time zone applies to every new instance, not just `yuga.tz`. The codemod writes it with a TODO to use the factory it returns.
+- `yuga.locale("fr")` returns a new factory too, it sets nothing. A locale object is defined with `yuga.define({ locales })`, and `date.locale()` takes a name only. The codemod rewrites `dayjs.locale(name, object)` to `yuga.define`.
 - The system's time zone is read once. A change of `process.env.TZ` at runtime isn't followed, where Day.js follows it.
 - `isToday()` and its siblings compare with today in the instance's time zone, not the system's.
 - Month and weekday names come from `Intl`, not Day.js's locale files.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".
-- Nothing throws. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
+- Input of the declared types doesn't throw. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
 
 The [Day.js parity](/about/dayjs-parity/) document has every API, its status and all 34 differences, each tested against Day.js.
 

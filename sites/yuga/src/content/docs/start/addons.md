@@ -104,9 +104,7 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 - **The later one wins.** An addon both have with different configs gets `b`'s config. An addon `b` has only as a dependency, with no config of its own, keeps the config `a` has for it. If two addons replace the same method, the one from `b` is on top, so `a.with(b)` and `b.with(a)` differ only then.
 - **It mixes with the other entries.** `a.with(b, [tz, { zone: "UTC" }], minMax)` is fine.
 - **Nothing new returns `a` itself.** `a.with(a)` and `a.with(base)` are `a`.
-- **A value that can't be read** (a revoked proxy, for example) is skipped in `with` and is an invalid date in a factory call.
-
-<!-- TODO(v0.5.0 follow-up): values outside the declared types may now throw, and errors thrown by the caller's own code (proxies, getters, callbacks) reach the caller. Update this bullet and the other "never throws" statements when it lands. -->
+- **A value of the declared types that can't be read** is skipped in `with` and is an invalid date in a factory call. A value outside the declared types (a revoked proxy, for example) may throw, and so may a getter or trap of your own that throws: the error reaches you.
 
 ## Subpath imports
 
@@ -116,8 +114,6 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 import { relativeTime } from "yugajs/addons/relative-time";
 ```
 
-The helpers that addons share, such as `templateFor` and `weekYear`, are public in `yugajs/helpers`, for [addons of your own](/guides/write-an-addon/).
-
 ## Core's parts as addons
 
 These are in Day.js's core. In yuga each is an addon, and each page says what happens without it.
@@ -125,7 +121,7 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | Addon | Adds |
 | --- | --- |
 | [`bounds`](/reference/addons/bounds/) | `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame`, `isSameOrBefore`, `isSameOrAfter` |
-| [`diff`](/reference/addons/diff/) | `diff`, with the `exact` option <!-- TODO(v0.5.0 follow-up): `exact` moves into the `preciseDiff` addon --> |
+| [`diff`](/reference/addons/diff/) | `diff` |
 | [`format`](/reference/addons/format/) | `format` and its tokens. Installs `locales` |
 | [`locales`](/reference/addons/locales/) | `yuga.locale`, `yuga.locales`, `instance.locale()`, and locales from any BCP 47 tag |
 | [`setters`](/reference/addons/setters/) | `set`, the setter form of the unit methods (`hour(5)`) and of `utcOffset(offset, keepLocalTime?)` |
@@ -173,7 +169,7 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | [`is-dst`](/reference/addons/is-dst/) | `isDST()` |
 | [`round`](/reference/addons/round/) | `round`, `floor`, `ceil` to a unit or an increment |
 | [`min-max`](/reference/addons/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
-| [`shift`](/reference/addons/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
+| [`periods`](/reference/addons/periods/) | `yuga.periods()`: fiscal years, retail weeks, days that start at another time |
 | [`chronology`](/reference/addons/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
 | [`custom-chronology`](/reference/addons/custom-chronology/) | Your own calendars: a fiscal 4-4-5 calendar, a historical one |
 | [`locale-data`](/reference/addons/locale-data/) | `instance.localeData()`, `yuga.localeData`, `yuga.updateLocale` |

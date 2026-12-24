@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds a function to `yuga`. Replaces Moment.js's `
 
 ```ts
 import { yuga as base } from "yugajs";
-import { format, parseFormat } from "yugajs/addons";
+import { customParseFormat, format, parseFormat } from "yugajs/addons";
 
-const yuga = base.with(format, parseFormat);
+const yuga = base.with(customParseFormat, format, parseFormat);
 
 yuga.parseFormat("Thursday, February 6th, 2014 9:20pm"); // "dddd, MMMM Do, YYYY h:mma"
 yuga.parseFormat("2014-09-04T01:20:28+02:00"); // "YYYY-MM-DDTHH:mm:ssZ"
@@ -39,7 +39,7 @@ if (template) {
 
 How it reads the string:
 
-- Month, weekday and meridiem names are read in the locale (`options.locale`, the global one by default), and its ordinals too (`6th`).
+- Month, weekday and meridiem names are read in the locale (`options.locale`, the factory's by default), and its ordinals too (`6th`).
 - Numbers are guessed from their size and place: `"2014-09-04"` is `YYYY-MM-DD` and `"31/12/2013"` is `DD/MM/YYYY`.
 - Dates that could be either order (`"03/04/2024"`) follow `options.preferredOrder`, the locale's order by default.
 - Other words are literals in brackets, and a `T` between a date and a time stays as it is.
@@ -58,7 +58,7 @@ yuga.parseFormat("2024-05-15 10:20:30.123"); // "YYYY-MM-DD HH:mm:ss.SSS"
 yuga.parseFormat(20240515); // "YYYYMMDD"
 ```
 
-`null` when nothing in the string is date-like, and for anything that isn't a string or a number. It never throws.
+`null` when nothing in the string is date-like, and for anything that isn't a string or a number. It doesn't throw on a string or a number.
 
 ```ts
 yuga.parseFormat("hello"); // null
@@ -77,7 +77,7 @@ yuga.parseFormat("jeudi 6 février 2014", { locale: "fr" }); // "dddd D MMMM YYY
 | Option | Type | Description |
 | --- | --- | --- |
 | `preferredOrder` | `"MDY" \| "DMY" \| "YMD"` | How to read ambiguous numeric dates: the order of the day, month and year. The locale's own order by default (`Intl.DateTimeFormat#formatToParts`). Any other value is ignored, as if there was none. |
-| `locale` | `string \| Locale` | The locale of the month, weekday and meridiem names: a registered locale or any BCP 47 tag. The global locale by default. |
+| `locale` | `string \| Locale` | The locale of the month, weekday and meridiem names: a registered locale or any BCP 47 tag. The factory's locale by default. |
 
 ## Differences from `moment-parseformat`
 

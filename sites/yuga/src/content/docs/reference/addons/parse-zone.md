@@ -7,9 +7,9 @@ Imported from `yugajs/addons`. Adds a function to `yuga`. Adds Moment.js's `mome
 
 ```ts
 import { yuga as base } from "yugajs";
-import { format, parseZone } from "yugajs/addons";
+import { format, parseZone, rfc2822 } from "yugajs/addons";
 
-const yuga = base.with(format, parseZone);
+const yuga = base.with(format, parseZone, rfc2822);
 
 yuga.parseZone("2024-01-01T10:00:00+05:00").format(); // "2024-01-01T10:00:00+05:00"
 yuga.parseZone("2024-01-01T10:00:00+05:00").utcOffset(); // 300
@@ -25,7 +25,7 @@ yuga.parseZone("Mon, 01 Jan 2024 10:00:00 EST").format(); // "2024-01-01T10:00:0
 ### `yuga.parseZone()`
 
 ```ts nocheck
-yuga.parseZone(parsable?: Parsable, format?: string | string[], locale?: string | Locale | boolean, strict?: boolean): Yuga
+yuga.parseZone(parsable?: Parsable, format?: string | string[], locale?: string | boolean, strict?: boolean): Yuga
 ```
 
 Creates an instance at the offset written in a string, with the same arguments as `yuga.utc`. The instance is in a fixed offset time zone, `"+05:00"`, the same as `utcOffset(300)`. `Z`, `+00:00` and strings without an offset are in UTC, with the wall clock as written.
@@ -34,7 +34,7 @@ Creates an instance at the offset written in a string, with the same arguments a
 - An RFC 2822 date, which core reads the same in every engine, keeps its zone's offset: `+0530`, the US names (`EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`), and `UT`, `GMT`, `Z` and the military letters in UTC.
 - A string only `Date` reads keeps its `GMT+0530` or `UTC+0530` offset, or a US zone name. Without one, its wall clock is read as written in UTC, whatever the system's time zone.
 - Anything but a string has no offset to keep: it's the same as `yuga(parsable)`.
-- An invalid string, an offset with seconds (`+05:30:15`) or an offset of a day or more gives an invalid instance. Nothing throws.
+- An invalid string, an offset with seconds (`+05:30:15`) or an offset of a day or more gives an invalid instance. Input of the declared types doesn't throw.
 
 ### With other addons
 

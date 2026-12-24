@@ -69,7 +69,9 @@ const fiscal: CustomChronology = {
   names: () => ({ months: Array.from({ length: 12 }, (_, index) => `P${index + 1}`) }),
 };
 
-const yuga = base.with(bounds, conversions, [customChronology, { calendars: { "fiscal-445": fiscal } }]);
+const yuga = base.with(bounds, conversions, customChronology);
+
+yuga.define({ calendars: { "fiscal-445": fiscal } });
 
 const day = yuga("2024-08-12").chronology("fiscal-445");
 
@@ -87,15 +89,13 @@ The calendar is simplified for the example: it has no 53rd week, so a real one n
 
 ## Adds
 
-### The `calendars` option
+### `yuga.define({ calendars })`
 
 ```ts nocheck
-import { yuga as base } from "yugajs";
-
-const yuga = base.with([customChronology, { calendars: Record<string, CustomChronology> }]);
+yuga.define({ calendars: Record<string, CustomChronology> })
 ```
 
-The calendars by id. A registered id replaces a built-in calendar of the same id (`"persian"`, `"coptic"`), except `"gregory"` and `"iso8601"`, in any casing, which are refused. So is a calendar that lacks one of the functions `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear`: its id is unknown, as any unknown id of `chronology()`.
+The calendars by id, lowercase, defined for every factory. A registered id replaces a built-in calendar of the same id (`"persian"`, `"coptic"`), except `"gregory"` and `"iso8601"`, which are refused. So is a calendar that lacks one of the functions `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear`: its id is unknown, as any unknown id of `chronology()`. A factory without this addon ignores `calendars`.
 
 `chronology` is a dependency of this addon, so it is always there, with the config it already had.
 
@@ -133,21 +133,6 @@ A registered id is a chronology: `chronology(id)`, `yuga.chronology(id)` and the
 
 To type the ids, add them to `yuga.Chronologies` by declaration merging, as the example does. Under the hood the chronology addon finds your calendars through two hooks of `yuga.$.calendar`: `known`, whether a calendar id is valid although `Intl` doesn't know it, and `names`, the name of an instance's month or era.
 
-### It never throws
+### Errors reach you
 
-A calendar function that throws, or returns a value that isn't a date, makes the instance invalid (`"Invalid Date"`, `NaN` getters), and never throws:
-
-```ts nocheck
-// registered in the `calendars` option with the others
-const broken: CustomChronology = {
-  ...fiscal,
-  fieldsOf: () => {
-    throw new Error("no");
-  },
-};
-
-const date = yuga("2024-08-12").chronology("broken");
-
-date.isValid(); // false
-date.year(); // NaN
-```
+A calendar function that returns something that isn't a date (a month that isn't a whole number) makes the instance invalid (`"Invalid Date"`, `NaN` getters). A calendar function is your own code, so if it throws, the error reaches the caller of the method that used it, unchanged. A calendar id that isn't registered or known to `Intl` is an invalid instance (`"Invalid Date"`, `NaN` getters), and doesn't throw.

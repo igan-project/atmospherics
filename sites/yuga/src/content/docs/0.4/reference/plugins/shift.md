@@ -1,19 +1,26 @@
 ---
 title: shift
-description: Years, months, days and weeks that start somewhere other than the calendar's, for fiscal years, retail weeks and shifted business days. Replaces Moment.js's moment-fquarter.
+description: Years, months, days and weeks that start somewhere other than the
+  calendar's, for fiscal years, retail weeks and shifted business days. Replaces
+  Moment.js's moment-fquarter.
+slug: 0.4/reference/plugins/shift
 ---
 
-Imported from `yugajs/addons`. Adds a function to `yuga` that makes dates with other periods. Replaces Moment.js's `moment-fquarter`. It installs the [`diff`](/reference/addons/diff/), [`format`](/reference/addons/format/) and [`setters`](/reference/addons/setters/) addons too.
+Imported from `yugajs/plugin/shift`. Replaces Moment.js's `moment-fquarter`.
 
 Fiscal and tax years, retail weeks, and business days that start at 06:00 all need the same thing: an instance whose periods start somewhere other than the calendar's. `yuga.shifted()` creates one, and `year()`, `quarter()`, `startOf()`, `add()`, `diff()` and the rest read the shifted periods.
 
-Install [`weeks`](/reference/addons/weeks/) and [`chronology`](/reference/addons/chronology/) before `shift`. `shift` adds its own `w` and `ww` tokens and wraps `chronology(id)` and `locale()`, so installed after it, `weeks` would replace the shifted week tokens and `chronology` would give a shifted instance another calendar instead of an invalid one.
+Install [`weeks`](/0.4/reference/extensions/weeks/) and [`chronology`](/0.4/reference/extensions/chronology/) before `shift`. `shift` adds its own `w` and `ww` tokens and wraps `chronology(id)` and `locale()`, so installed after it, `weeks` would replace the shifted week tokens and `chronology` would give a shifted instance another calendar instead of an invalid one.
 
 ```ts
-import { yuga as base } from "yugajs";
-import { bounds, weeks, chronology, shift } from "yugajs/addons";
+import { yuga } from "yugajs";
+import { weeks } from "yugajs/extension/weeks";
+import { chronology } from "yugajs/extension/chronology";
+import { shift } from "yugajs/plugin/shift";
 
-const yuga = base.with(bounds, weeks, chronology, shift);
+yuga.extend(weeks);
+yuga.extend(chronology);
+yuga.plug(shift);
 
 yuga.shifted("2024-05-15", { year: "04-06" }).year(); // 2025
 ```
@@ -105,12 +112,12 @@ retail.isoWeek(); // 20
 
 ## The rules
 
-- A shifted year is named by the calendar year it ends in. The UK tax year that starts on 2024-04-06 is 2025, and `{ month: 11 }` alone makes January 20th 2024 part of the year 2025.
-- An omitted `month` follows the `year` shift's day, so a year is always whole months. `{ year: "04-06" }` has months from the 6th to the 5th. A month shorter than `month` starts on its last day, and `"02-29"` starts on February 28th in common years.
-- `month()` is the position in the shifted year (`0` for the first month), `date()` counts from the start of the shifted month and `hour()` from the start of the shifted day.
-- `day()`, weekday names, `isoWeek()`, `isoWeekday()` and the `W` tokens follow the shifted day. The `week` shift only changes `startOf("week")`, `week()` and the `w` tokens.
-- Names stay real: `MMMM` is the calendar month the shifted month starts in.
-- Input and output are the real instant. `format()` without a template, `toString()`, `toISOString()`, `valueOf()`, `toDate()` and the Temporal methods give the real moment, while a template shows the shifted numbers. The input is the real moment too (`"2025-01-02"` is January 2nd), and the setters and `add` take shifted values.
+* A shifted year is named by the calendar year it ends in. The UK tax year that starts on 2024-04-06 is 2025, and `{ month: 11 }` alone makes January 20th 2024 part of the year 2025.
+* An omitted `month` follows the `year` shift's day, so a year is always whole months. `{ year: "04-06" }` has months from the 6th to the 5th. A month shorter than `month` starts on its last day, and `"02-29"` starts on February 28th in common years.
+* `month()` is the position in the shifted year (`0` for the first month), `date()` counts from the start of the shifted month and `hour()` from the start of the shifted day.
+* `day()`, weekday names, `isoWeek()`, `isoWeekday()` and the `W` tokens follow the shifted day. The `week` shift only changes `startOf("week")`, `week()` and the `w` tokens.
+* Names stay real: `MMMM` is the calendar month the shifted month starts in.
+* Input and output are the real instant. `format()` without a template, `toString()`, `toISOString()`, `valueOf()`, `toDate()` and the Temporal methods give the real moment, while a template shows the shifted numbers. The input is the real moment too (`"2025-01-02"` is January 2nd), and the setters and `add` take shifted values.
 
 ```ts
 const tax = yuga.shifted("2024-05-15", { year: "04-06" }, { utc: true });

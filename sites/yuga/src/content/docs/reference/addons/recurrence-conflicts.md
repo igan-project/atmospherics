@@ -36,9 +36,9 @@ pairs[0].a === standup; // true
 ```
 
 - `at` is the first shared instant, or the start of the first overlap when the rules have a `duration`. It's `null` without a conflict.
-- It works out the answer from the rules' parts, without listing their occurrences (`method: "calculated"`), so it's fast whatever the `count`, and `decided` is `true` even for rules without an end. This covers every frequency and `INTERVAL`, the `BY` parts (`BYSETPOS` too), `until`, any `count`, `includeStart`, all-day rules, `dates`, `except`, durations and time zones.
+- It works out the answer from the rules' parts, without listing their occurrences (`method: "calculated"`), so it's fast whatever the `count`, and `decided` is `true` even for rules without an end. This covers every frequency and `INTERVAL`, the `BY` parts (`BYSETPOS` too), `until`, any `count`, `includeStart`, all-day rules, `dates`, `exclude`, durations and time zones.
 - A calculation that needs too much, such as a cycle of over 3,200 years without a conflict, gives up with `decided: false`, so a call can't hang. `conflict` is then `false`, but the rules may still conflict later.
-- Small finite rules (up to 32 occurrences), hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](/reference/addons/recurrence/#limits). A calculation ignores `maximumOccurrences` and `maximumIterations`.
+- Small finite rules (up to 32 occurrences), rules in another calendar, hourly or faster rules with `BYSETPOS`, and rules with both `COUNT` and `UNTIL` are listed instead (`method: "generated"`), up to the safety caps of [Limits](/reference/addons/recurrence/#limits). A calculation ignores `maximumOccurrences` and `maximumIterations`.
 - An invalid rule, or a value that isn't a rule, is `{ conflict: false, decided: false, at: null, method: "generated" }`.
 
 `rule.conflicts(rules)` takes a list and returns an array of results in its order, `results[i]` being `rule.conflicts(rules[i])`.

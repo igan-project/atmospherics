@@ -13,15 +13,20 @@ const yuga = base.with(format, preParsePostFormat);
 
 const digits = "٠١٢٣٤٥٦٧٨٩";
 
-yuga.locale("en-arab", {
-  ...yuga.en,
-  name: "en-arab",
-  preparse: (input) => input.replace(/[٠-٩]/g, (digit) => String(digits.indexOf(digit))),
-  postformat: (output) => output.replace(/\d/g, (digit) => digits[Number(digit)]!),
+yuga.define({
+  locales: {
+    "en-arab": {
+      ...yuga.en,
+      name: "en-arab",
+      preparse: (input: string) => input.replace(/[٠-٩]/g, (digit) => String(digits.indexOf(digit))),
+      postformat: (output: string) => output.replace(/\d/g, (digit) => digits[Number(digit)]!),
+    },
+  },
 });
 
-yuga("٢٠٢٤-٠٥-١٥").format("YYYY-MM-DD"); // "٢٠٢٤-٠٥-١٥"
-yuga.locale("en");
+const arabic = yuga.locale("en-arab");
+
+arabic("٢٠٢٤-٠٥-١٥").format("YYYY-MM-DD"); // "٢٠٢٤-٠٥-١٥"
 ```
 
 ## Adds
@@ -30,10 +35,10 @@ Two fields of a [locale object](/reference/#locale):
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `preparse` | `(input: string) => string` | Rewrites a string before it's parsed, with the global locale's, or the locale given to `yuga()`. |
+| `preparse` | `(input: string) => string` | Rewrites a string before it's parsed, with the factory's locale's, or the locale given to `yuga()`. |
 | `postformat` | `(output: string) => string` | Rewrites what `format` returns, with the instance's locale's. |
 
-`Intl` locales have no such hooks, since `Intl` writes native digits itself. Register a locale object that has them.
+`Intl` locales have no such hooks, since `Intl` writes native digits itself. Define a locale that has them, with `yuga.define`.
 
 ## Differences from Day.js
 

@@ -23,44 +23,100 @@ A locale gives:
 - the first day of the week, from `Intl.Locale#getWeekInfo` (see [Requirements](/start/install/#requirements));
 - the first week of the year.
 
-## The global locale
+## A factory's locale
 
-`yuga.locale(name)` sets the locale of every new instance and returns its name. `instance.locale(name)` returns a copy in another locale.
-
-With [factories made by `with`](/start/addons/#with), the global locale is each factory's own: a new factory starts with its parent's and then they are independent, so `child.locale("fr")` doesn't change the parent. The registered locales, including what `updateLocale` changes, are shared by every factory.
+Factories are immutable, so nothing sets a locale globally. `yuga.locale(tag)` returns a new factory whose new instances are in that locale. It's synchronous. `yuga.locale()` returns the current tag, and `instance.locale(tag)` returns a copy in another locale.
 
 ```ts
-yuga.locale("de");
-yuga("2024-05-15").format("dddd"); // "Mittwoch"
-yuga.locale("en");
+const german = yuga.locale("de");
+
+german("2024-05-15").format("dddd"); // "Mittwoch"
+german.locale(); // "de"
+yuga.locale(); // "en"
+```
+
+Export the factory your app uses, the same as one made by `with`. A factory made from it (`with`, `tz.default`, `chronology`) keeps its locale. An unknown locale returns a factory with the locale unchanged.
+
+## Locale packs
+
+Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack makes its text the same in every browser, CLDR's. Without it the wording there differs, and nothing else changes.
+
+The app imports the packs it wants, one kind at a time, which is the smallest:
+
+```ts
+import frRange from "yugajs/locale/range/fr"; // date ranges, the `interval` addon
+import frRecurrence from "yugajs/locale/recurrence/fr"; // rule descriptions, `recurrence`
+
+const french = yuga.locale("fr", [frRange, frRecurrence]);
+```
+
+The kinds are `words` (names, formats and relative words), `duration`, `range` and `recurrence`. A language has a pack of a kind only where there is something to add, so French has no `words` pack and German has its own set. A pack for an addon the factory doesn't have is ignored.
+
+`yugajs/locale/<tag>` holds every kind of a language:
+
+```ts
+import fr from "yugajs/locale/fr";
+
+yuga.locale(fr)("2024-05-15").format("dddd"); // "mercredi"
+```
+
+To load a language only when it's needed, import it at your app's own split point. The module works as it is:
+
+```ts
+const french = yuga.locale(await import("yugajs/locale/fr"));
+```
+
+A factory keeps the packs it was given, and instances use the packs of their factory. After `yuga.locale(fr)`, `.locale("en").locale("fr")` prints the French pack's text again.
+
+In development, `instance.locale(tag)` warns once when the language has packs and the factory has none of them, and names the import:
+
+```text
+yugajs: this factory has no packs for "fr", its text is the engine's. Import the packs of yugajs/locale/fr and pass them to yuga.locale(pack).
+```
+
+A region's tag, such as `de-LI`, doesn't use the language's pack by itself. Pass the pack with the tag:
+
+```ts
+import deRange from "yugajs/locale/range/de";
+
+const liechtenstein = yuga.locale("de-LI", [deRange]);
 ```
 
 ## Your own locale
 
-Register a locale object under a name. With its own `weekStart` (0 is Sunday to 6) it doesn't need `getWeekInfo`. A `weekStart` out of 0 to 6, or a `yearStart` out of 1 to 7, is the default, Sunday and 1, and a literal out of range is a type error.
+`yuga.define({ locales })` is the one way to add a locale of your own. It registers it under a name for every factory, and returns nothing. With its own `weekStart` (0 is Sunday to 6) a locale doesn't need `getWeekInfo`. A `weekStart` out of 0 to 6, or a `yearStart` out of 1 to 7, is the default, Sunday and 1, and a literal out of range is a type error.
 
 ```ts
-yuga.locale("en-work", {
-  name: "en-work",
-  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-  weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  weekStart: 1, // Monday.
-  ordinal: (n) => `${n}.`,
+yuga.define({
+  locales: {
+    "en-work": {
+      name: "en-work",
+      months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      weekStart: 1, // Monday.
+      ordinal: (n) => `${n}.`,
+    },
+  },
 });
 
-yuga("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
+yuga.locale("en-work")("2024-05-15").startOf("week").format("dddd Do"); // "Monday 13."
 ```
+
+A partial object is merged over the locale of its name, the registered one or the one built from `Intl`:
+
+```ts
+yuga.define({ locales: { "en-gb": { weekStart: 0 } } });
+
+yuga("2024-05-15").locale("en-gb").startOf("week").format("dddd"); // "Sunday"
+```
+
+Define your names before you first use the language with a pack: a factory that has read a name keeps what it read ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
+
+`date.locale()` takes a name only, not an object.
 
 What an addon asks `Intl` for (localized templates, relative time, time ranges) is in the locale's name when `Intl` has data for it, and in English otherwise: a locale named `"custom"` gets English templates, not the host's language.
 
 A language that writes a month differently inside a date, as Russian does (`15 мая` next to `май`), can give those names too: `$months` and `$monthsShort` are used when a template has a day before the month (`D MMMM`).
-
-A partial object over a name changes only what it has. The locale of that name, registered or built from `Intl`, is the base, and its names stay as they were. Its `name` is ignored (the name is the key), only a plain object merges (a `Map`, a `Date` or a class instance registers nothing), and a non-configurable property copied from a frozen custom locale stays non-configurable. An object that throws registers nothing:
-
-```ts nocheck
-yuga.locale("fr", { weekStart: 0 });
-yuga("2024-05-15").locale("fr").format("dddd"); // "mercredi"
-```
 
 ## Localized formats
 
@@ -80,15 +136,15 @@ yuga("2024-05-15").locale("ja").format("LL"); // "2024年5月15日"
 
 At most 512 locales are built out of `Intl` per page or process. A tag can come from user input, and every valid tag is a locale, so without a limit a stream of tags would use memory without end.
 
-Past it, a new tag is unknown, the same as an invalid one: `yuga.locale(tag)` keeps the current global locale, and `instance.locale(tag)` keeps the instance's. Locales you register yourself aren't counted or limited, and a locale already built always resolves.
+Past it, a new tag is unknown, the same as an invalid one: `yuga.locale(tag)` keeps the factory's locale, and `instance.locale(tag)` keeps the instance's. Locales you register yourself aren't counted or limited, and a locale already built always resolves.
 
 In development builds, the first tag refused logs a `console.warn`, once per process. A development build is one where your bundler or runtime sets `process.env.NODE_ENV` to anything but `"production"`; a plain `<script>` without a bundler has no such variable and doesn't warn. The tag is shown lowercased, as yuga reads it:
 
 ```text
-yugajs: 512 locales were already built out of Intl, so "xx-yy" is unknown and the locale stays as it was. Register the locales you need with yuga.locale(name, object).
+yugajs: 512 locales were already built out of Intl, so "xx-yy" is unknown and the locale stays as it was. Register the locales you need with yuga.define({ locales: { [name]: object } }).
 ```
 
-Production bundles drop the warning, and it has no option to turn it off. To fix it, register the locales you need with an object (see [Your own locale](#your-own-locale)), or validate the tags from users against a list you support before you pass them in.
+Production bundles drop the warning, and it has no option to turn it off. To fix it, register the locales you need with `yuga.define` (see [Your own locale](#your-own-locale)), or validate the tags from users against a list you support before you pass them in.
 
 ## Calendars
 

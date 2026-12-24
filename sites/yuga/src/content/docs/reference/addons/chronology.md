@@ -52,10 +52,18 @@ yuga("2024-03-01").chronology("hebrew").format("MMMM"); // "Adar I"
 ### `yuga.chronology()`
 
 ```ts nocheck
-yuga.chronology(id?: Chronology): Chronology
+yuga.chronology(): Chronology
+yuga.chronology(id: Chronology): Factory
 ```
 
-Sets the calendar of new instances and returns the one in use, ISO by default. `yuga.chronology("iso8601")` goes back. Setting the global locale keeps it, unless the locale's tag names a calendar.
+With no argument it returns the factory's calendar, ISO by default. With an id it returns a new factory whose new instances are in that calendar, and leaves this one as it is. `yuga.locale(tag)` keeps the calendar, unless the tag names one: then the factory has both.
+
+```ts
+const persian = yuga.chronology("persian");
+
+persian("2024-05-15").year(); // 1403
+yuga.chronology(); // "iso8601"
+```
 
 ### The `chronology` option
 
@@ -63,11 +71,11 @@ Sets the calendar of new instances and returns the one in use, ISO by default. `
 yuga("1403/02/26", { format: "YYYY/MM/DD", chronology: "persian" }); // 2024-05-15, read as a Persian date
 ```
 
-The calendar of a new instance. Without it an instance is in the calendar of its locale's tag, then of the instance it's created from, then the global one.
+The calendar of a new instance. Without it an instance is in the calendar of its locale's tag, then of the instance it's created from, then the factory's.
 
 ### Locale tags
 
-A locale tag that names a calendar sets the chronology, for an instance, the global locale and the option: `locale("he-u-ca-hebrew")` is the language `"he"` in the Hebrew calendar. Other keys stay in the locale: `"de-u-nu-arab-ca-hebrew"` is `"de-u-nu-arab"`. Without the addon the calendar of a tag is ignored.
+A locale tag that names a calendar sets the chronology, for an instance, a factory's locale and the option: `locale("he-u-ca-hebrew")` is the language `"he"` in the Hebrew calendar. Other keys stay in the locale: `"de-u-nu-arab-ca-hebrew"` is `"de-u-nu-arab"`. Without the addon the calendar of a tag is ignored.
 
 ### `Chronology`
 
@@ -98,6 +106,6 @@ These stay ISO: the time and the day of the week, the weeks (`week()`, `isoWeek(
 - A parsed `YY` is a year of the ISO century: `"03"` is the year 2003 of the calendar. Use `YYYY`.
 - Month names of another calendar aren't parsed (`"26 اردیبهشت 1403"`): use numbers.
 - `set("date", …)` in the earliest month of the range is valid wherever the result is within the range, in every calendar.
-- `diff(…, "year")` is the calendar's months over 12, and `{ exact: true }` counts ISO months.
+- `diff(…, "year")` is the calendar's months over 12, and `{ exact: true }` (of `preciseDiff`) counts ISO months.
 - At the ends of the range of dates (±8.64e15 ms) `Temporal` has no date past them, so an `add` or `startOf` that would leave it is invalid, in every calendar. Where `Intl` can't write a Chinese date there (V8's, at the last one), `MMM` and `MMMM` are the month's number and `N` and `NNNN` are empty.
 - Not `calendar()`: that is the [`calendar`](/reference/addons/calendar/) addon's "Tomorrow at 2:05 PM". Both can be installed.

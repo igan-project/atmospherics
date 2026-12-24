@@ -23,9 +23,9 @@ yuga.tz("15/05/2024 10:20", "DD/MM/YYYY HH:mm", "Asia/Tokyo").toISOString(); // 
 ### `yuga(string, format, locale?, strict?)`
 
 ```ts nocheck
-yuga(parsable: Parsable, format: string | string[], locale?: string | Locale, strict?: boolean): Yuga
+yuga(parsable: Parsable, format: string | string[], locale?: string, strict?: boolean): Yuga
 yuga(parsable: Parsable, format: string | string[], strict: boolean): Yuga
-yuga.utc(parsable: Parsable, format: string | string[], locale?: string | Locale, strict?: boolean): Yuga
+yuga.utc(parsable: Parsable, format: string | string[], locale?: string, strict?: boolean): Yuga
 yuga.tz(parsable: Parsable, format: string, zone: string): Yuga
 ```
 

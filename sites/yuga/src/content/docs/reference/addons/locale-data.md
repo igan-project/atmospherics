@@ -1,6 +1,6 @@
 ---
 title: locale-data
-description: A locale's data, the global one and an instance's, and updateLocale. Day.js's localeData and updateLocale plugins.
+description: A locale's data, the factory's and an instance's, and updateLocale. Day.js's localeData and updateLocale plugins.
 ---
 
 Imported from `yugajs/addons`. Replaces Day.js's `localeData` and `updateLocale` plugins. It adds methods to dates (`instance.localeData()`) and to `yuga` (`yuga.localeData()`, `yuga.updateLocale()`). It installs the [`format`](/reference/addons/format/) addon too.
@@ -14,9 +14,7 @@ const yuga = base.with(localeData);
 yuga.months(); // ["January", "February", …]
 yuga.localeData().firstDayOfWeek(); // 0, Sunday
 
-yuga.locale("en-gb");
-yuga.weekdays(true); // ["Monday", "Tuesday", …], from the locale's first day
-yuga.locale("en");
+yuga.locale("en-gb").weekdays(true); // ["Monday", "Tuesday", …], from the locale's first day
 
 yuga.updateLocale("en", { invalidDate: "—" });
 yuga("not a date").format(); // "—"
@@ -36,7 +34,7 @@ data.firstDayOfWeek(); // 1, Monday
 yuga.localeData(): LocaleData
 ```
 
-The global locale's data, the [`LocaleData`](#localedata) below. Its `months()` and the other names ignore an instance and return the whole list.
+The factory's locale's data, the [`LocaleData`](#localedata) below. Its `months()` and the other names ignore an instance and return the whole list.
 
 ### Names
 
@@ -48,7 +46,7 @@ yuga.weekdaysShort(localeOrder?: boolean): string[]
 yuga.weekdaysMin(localeOrder?: boolean): string[]
 ```
 
-The global locale's month and weekday names. Weekdays start on Sunday, or on the locale's first day of the week with `localeOrder`.
+The month and weekday names of the factory's locale. Weekdays start on Sunday, or on the locale's first day of the week with `localeOrder`.
 
 ### `yuga.updateLocale()`
 
@@ -56,7 +54,7 @@ The global locale's month and weekday names. Weekdays start on Sunday, or on the
 yuga.updateLocale(name: string, partial: Partial<Locale>): Locale | null
 ```
 
-Merges fields into a loaded locale, one already used or registered, or `en`, and returns it. Instances in that locale, new or existing, see the change, in every factory: registered locales are shared by all of them, while which locale is current (`yuga.locale()`) is each factory's own. Objects such as `formats` are merged, and any other field is replaced.
+Merges fields into a loaded locale, one already used or defined, or `en`, and returns it. Instances in that locale, new or existing, see the change, in every factory: registered locales are shared by all of them, while each factory has its own locale (`yuga.locale()`). Objects such as `formats` are merged, and any other field is replaced.
 
 It does nothing and returns `null` for a locale that isn't loaded (Day.js returns `undefined`).
 
