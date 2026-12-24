@@ -34,7 +34,10 @@
   const intro = async () => {
     playing = frames().map(([el, f]) => el.animate(f, { duration: MS, fill: "both" })); const mine = playing; mine.forEach(a => a.pause()); snip.style.zIndex = 2;
     const drop = () => { if (playing === mine) stop(); };
-    addEventListener("resize", drop, { once: true }); forget = () => removeEventListener("resize", drop);
+    // A phone's toolbar collapsing fires resize too: only a new size of what was measured ends the motion
+    // (the strip's height can follow the window's: 100svh in home.css).
+    const size = () => `${night.clientWidth} ${night.clientHeight}`, was = size(), resized = () => { if (size() !== was) drop(); };
+    addEventListener("resize", resized); forget = () => removeEventListener("resize", resized);
     const ready = Promise.all([...snip.querySelectorAll("img")].map(i => i.decode())); let ok = false;
     try { ok = await Promise.race([ready.then(() => true), new Promise(r => setTimeout(r, 1500))]); } catch {}
     if (!ok || playing !== mine) return drop();
