@@ -69,7 +69,9 @@ const fiscal: CustomChronology = {
   names: () => ({ months: Array.from({ length: 12 }, (_, index) => `P${index + 1}`) }),
 };
 
-const yuga = base.with(bounds, conversions, [customChronology, { calendars: { "fiscal-445": fiscal } }]);
+const yuga = base.with(bounds, conversions, customChronology);
+
+yuga.define({ calendars: { "fiscal-445": fiscal } });
 
 const day = yuga("2024-08-12").chronology("fiscal-445");
 
@@ -87,15 +89,13 @@ The calendar is simplified for the example: it has no 53rd week, so a real one n
 
 ## Adds
 
-### The `calendars` option
+### `yuga.define({ calendars })`
 
 ```ts nocheck
-import { yuga as base } from "yugajs";
-
-const yuga = base.with([customChronology, { calendars: Record<string, CustomChronology> }]);
+yuga.define({ calendars: Record<string, CustomChronology> })
 ```
 
-The calendars by id. A registered id replaces a built-in calendar of the same id (`"persian"`, `"coptic"`), except `"gregory"` and `"iso8601"`, in any casing, which are refused. So is a calendar that lacks one of the functions `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear`: its id is unknown, as any unknown id of `chronology()`.
+The calendars by id, lowercase, defined for every factory. A registered id replaces a built-in calendar of the same id (`"persian"`, `"coptic"`), except `"gregory"` and `"iso8601"`, which are refused. So is a calendar that lacks one of the functions `fieldsOf`, `isoOf`, `addMonths`, `daysInMonth` and `monthsInYear`: its id is unknown, as any unknown id of `chronology()`. A factory without this addon ignores `calendars`.
 
 `chronology` is a dependency of this addon, so it is always there, with the config it already had.
 

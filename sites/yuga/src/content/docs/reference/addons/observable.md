@@ -44,7 +44,7 @@ The options:
 | `immediate` | Emit once, with the time, as soon as something subscribes (the contract of Svelte's stores). `current` is that time too. |
 | `signal` | An `AbortSignal`. Aborting it stops every subscriber, ends the loops and resolves the pending `once()` to `null`. One that is already aborted makes a source that never emits. |
 
-The instances have the locale and chronology the global ones were when the source was made.
+The instances have the locale and chronology of the factory the source was made from.
 
 ### `rule.observe()`
 

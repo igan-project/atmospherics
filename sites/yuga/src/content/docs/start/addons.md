@@ -106,7 +106,6 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 - **Nothing new returns `a` itself.** `a.with(a)` and `a.with(base)` are `a`.
 - **A value of the declared types that can't be read** is skipped in `with` and is an invalid date in a factory call. A value outside the declared types (a revoked proxy, for example) may throw, and so may a getter or trap of your own that throws: the error reaches you.
 
-
 ## Subpath imports
 
 `yugajs/addons` is the entry the docs use. Bundlers keep only the addons you use (an unused import adds nothing), but code that isn't bundled (Node.js, a test runner, a CDN, Vite's dev server) loads all of it, about 190 KB unminified. There each addon also has an entry of its own, `yugajs/addons/<name>`:
@@ -114,8 +113,6 @@ Calling a factory with a factory does the same: `a(b)` is `a.with(b)`. It gives 
 ```ts nocheck
 import { relativeTime } from "yugajs/addons/relative-time";
 ```
-
-The helpers that addons share, such as `templateFor` and `weekYear`, are public in `yugajs/helpers`, for [addons of your own](/guides/write-an-addon/).
 
 ## Core's parts as addons
 
@@ -172,7 +169,7 @@ These are in Day.js's core. In yuga each is an addon, and each page says what ha
 | [`is-dst`](/reference/addons/is-dst/) | `isDST()` |
 | [`round`](/reference/addons/round/) | `round`, `floor`, `ceil` to a unit or an increment |
 | [`min-max`](/reference/addons/min-max/) | `yuga.min`, `yuga.max`, `yuga.median` |
-| [`shift`](/reference/addons/shift/) | `yuga.shifted()`: fiscal years, retail weeks, shifted days |
+| [`periods`](/reference/addons/periods/) | `yuga.periods()`: fiscal years, retail weeks, days that start at another time |
 | [`chronology`](/reference/addons/chronology/) | `chronology(id)`: the Hebrew, Islamic, Persian, Chinese and other calendars |
 | [`custom-chronology`](/reference/addons/custom-chronology/) | Your own calendars: a fiscal 4-4-5 calendar, a historical one |
 | [`locale-data`](/reference/addons/locale-data/) | `instance.localeData()`, `yuga.localeData`, `yuga.updateLocale` |

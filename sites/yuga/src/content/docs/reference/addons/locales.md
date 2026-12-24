@@ -12,12 +12,13 @@ import { format, locales } from "yugajs/addons";
 const yuga = base.with(locales, format);
 
 yuga("2024-05-15").locale("fr").format("dddd D MMMM"); // "mercredi 15 mai"
-yuga.locale("de"); // "de", the global locale is German now
-yuga("2024-05-15").format("dddd"); // "Mittwoch"
-yuga.locale("en");
+
+const german = yuga.locale("de"); // a new factory
+german("2024-05-15").format("dddd"); // "Mittwoch"
+yuga.locale(); // "en"
 ```
 
-Without it every instance is English (`en`, weeks start on Sunday), and there is no `yuga.locale`, `yuga.locales`, `yuga.en`, `yuga.Ls`, `instance.locale()` or `{ locale }` option. Delete Day.js's locale files: any BCP 47 tag is a locale built out of `Intl`, with no file to import.
+Without it every instance is English (`en`, weeks start on Sunday), and there is no `yuga.locale`, `yuga.locales`, `yuga.en`, `yuga.Ls`, `instance.locale()` or `{ locale }` option. Delete Day.js's locale files: any BCP 47 tag is a locale built out of `Intl`, with no file to import. [Locale packs](/guides/locales/#locale-packs) are optional.
 
 ## Adds
 
@@ -25,32 +26,37 @@ Without it every instance is English (`en`, weeks start on Sunday), and there is
 
 ```ts nocheck
 yuga.locale(): string
-yuga.locale(preset: string | Locale, object?: Locale): string
-yuga.locale(preset: string | Locale, object: Locale | undefined, isLocal: true): string | null
+yuga.locale(tag: string): Factory
+yuga.locale(pack: LocalePack): Factory
+yuga.locale(tag: string, packs: Pack[]): Factory
 ```
 
-Gets or sets the global locale, the one new instances use, and returns its name. A name is a registered locale (lowercased: `"en-GB"` is `"en-gb"`) or any BCP 47 tag, built from `Intl` the first time it is used. A name with an object registers the object under the name, over `Intl`'s. An unknown name keeps the current locale.
+With no argument it returns the factory's locale name. Otherwise it returns a new factory with that locale, synchronously, and leaves the one it was called on unchanged. A name is a registered locale (lowercased: `"en-GB"` is `"en-gb"`) or any BCP 47 tag, built from `Intl` the first time it is used. An unknown name keeps the locale.
 
-With `isLocal` set to `true` it resolves and registers a locale without making it global, and returns its name, or `null` when it is unknown.
+`pack` is what `yugajs/locale/<tag>` exports (or that module, from `await import`), and `packs` are the ones of `yugajs/locale/<kind>/<tag>`. See [Locale packs](/guides/locales/#locale-packs).
 
-At most 512 tags are built from `Intl`, so a tag from user input can't grow the registry without end: a new tag past that is unknown. Locales you register with an object aren't limited. A partial object is merged over the locale built for its name.
+At most 512 tags are built from `Intl`, so a tag from user input can't grow the registry without end: a new tag past that is unknown. Locales you define aren't limited.
+
+### `yuga.define({ locales })`
+
+Registers locales by name for every factory, and returns nothing. A full locale object adds one, a partial object is merged over the locale of that name. It's in core, and this addon reads its `locales` key. See [Your own locale](/guides/locales/#your-own-locale).
 
 ### `yuga.locales`, `yuga.Ls` and `yuga.en`
 
-Every registered locale by name (`Ls` is Day.js's name for it), and the built-in English locale.
+Every registered locale by name (`Ls` is Day.js's name for it), read-only, and the built-in English locale.
 
 ### `locale()` on an instance
 
 ```ts nocheck
 locale(): string
-locale(preset: string | Locale, object?: Locale): Yuga
+locale(tag: string): Yuga
 ```
 
-Gets the instance's locale name, or returns a copy in another locale. The global locale doesn't change. The name is the language only: a tag that names a calendar (`"he-u-ca-hebrew"`) is the [chronology](/reference/addons/chronology/) with that extension, and the calendar is ignored without it.
+Gets the instance's locale name, or returns a copy in another locale. The factory's locale doesn't change. The name is the language only: a tag that names a calendar (`"he-u-ca-hebrew"`) is the [chronology](/reference/addons/chronology/) with that extension, and the calendar is ignored without it.
 
 ### The `locale` option
 
-`yuga(parsable, { locale: "fr" })` sets the instance's locale by name, or by an object to register.
+`yuga(parsable, { locale: "fr" })` sets the instance's locale by name.
 
 ### `yuga.$.localeOf()`
 

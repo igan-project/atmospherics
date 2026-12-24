@@ -146,10 +146,10 @@ yuga("2024-12-24").businessAdd(1).format("YYYY-MM-DD"); // "2024-12-26"
 A locale's `businessDays` takes the same config and comes before the one given to `with`, like Moment.js's `updateLocale`. It is read on the first use of the locale and kept, so it isn't watched.
 
 ```ts
-yuga.locale("he-IL");
+const israel = yuga.locale("he-IL");
 
-yuga("2024-05-17").isBusinessDay(); // false, a Friday
-yuga("2024-05-19").isBusinessDay(); // true, a Sunday
+israel("2024-05-17").isBusinessDay(); // false, a Friday
+israel("2024-05-19").isBusinessDay(); // true, a Sunday
 ```
 
 ## Differences from `moment-business-days`

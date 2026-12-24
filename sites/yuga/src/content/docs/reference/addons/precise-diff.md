@@ -118,11 +118,11 @@ yuga("2024-02-29").diff("2024-01-31", "month", { float: true, exact: true });
 
 ## Invalid input
 
-Input of the declared types doesn't throw. An invalid instance, an unknown unit (the quarter too), a smallest unit larger than the largest or an unknown rounding mode gives an invalid duration, which has `NaN` milliseconds and the ISO string `"P0D"`. Valid instances too, when Temporal can't count calendar units without leaving the range of dates (`largest: "hour"` or less always can). The object has `NaN` parts, and `yuga.preciseDiff` gives `""`.
+Input of the declared types doesn't throw. An invalid instance, an unknown unit (`"quarter"` is a type error), a smallest unit larger than the largest or an unknown rounding mode gives an invalid duration, which has `NaN` milliseconds and the ISO string `"P0D"`. Valid instances too, when Temporal can't count calendar units without leaving the range of dates (`largest: "hour"` or less always can). The object has `NaN` parts, and `yuga.preciseDiff` gives `""`.
 
 ```ts
 yuga("x").preciseDiff("2024-01-01").asMilliseconds(); // NaN
-yuga("2024-01-01").preciseDiff("2025-01-01", { largest: "quarter" }).asMilliseconds(); // NaN
+yuga("2024-01-01").preciseDiff("2025-01-01", { largest: "day", smallest: "year" }).asMilliseconds(); // NaN
 yuga("x").preciseDiff("2024-01-01", true).years; // NaN
 yuga.preciseDiff("x", "2024-01-01"); // ""
 ```

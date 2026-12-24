@@ -54,9 +54,9 @@ const values = [
   "observable",
   "parse-format",
   "parse-zone",
+  "periods",
   "recurrence",
   "recurrence-conflicts",
-  "shift",
 ];
 const addons = (names) => names.map((name) => `reference/addons/${name}`);
 
@@ -97,13 +97,15 @@ const old = {
     ...methods.filter((name) => name !== "inputs" && name !== "observable" && !added.includes(name)),
     ...Object.keys(merged),
   ],
-  plugins: values.filter((name) => !added.includes(name)),
+  plugins: values.filter((name) => !added.includes(name) && name !== "periods"),
 };
 const renamed = Object.fromEntries([
   ...Object.entries(old).flatMap(([group, names]) =>
     names.map((name) => [`/reference/${group}/${name}`, `/reference/addons/${merged[name] ?? name}/`])
   ),
   ["/reference/extensions/plural-get-set", "/guides/get-and-set/"],
+  // NOTE: 0.4.0's `shift` plugin is the `periods` addon.
+  ["/reference/plugins/shift", "/reference/addons/periods/"],
 ]);
 // NOTE: Older minors' docs (see README.md). Until there is one, the plugin is left out: it needs a version.
 const { archived, current } = versions;

@@ -3,7 +3,7 @@ title: duration
 description: Lengths of time, Day.js's duration plugin.
 ---
 
-Imported from `yugajs/addons`. Adds a new kind of value: durations. Replaces Day.js's `duration` addon. It installs the [`locales`](/reference/addons/locales/) and [`setters`](/reference/addons/setters/) addons too.
+Imported from `yugajs/addons`. Adds a new kind of value: durations. Replaces Day.js's `duration` addon. It installs the [`locales`](/reference/addons/locales/) addon too. It doesn't install [`setters`](/reference/addons/setters/): to call `date.set()` or `date.month(3)`, install it, `base.with(duration, setters)`. Without it, in JavaScript without types, `date.month(3)` ignores the argument and returns the month.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -53,6 +53,19 @@ Adds a duration to an instance: the years and months together, then the weeks an
 
 A length of time. It never changes: `add` and `subtract` return a new one. A week is 7 days, a month 365 / 12 days and a year 365 days, as in Day.js.
 
+### `isValid()`
+
+```ts nocheck
+isValid(): boolean
+```
+
+Input a duration can't read is an invalid duration, not a zero one: text that isn't ISO 8601, an object with a key that isn't a unit, a `NaN` or infinite number. An invalid duration has `NaN` parts and totals, `"Invalid Duration"` as its `toISOString()` and `format()`, `null` as its `toJSON()` and `toTemporal()`, and adding it to a date gives an invalid date.
+
+```ts
+yuga.duration("x").isValid(); // false
+yuga.duration("x").toISOString(); // "Invalid Duration"
+```
+
 ### Parts
 
 ```ts nocheck
@@ -86,9 +99,9 @@ A new duration with a value added or subtracted, balanced like a number.
 ```ts nocheck
 format(template?: string): string
 toISOString(): string
-toJSON(): string
+toJSON(): string | null
 humanize(withSuffix?: boolean | HumanizeOptions): string
-toTemporal(): Temporal.Duration
+toTemporal(): Temporal.Duration | null
 ```
 
 ```ts
@@ -145,11 +158,11 @@ A threshold's unit (`d`) can be spelled any way, `"days"`, `"d"` or `"w"`, as in
 
 ```ts nocheck
 locale(): string
-locale(preset: string | Locale): Duration
+locale(preset: string): Duration
 clone(): Duration
 ```
 
-The duration's locale, the one `humanize` uses: the global locale when it was created.
+The duration's locale, the one `humanize` uses: the factory's locale when it was created.
 
 ## Differences from Day.js
 

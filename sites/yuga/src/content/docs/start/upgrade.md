@@ -1,11 +1,100 @@
 ---
 title: Upgrade to 0.5.0
-description: From 0.4.0 to 0.5.0, where core is only the engine. Which addon each moved method needs, strings, configs and types.
+description: "Every breaking change from 0.4.0 to 0.5.0: imports and addons, factories, locales, strings, durations, recurrence rules and types."
 ---
 
 In 0.5.0 core is only the engine: time zones and offsets, the fields, parsing ISO 8601 strings and numbers, units, `add` and `subtract`, the getters, `with`, `$`, `valueOf`, `toDate`, `toISOString`, `toJSON`, `toString`, `isValid`, `toTemporal`, the `utcOffset()` getter and `yuga.unix(seconds)`. Everything else Day.js's core has is an [addon](/start/addons/) you install with `yuga.with(...)`. Core is about 6 kB of brotli instead of about 9 kB.
 
 The old behavior is removed with no aliases. Without an addon its members are missing from that factory's types, so TypeScript shows what to install, and at run time they are absent.
+
+## Imports and addons
+
+Extensions and plugins are one kind of import, addons. The old paths are removed.
+
+| 0.4.0 | 0.5.0 |
+| --- | --- |
+| `yugajs/extension/<name>`, `yugajs/plugin/<name>` | `yugajs/addons/<name>`, or named exports of `yugajs/addons` |
+| `yuga.extend(isToday)`, `yuga.plug(minMax)`, which change `yuga` | `const yuga = base.with(isToday, minMax)`, a new factory |
+| `yuga.extend(relativeTime, { rounding: Math.floor })` | `base.with([relativeTime, { rounding: Math.floor }])` |
+| `arraySupport`, `bigIntSupport`, `objectSupport`, `plainDateSupport` | [`inputs`](/reference/addons/inputs/) |
+| `subscribable` | [`observable`](/reference/addons/observable/) |
+| `pluralGetSet` (`minutes()`, `years(2020)`) | Removed: `minute()`, `year(2020)` |
+| `localeDataExtension` | `localeData` |
+| `shift` | [`periods`](/reference/addons/periods/), see [Periods](#periods) |
+| `templateFor`, `intlNameOf`, `rtfOf`, `unitWords`, `relativeWords`, `weekYear` | Not public any more |
+| `defineExtension`, `definePlugin` | `defineAddon((config, Class, factory) => {})`: a plugin's `Class` and `factory` swap places |
+
+## Factories are immutable
+
+Nothing changes a factory after it's made. A call that set something returns a new factory, so keep the result and export it.
+
+| 0.4.0 | 0.5.0 |
+| --- | --- |
+| `yuga.locale("fr")` | `const french = yuga.locale("fr")` |
+| `yuga.tz.setDefault("Asia/Tokyo")` | `const tokyo = yuga.tz.default("Asia/Tokyo")` |
+| `yuga.chronology("persian")` | `const persian = yuga.chronology("persian")` |
+| `yuga.locale(name, object)`, `yuga.locale(object)` | `yuga.define({ locales: { [name]: object } })`, then `yuga.locale(name)` |
+| `date.locale(name, object)`, `date.locale(object)`, `{ locale: object }` | `yuga.define(...)`, then `date.locale(name)` or `{ locale: name }` |
+| Writing to `yuga.locales` or `yuga.Ls` | They are read-only: `yuga.define` |
+
+`yuga.define` is global, for every factory. [Locale packs](/guides/locales/#locale-packs) are new and optional: `yuga.locale(fr)` gives a factory whose French text is the same in every browser.
+
+## Recurrence rules
+
+The RRULE text is unchanged. The names in code are written out, and an old name is an unknown option, ignored, except `freq`, without which the rule is invalid.
+
+| 0.4.0 | 0.5.0 |
+| --- | --- |
+| `freq` | `frequency` |
+| `bySetPos`, `byWeekNo` | `byPosition`, `byWeekNumber` |
+| `maxIterations`, `maxCandidates`, `maxOccurrences` | `maximumIterations`, `maximumCandidates`, `maximumOccurrences` |
+| `except` | `exclude` |
+| `"MO"` to `"SU"` in `byDay` and `weekStart` | `"monday"` to `"sunday"` |
+| `"2MO"`, `"-1FR"`, `{ weekday: 1, n: 2 }` | `{ weekday: "monday", nth: 2 }`, `{ weekday: "friday", nth: -1 }` |
+| `rule.includes(date)` | `rule.contains(date)`, and `contains(date, "day")` |
+| `rule.occurrences(from)` | `rule.iterate(from)` |
+
+```ts nocheck
+// 0.4.0
+yuga.recurrence({ freq: "monthly", byDay: "-1FR", except: ["2024-02-23 09:00"] }, "2024-01-01 09:00");
+
+// 0.5.0
+yuga.recurrence(
+  { frequency: "monthly", byDay: { weekday: "friday", nth: -1 }, exclude: ["2024-02-23 09:00"] },
+  "2024-01-01 09:00"
+);
+```
+
+- A string in `dates`, `exclude` and `until` is read in the rule's time zone, not the system's.
+- An all-day rule without a `duration` lasts one calendar day, in `contains`, `intervals` and `conflicts`. It was an instant at midnight.
+- The default limits of a Gregorian rule are higher, see [Limits](/reference/addons/recurrence/#limits).
+
+## Periods
+
+The `shift` plugin is the `periods` addon. It moves no date, it sets where years, months, weeks and days start.
+
+| 0.4.0 | 0.5.0 |
+| --- | --- |
+| `yuga.shifted(date, { year: "04-06" })` | `yuga.periods(date, { year: "04-06" })` |
+| `instance.unshift()` | `instance.withoutPeriods()` |
+| `yuga.Shifts` | `yuga.Periods` |
+
+## Durations
+
+| 0.4.0 | 0.5.0 |
+| --- | --- |
+| `yuga.duration("x")` or an unknown unit key is `P0D` | An invalid duration: `isValid()` is `false` |
+| `toJSON()` of an invalid duration is `"P0D"` | `null`, and `toISOString()` is `"Invalid Duration"` |
+| `duration` installs the setters | It doesn't, and neither do `durationFormat`, `interval` and `preciseDiff` |
+
+To keep calling `date.set()`, `date.month(3)` or `date.utcOffset(60)`, add [`setters`](/reference/addons/setters/): `base.with(duration, setters)`. In JavaScript without types nothing fails without it: `date.month(3)` ignores the argument and returns the month.
+
+## Other changes
+
+- `prevBusinessDay()` is `previousBusinessDay()`.
+- The system time zone is read once, on first use. Changing `process.env.TZ` at run time isn't supported: set it before the process starts, or use `.tz(zone)`.
+- `"islamic"` and `"islamic-rgsa"` are not chronology ids. No engine's `Temporal` reads them.
+- `yuga.augment` takes an object, `augment({ key: fn }, { quiet: true })`, see [`augment`](#augment).
 
 ## Which addon each method needs
 
@@ -61,7 +150,7 @@ export const yuga = base.with(
 );
 ```
 
-- Addons list the addons they use as dependencies, and `with` installs those first with their default config. `weeks` installs `format` and `setters`, `interval` installs `duration`, `diff`, `bounds`, `format` and `setters`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use.
+- Addons list the addons they use as dependencies, and `with` installs those first with their default config. `weeks` installs `format` and `setters`, `interval` installs `duration`, `diff`, `bounds` and `format`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use.
 - An addon of your own that calls `format` or `isBefore` lists the addon it needs, see [Write an addon](/guides/write-an-addon/#dependencies).
 - `format` installs `locales`, so a locale switched by a tag needs nothing more.
 
@@ -106,7 +195,7 @@ Several addons with configs go in one call, and an explicit config wins in any o
 
 ## `yuga.$`
 
-- `localeOf`, `format` and `formatToken` are set by the `locales` and `format` addons, so they are on the factories that have them. `intlName`, `lazy` and `resolveLocale` are no longer public: they are internal to `locales`. `intlNameOf` stays in `yugajs/helpers`.
+- `localeOf`, `format` and `formatToken` are set by the `locales` and `format` addons, so they are on the factories that have them. `intlName`, `lazy` and `resolveLocale` are no longer public: they are internal to `locales`.
 - `yuga.$` stays the holder of the hooks for addon authors, and it is not for app code.
 - `yuga.$.previous(name)` is public, for addons that wrap a method, see [Write an addon](/guides/write-an-addon/#wrapping-a-method-of-core).
 - `$` gains `rfc` and `localeName` (the hooks of `rfc2822` and `locales`, for addons) and `valueOfAdd`.
@@ -129,4 +218,4 @@ The readable `console.log` and `util.inspect` output of instances, durations, in
 
 ## `augment`
 
-`augment` is an addon now, and it changes every method, including those addons install, on every factory made after it was installed. Install it first, with `with(augment)`, before other factories are made: in development a warning says when some were made before it. An augmenter gets the real class. `{ warn: false }` turns off the first call's warning. See [Patch yuga with augment](/guides/augment/).
+`augment` is an addon now, and it changes every method, including those addons install, on every factory made after it was installed. Install it first, with `with(augment)`, before other factories are made: in development a warning says when some were made before it. An augmenter gets the real class. It takes an object of functions by key, and `quiet` replaces the `warn` option. See [Patch yuga with augment](/guides/augment/).

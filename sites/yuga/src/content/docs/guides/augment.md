@@ -14,15 +14,17 @@ import { augment } from "yugajs/addons";
 const yuga = base.with(augment);
 ```
 
-Each function gets the class of core and the root factory, then the class and a copy of the factory of every factory made since `augment` was installed:
+`augment` takes an object of functions, each under a key that names the patch. A key is applied once: the same function again is skipped silently, a different one is skipped with a warning. Each function gets the class of core and the root factory, then the class and a copy of the factory of every factory made since `augment` was installed:
 
 ```ts
-yuga.augment((Class) => {
-  const { toISOString } = Class.prototype;
+yuga.augment({
+  "iso-offset": (Class) => {
+    const { toISOString } = Class.prototype;
 
-  Class.prototype.toISOString = function (keepOffset) {
-    return toISOString.call(this, keepOffset).replace("Z", "+00:00");
-  };
+    Class.prototype.toISOString = function (keepOffset) {
+      return toISOString.call(this, keepOffset).replace("Z", "+00:00");
+    };
+  },
 });
 
 yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
@@ -36,21 +38,21 @@ yuga("2024-05-15T10:00:00Z").toISOString(); // "2024-05-15T10:00:00.000+00:00"
 - **Members of the root factory reach all of them.** A factory made by `with` falls back to the root factory, so `root.patchedAnswer = ...` is there on `yuga.with(inputs)` as well. A member a factory has of its own wins.
 - **Statics on a factory's class and what a function does after an `await` aren't applied** to the factories. Keep a function synchronous. A factory a function creates (`f.with(...)`) doesn't get that function.
 - **Addons are not for `augment`.** Passing one is a type error and does nothing at run time. Install it with `with`.
-- **Several functions** run in order: `yuga.augment(first, second, { warn: false })`.
+- **Several functions** go in one object and run in key order.
 
 ## Wrapping what an addon wrapped
 
-An addon that wraps a method reads the original through `yuga.$.previous(name)`, which gives a holder `{ f }` of the method the class had before the addon. `augment` fills the holders of core's methods before it changes them, so a patched `add` is what `shift`, `chronology` or `duration` call too. Your own addon does the same, see [Wrapping a method](/guides/write-an-addon/#wrapping-a-method-of-core).
+An addon that wraps a method reads the original through `yuga.$.previous(name)`, which gives a holder `{ f }` of the method the class had before the addon. `augment` fills the holders of core's methods before it changes them, so a patched `add` is what `periods`, `chronology` or `duration` call too. Your own addon does the same, see [Wrapping a method](/guides/write-an-addon/#wrapping-a-method-of-core).
 
 ## The warnings
 
-In development (`process.env.NODE_ENV` isn't `"production"`) the first call logs one warning, that `augment` changes every factory. A call with `{ warn: false }` as the last argument doesn't log it:
+In development (`process.env.NODE_ENV` isn't `"production"`) each key logs one warning when it's applied, naming the key. `{ quiet: true }` silences every key of the call, and `{ quiet: ["iso-offset"] }` the keys listed:
 
 ```ts
-yuga.augment(() => {}, { warn: false });
+yuga.augment({ "my-patch": () => {} }, { quiet: true });
 ```
 
-The first call also logs a second warning when factories made before `augment` was installed exist, since it doesn't reach them (it says how many). Install `augment` before you build other factories, and the warning never shows. `{ warn: false }` turns it off too.
+A second warning says when factories made before `augment` was installed exist, since it doesn't reach them (it says how many). Install `augment` before you build other factories, and it never shows. `quiet` turns it off too. The warning of a key applied again with a different function always shows.
 
 In production there is no warning.
 
@@ -75,13 +77,15 @@ declare module "yugajs" {
 }
 
 yuga.augment(
-  (Class, root) => {
-    Class.prototype.isPatchedWeekend = function () {
-      return this.day() % 6 === 0;
-    };
-    root.patchedAnswer = () => 42;
+  {
+    weekend: (Class, root) => {
+      Class.prototype.isPatchedWeekend = function () {
+        return this.day() % 6 === 0;
+      };
+      root.patchedAnswer = () => 42;
+    },
   },
-  { warn: false }
+  { quiet: true }
 );
 
 yuga("2024-05-18").isPatchedWeekend(); // true

@@ -57,7 +57,7 @@ The [`is-dst`](/reference/addons/is-dst/) addon checks if an instance is in dayl
 
 ## The default time zone
 
-`yuga.tz.setDefault(zone)` is the time zone of every new instance that doesn't name one. `yuga.tz.guess()` is the system's time zone.
+`yuga.tz.default(zone)` returns a new factory whose new instances are in `zone` when they don't name one. Factories are immutable, so export the one your app uses. `yuga.tz.guess()` is the system's time zone.
 
 ## The system time zone is read once
 

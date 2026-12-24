@@ -44,4 +44,4 @@ The `Temporal.Instant` of the moment, `null` when invalid. On an instance narrow
 toPlainDate(): Temporal.PlainDate | null
 ```
 
-The `Temporal.PlainDate` of the date in the instance's time zone, `null` when invalid. It is the date of the real moment, also for an instance in another calendar ([`chronology`](/reference/addons/chronology/)) and a shifted one ([`shift`](/reference/addons/shift/)). See [Temporal](/guides/temporal/).
+The `Temporal.PlainDate` of the date in the instance's time zone, `null` when invalid. It is the date of the real moment, also for an instance in another calendar ([`chronology`](/reference/addons/chronology/)) and one with other periods ([`periods`](/reference/addons/periods/)). See [Temporal](/guides/temporal/).

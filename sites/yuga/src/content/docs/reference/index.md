@@ -27,7 +27,7 @@ Everything else is an [addon](/start/addons/): it adds to instances and to `yuga
 ```ts nocheck
 yuga(parsable?: Parsable): Yuga
 yuga(parsable: Parsable, options: Options): Yuga
-yuga(parsable: Parsable, format: string | string[], locale?: string | Locale, strict?: boolean): Yuga
+yuga(parsable: Parsable, format: string | string[], locale?: string, strict?: boolean): Yuga
 yuga(parsable: Parsable, format: string | string[], strict: boolean): Yuga
 yuga(factory: Factory<Ids2>): Factory<Ids | Ids2>
 ```
@@ -47,7 +47,7 @@ The forms with a format need the [`custom-parse-format`](/reference/addons/custo
 ### `yuga.utc()`
 
 ```ts nocheck
-yuga.utc(parsable?: Parsable, format?: string | string[], locale?: string | Locale | boolean, strict?: boolean): Yuga
+yuga.utc(parsable?: Parsable, format?: string | string[], locale?: string | boolean, strict?: boolean): Yuga
 ```
 
 Creates an instance in UTC: `yuga(parsable, { utc: true })`. Day.js's `dayjs.utc`.
@@ -58,15 +58,19 @@ Creates an instance in UTC: `yuga(parsable, { utc: true })`. Day.js's `dayjs.utc
 yuga.tz(parsable: Parsable, zone?: string): Yuga
 yuga.tz(parsable: Parsable, format: string, zone: string): Yuga
 yuga.tz.guess(): string
-yuga.tz.setDefault(zone?: string): void
+yuga.tz.default(): string | null
+yuga.tz.default(zone: string | null): Factory
 ```
 
-Creates an instance in a time zone, Day.js's `dayjs.tz`. Wall-clock values, such as strings without an offset or plain Temporal values, are read in the zone. Moments, such as numbers, dates, instants or strings with an offset, keep their moment. An unknown zone gives an invalid instance, and `setDefault` ignores it.
+Creates an instance in a time zone, Day.js's `dayjs.tz`. Wall-clock values, such as strings without an offset or plain Temporal values, are read in the zone. Moments, such as numbers, dates, instants or strings with an offset, keep their moment. An unknown zone gives an invalid instance.
 
-`guess()` is the system's time zone. `setDefault(zone)` sets the time zone of new instances that don't set one, and `setDefault()` goes back to the system's.
+`guess()` is the system's time zone. `default(zone)` returns a new factory whose new instances are in `zone` when they don't set one, and leaves this factory as it is. `default(null)` is the system's, an unknown zone returns the same factory, and `default()` returns the factory's zone or `null`.
 
 ```ts
 yuga.tz("2024-05-15 10:20", "Asia/Tokyo").toISOString(); // "2024-05-15T01:20:00.000Z"
+
+const tokyo = yuga.tz.default("Asia/Tokyo");
+tokyo("2024-05-15").format("Z"); // "+09:00"
 ```
 
 ### `yuga.unix()`
@@ -93,13 +97,21 @@ The second argument of `yuga(parsable, options)`.
 | --- | --- | --- |
 | `utc` | `boolean` | Use UTC instead of the system's time zone. A parsable with a time zone of its own (an instance, a `Temporal.ZonedDateTime`) keeps it. |
 | `zone` | `string` | The time zone: an IANA name, or an offset such as `"+05:30"`. It wins over `utc` and the parsable's time zone. Wall-clock values are read in it. |
-| `locale` | `string \| Locale` | The instance's locale, by name or as an object to register. The global locale by default, or the parsed instance's. Needs [`locales`](/reference/addons/locales/). |
+| `locale` | `string` | The instance's locale, by name. The factory's locale by default, or the parsed instance's. Needs [`locales`](/reference/addons/locales/). |
 | `format` | `string \| string[]` | The format of a string, or a list where the first that parses wins. Needs `custom-parse-format`. |
 | `strict` | `boolean` | A string that doesn't format back to itself is invalid. |
 
 ## Locales
 
 Locales are the [`locales`](/reference/addons/locales/) addon (`format` installs it): `yuga.locale()`, `yuga.locales`, `yuga.Ls`, `yuga.en` and `instance.locale()`. Without it every instance is English, weeks start on Sunday, and none of these exist. See [Locales](/guides/locales/).
+
+## `yuga.define()`
+
+```ts nocheck
+yuga.define(definitions: { locales?: Record<string, Locale | Partial<Locale>>; calendars?: Record<string, CustomChronology> }): null
+```
+
+Registers global data, for every factory: the one way to add a [locale](/guides/locales/#your-own-locale) or a [calendar](/reference/addons/custom-chronology/) of your own. A key whose addon the factory lacks is ignored. Define names before you first use the language with a [locale pack](/guides/locales/#locale-packs) ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
 
 ## Addons
 
@@ -110,7 +122,7 @@ yuga.with(...entries: (Addon<undefined, Added> | WithEntry<Config, Added> | Fact
 type WithEntry<Config, Added> = [addon: Addon<Config, Added>, config: Config]
 ```
 
-Returns a new factory with the [addons](/start/addons/) installed, and leaves the one it was called on as it is. Calls chain: `yuga.with(a, b).with(c)`. The new factory has its own methods, hooks, settings and format tokens, each a copy of its parent's.
+Returns a new factory with the [addons](/start/addons/) installed, and leaves the one it was called on as it is. Calls chain: `yuga.with(a, b).with(c)`. Factories are immutable, so the call is cached: `base.with(a)` is the same factory every time. A tuple with a config, or a factory, makes a new one. The new factory has its own methods, hooks, settings and format tokens, each a copy of its parent's.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -127,7 +139,7 @@ configured("2024-05-15").isoWeek(); // 20, `weeks` is an addon
 - An addon that is installed already with the same config object (`===`) returns the factory itself. A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, or none (`f.with(a)` on a factory that has `a` with a config), the new factory has the new config and the parent keeps its own.
 - The addons an addon depends on (`dependencies`) are installed first, with their default config. One that's installed already is never installed again, so its config stays.
 - In types, an instance, duration, interval or rule from a factory with fewer addons isn't assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps`, `union`, `conflicts`, `add` and the like) takes one from any factory.
-- Settings (the current locale, the default time zone) are copied from the parent when the new factory is made, then independent. Time zone data and the registered locales (`yuga.locale(name, object)`, `updateLocale`) are shared by every factory.
+- Settings (the current locale, the default time zone) are copied from the parent when the new factory is made, then independent. Time zone data and the registered locales (`yuga.define`, `updateLocale`) are shared by every factory.
 - An instance of any factory works in the others at run time (`isSame`, `diff`, `isYuga`), and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into `yuga`.
 - Something that isn't an addon is skipped. An addon that throws when it installs is not swallowed: the error reaches the caller of `with`, and the factory `with` was called on is left as it was.
 
@@ -145,10 +157,10 @@ For addons that wrap a method. It gives a holder, `{ f }`, of the method this fa
 ### `yuga.augment()`
 
 ```ts nocheck
-yuga.augment(...fns: ((Class: YugaClass, factory: Factory) => void)[], options?: { warn?: boolean }): void
+yuga.augment(fns: Record<string, (Class: YugaClass, factory: Factory) => void>, options?: { quiet?: boolean | string[] }): void
 ```
 
-From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. The first call logs a warning in development unless `options.warn` is `false`, and one more when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
+From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
 
 ### `defineAddon()`
 
@@ -163,9 +175,9 @@ defineAddon<Config, Id extends string = never>(
 
 Makes an addon, for `with`. It returns the function you pass as it is (with `dependencies` on it), and the call types its arguments. An addon gets its config, the factory's instance class and the factory, and runs once for each factory it is installed in. The class has `prototype` and `create(epoch, zone, locale?, chronology?)`, which makes an instance without parsing. `Addon<undefined>` takes no config. `Id` is the addon's id (and those of the addons it needs), the key of its entry in `yuga.AddonKinds`, which types what it adds to each factory that has it. See [Write an addon](/guides/write-an-addon/).
 
-### `yugajs/addons` and `yugajs/helpers`
+### `yugajs/addons`
 
-Every built-in addon is a named export of `yugajs/addons`, and of its own entry, `yugajs/addons/<name>`, for code that isn't bundled. The helpers addons share (`templateFor`, `intlNameOf`, `rtfOf`, `unitWords`, `relativeWords`, `weekYear`) are public in `yugajs/helpers`, for addons of your own.
+Every built-in addon is a named export of `yugajs/addons`, and of its own entry, `yugajs/addons/<name>`, for code that isn't bundled.
 
 ## Get and set
 
@@ -325,6 +337,6 @@ A locale object, the shape of Day.js's.
 | `ordinal` | `(number, token?) => string \| number` | The ordinal of a number, `"1st"`. |
 | `invalidDate` | `string` | Optional, `"Invalid Date"` by default. |
 
-`yuga.locale(locale)` (the `locales` addon) takes a `yuga.LocaleInput`: a `Locale` whose literal `weekStart` out of 0 to 6, or `yearStart` out of 1 to 7, is a type error. A variable of type `number` still type-checks.
+`yuga.define({ locales })` takes a `yuga.LocaleInput` or a partial one: a `Locale` whose literal `weekStart` out of 0 to 6, or `yearStart` out of 1 to 7, is a type error. A variable of type `number` still type-checks.
 
 Addons read more fields: `formats` ([`localized-format`](/reference/addons/localized-format/)), `relativeTime` ([`relative-time`](/reference/addons/relative-time/)), `calendar` ([`calendar`](/reference/addons/calendar/)), `preparse` and `postformat` ([`pre-parse-post-format`](/reference/addons/pre-parse-post-format/)), and `businessDays` ([`business-days`](/reference/addons/business-days/)).

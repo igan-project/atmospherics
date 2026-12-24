@@ -25,7 +25,7 @@ yuga.parseZone("Mon, 01 Jan 2024 10:00:00 EST").format(); // "2024-01-01T10:00:0
 ### `yuga.parseZone()`
 
 ```ts nocheck
-yuga.parseZone(parsable?: Parsable, format?: string | string[], locale?: string | Locale | boolean, strict?: boolean): Yuga
+yuga.parseZone(parsable?: Parsable, format?: string | string[], locale?: string | boolean, strict?: boolean): Yuga
 ```
 
 Creates an instance at the offset written in a string, with the same arguments as `yuga.utc`. The instance is in a fixed offset time zone, `"+05:00"`, the same as `utcOffset(300)`. `Z`, `+00:00` and strings without an offset are in UTC, with the wall clock as written.

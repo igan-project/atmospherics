@@ -43,7 +43,7 @@
     "reference/plugins/parse-format": "reference/addons/parse-format",
     "reference/plugins/parse-zone": "reference/addons/parse-zone",
     "reference/plugins/recurrence": "reference/addons/recurrence",
-    "reference/plugins/shift": "reference/addons/shift",
+    "reference/plugins/shift": "reference/addons/periods",
     "start/extensions": "start/addons"
   }
 }

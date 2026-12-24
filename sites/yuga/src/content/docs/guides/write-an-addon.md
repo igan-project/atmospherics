@@ -185,7 +185,7 @@ export const isoToString = defineAddon<undefined>((_, Class, { $ }) => {
   const toString = $.previous("toString");
 
   Class.prototype.toString = function (this: yuga.Yuga): string {
-    return this.isValid() ? this.toISOString() : toString.f.call(this);
+    return this.isValid() ? this.toISOString() : toString.f!.call(this);
   };
 });
 ```
@@ -212,7 +212,7 @@ export const sameWeek = defineAddon<undefined, "sameWeek" | "bounds">((_, Class)
 }, [bounds]);
 ```
 
-Core is only the engine, so an addon that uses a method of another addon (`format`, `bounds`, `diff`, `setters`, `locales`) lists it, and its ids include that addon's ids. Import another addon only to depend on it. What addons share lives in `yugajs/helpers`: `templateFor` (the template of a localized format token), `weekYear`, and the `Intl` helpers `intlNameOf`, `rtfOf`, `unitWords` and `relativeWords`.
+Core is only the engine, so an addon that uses a method of another addon (`format`, `bounds`, `diff`, `setters`, `locales`) lists it, and its ids include that addon's ids. Import another addon only to depend on it. The code addons share is internal.
 
 ## Rules of thumb
 
