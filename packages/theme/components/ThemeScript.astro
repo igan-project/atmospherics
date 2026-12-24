@@ -1,0 +1,59 @@
+---
+/*
+ * Goes in the `<head>`: applies the saved theme before the first paint, and defines `<theme-switch>`
+ * (ThemeSwitch.astro). The pick is Starlight's: localStorage `starlight-theme`, `light` or `dark`;
+ * without one the system's. Docs sites use it as Starlight's `ThemeProvider` override.
+ */
+---
+
+<script is:inline>
+  (() => {
+    if (customElements.get("theme-switch")) return;
+
+    const key = "starlight-theme";
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    // NOTE: Kept here too, for a browser that refuses localStorage.
+    let picked;
+    const now = () => {
+      try {
+        picked = localStorage.getItem(key);
+      } catch {}
+      return picked === "light" || picked === "dark" ? picked : system.matches ? "dark" : "light";
+    };
+    const put = () => {
+      const theme = now();
+      document.documentElement.dataset.theme = theme;
+      for (const button of document.querySelectorAll("theme-switch button")) {
+        button.setAttribute("aria-pressed", String(theme === "dark"));
+      }
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        meta.content = theme === "dark" ? "#141214" : "#f7f6f3";
+      }
+    };
+
+    put();
+    system.addEventListener("change", put);
+    document.addEventListener("DOMContentLoaded", put);
+    // NOTE: Astro's router gives the root element the next page's attributes.
+    document.addEventListener("astro:after-swap", put);
+    addEventListener("storage", put);
+    addEventListener("pageshow", put);
+
+    customElements.define(
+      "theme-switch",
+      class extends HTMLElement {
+        connectedCallback() {
+          this.onclick = (event) => {
+            if (!event.target.closest("button")) return;
+            picked = now() === "dark" ? "light" : "dark";
+            try {
+              localStorage.setItem(key, picked);
+            } catch {}
+            put();
+          };
+          put();
+        }
+      }
+    );
+  })();
+</script>
