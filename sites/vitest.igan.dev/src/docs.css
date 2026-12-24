@@ -1,0 +1,106 @@
+/*
+ * vitest.igan.dev's fixes to the theme's docs look (@igan/theme/starlight.css), for its long titles and
+ * name and for text at 200%. They're meant to move into the theme.
+ */
+
+/*
+ * The title is sized by the room it has, so it wraps between words: beside the contents column the
+ * block is far narrower than the screen. Container units (cqi) follow that room.
+ */
+:root .title-block {
+  --title: clamp(2rem, 1rem + 3.2vw, 3.75rem);
+  container-type: inline-size;
+}
+
+:root .title-block h1 {
+  font-size: min(var(--title), 11cqi);
+}
+
+/* A package's path as a title (PageTitle.astro lets it break after each "/"). */
+:root .title-block:has(h1 wbr) h1 {
+  font-size: min(var(--title), 8cqi);
+}
+
+@media (min-width: 72rem) {
+  /* In a narrower block the tool is smaller, and the title keeps clear of it. */
+  @container (max-width: 48rem) {
+    :root .title-block::after {
+      --tool-width: 19rem;
+      --tool-right: -4rem;
+    }
+
+    :root .title-block h1 {
+      max-width: calc(100% - 12.5rem + var(--docs-pad));
+      font-size: min(var(--title), calc((100cqi - 12.5rem) * 0.13));
+    }
+
+    :root .title-block .title-lead {
+      max-width: calc(100% - 12.5rem);
+    }
+  }
+
+  /* A path needs the whole width there, and so does any title once large text leaves no room. */
+  @container (max-width: 52rem) {
+    :root .title-block:has(h1 wbr)::after {
+      content: none;
+    }
+
+    :root .title-block:has(h1 wbr) h1 {
+      max-width: calc(100% + var(--docs-pad));
+      font-size: min(var(--title), 8cqi);
+    }
+
+    :root .title-block:has(h1 wbr) .title-lead {
+      max-width: 40rem;
+    }
+  }
+
+  @container (max-width: 30rem) {
+    :root .title-block::after {
+      content: none;
+    }
+
+    :root .title-block h1 {
+      max-width: calc(100% + var(--docs-pad));
+      font-size: min(var(--title), 11cqi);
+    }
+
+    :root .title-block .title-lead {
+      max-width: 40rem;
+    }
+  }
+}
+
+/* With large text on a phone, section headings stop growing before their words break. */
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font-size: min(var(--t-h2), 13cqi);
+}
+
+@media (max-width: 49.99rem) {
+  .sl-markdown-content h2:not(:where(.not-content *)) {
+    font-size: min(1.5rem, 13cqi);
+  }
+}
+
+/*
+ * With large text on a narrow screen the search and the menu need the header: the mark stands alone and
+ * the name is still read out. rem in a container query follows the text's size, in a media query not.
+ */
+header.header > .header {
+  container-type: inline-size;
+}
+
+@container (max-width: 12rem) {
+  header .title-wrapper .site-title .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  header.header > .header > .title-wrapper ~ * {
+    margin-left: auto;
+  }
+}

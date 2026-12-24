@@ -9,3 +9,16 @@ import Preload from "@igan/theme/components/Preload.astro";
 <Default><slot /></Default>
 <Preload />
 <Prefetch />
+
+<script>
+  // NOTE: A table that scrolls sideways can be reached and scrolled with the keyboard. Expressive Code
+  // does the same for its code blocks.
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.setAttribute("tabindex", "0");
+      else target.removeAttribute("tabindex");
+    }
+  });
+
+  for (const table of document.querySelectorAll(".sl-markdown-content table")) observer.observe(table);
+</script>
