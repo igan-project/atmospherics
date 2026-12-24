@@ -174,6 +174,11 @@ const letters = [..."960"].map((glyph, index) => ({
     min-width: 0;
   }
 
+  /* NOTE: With large text on a phone the heading stops growing before its words break. */
+  .intro h1 {
+    font-size: min(var(--t-loud-1), 10.5vw);
+  }
+
   .measure {
     font-variant-numeric: tabular-nums;
   }
@@ -215,6 +220,30 @@ const letters = [..."960"].map((glyph, index) => ({
 
     .go :global(code) {
       font-size: 0.8125rem;
+    }
+
+    .go > :global(.igan-install) {
+      container-type: inline-size;
+    }
+
+    /* NOTE: With large text the command wraps and Copy goes under it, so it can be read whole. */
+    @container (max-width: 14rem) {
+      .go :global(.box) {
+        flex-direction: column;
+      }
+
+      .go :global(code) {
+        padding: 0.5rem;
+        line-height: 1.5;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .go :global(.box .copy) {
+        min-height: 2.75rem;
+        border-top: 2px solid var(--ink);
+        border-left: 0;
+      }
     }
   }
 

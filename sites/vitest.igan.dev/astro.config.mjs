@@ -51,12 +51,13 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
       ],
       editLink: { baseUrl: "https://github.com/igan-project/atmospherics/edit/main/sites/vitest.igan.dev/" },
-      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/green.css"],
-      // NOTE: The same overrides as yuga.igan.dev.
+      customCss: ["@igan/theme/starlight.css", "@igan/theme/voices/green.css", "./src/docs.css"],
+      // NOTE: The same overrides as yuga.igan.dev, and two of this site's: PageTitle and Footer.
       components: {
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
         ThemeSelect: "@igan/theme/components/starlight/ThemeSelect.astro",
-        PageTitle: "@igan/theme/components/starlight/PageTitle.astro",
+        PageTitle: "./src/components/PageTitle.astro",
+        Footer: "./src/components/Footer.astro",
         SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",

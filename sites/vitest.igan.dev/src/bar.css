@@ -1,19 +1,33 @@
-/* NOTE: "vitest-report" is a long name for the theme's bar on a phone (see Bar.astro). */
+/* NOTE: "vitest-report" is a long name for the theme's bar on a phone (see Bar.astro). The classes are
+   doubled to win over its scoped rules. */
 @media (max-width: 30rem) {
-  .igan-bar .brand { font-size: 1.0625rem; }
+  .igan-bar.igan-bar .brand { font-size: 1.0625rem; }
 }
 
 @media (max-width: 22rem) {
-  .igan-bar, .igan-bar nav { gap: 0.75rem; }
-  .igan-bar .brand { font-size: 1rem; }
+  .igan-bar.igan-bar, .igan-bar.igan-bar nav { column-gap: 0.625rem; }
+  .igan-bar.igan-bar .brand { font-size: 1rem; gap: 0.5rem; }
 }
 
-/* With large text on a narrow screen the mark stands alone; the name is still read out. */
-@media (max-width: 18rem) {
-  .igan-bar .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/*
+ * NOTE: With large text on a narrow screen the bar takes more lines instead of running over the page.
+ * The class is doubled to win over Bar.astro's scoped rules.
+ */
+.igan-bar.igan-bar {
+  flex-wrap: wrap;
+  row-gap: 0;
+  height: auto;
+  min-height: var(--bar);
+  padding-block: 0.25rem;
+  container-type: inline-size;
+  /* Under 14rem of screen (large text on a phone) the bar is tall, so it scrolls away with the page:
+     zero above that width, far off the top below it. */
+  top: clamp(-40rem, calc((100vw - 14rem) * 100), 0px);
 }
+.igan-bar.igan-bar nav { flex-wrap: wrap; }
+.igan-bar.igan-bar .brand { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
-/* With text at 200% the bar takes a second line instead of running off the screen. */
-.igan-bar { flex-wrap: wrap; height: auto; min-height: var(--bar); }
-.igan-bar nav { flex-wrap: wrap; }
-.igan-bar .brand { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+/* Where large text is what leaves so little room (rem here follows it), Docs stays. */
+@container (max-width: 12rem) {
+  .igan-bar.igan-bar nav a.wider { display: inline; }
+}
