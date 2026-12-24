@@ -165,7 +165,7 @@ const letters = [..."960"].map((glyph, index) => ({
   .intro {
     display: grid;
     /* The second column keeps room for the whole install command on a tablet. */
-    grid-template-columns: minmax(0, 7fr) minmax(min(25.5rem, 56%), 6fr);
+    grid-template-columns: minmax(min-content, 7fr) minmax(min(25.5rem, 56%), 6fr);
     gap: var(--s7);
     padding-block: var(--s7) var(--s8);
   }
@@ -176,7 +176,8 @@ const letters = [..."960"].map((glyph, index) => ({
 
   /* NOTE: With large text on a phone the heading stops growing before its words break. */
   .intro h1 {
-    font-size: min(var(--t-loud-1), 10.5vw);
+    font-size: min(var(--t-loud-1), 11vw);
+    overflow-wrap: break-word;
   }
 
   .measure {

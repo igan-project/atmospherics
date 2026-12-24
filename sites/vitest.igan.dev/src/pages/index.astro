@@ -439,33 +439,3 @@ npx vitest-report open</code></pre>
     }
   }
 </style>
-
-<style is:global>
-  /* NOTE: On a phone the letters at the foot are drawn taller than their box's own shape. */
-  @media (max-width: 47.99rem) {
-    .igan-foot .run svg { height: 40vw; }
-  }
-</style>
-
-<style is:global>
-  /*
-   * NOTE: The footer follows the theme. The theme's `paper` class keeps its light colours in a dark
-   * page, so each colour is taken from the page again.
-   */
-  .igan-foot.paper {
-    color-scheme: inherit;
-    --paper: inherit; --sheet: inherit; --well: inherit;
-    --ink: inherit; --ink-2: inherit; --ink-3: inherit;
-    --magenta: inherit; --magenta-text: inherit; --blue: inherit; --green: inherit;
-    --yellow-text: inherit; --pass: inherit; --fail: inherit;
-    --rule: inherit; --rule-strong: inherit; --strip: inherit; --on-strip: inherit;
-    --wm-shade: inherit; --focus: inherit;
-    --voice: inherit; --on-voice: inherit; --voice-text: inherit; --voice-line: inherit;
-  }
-
-  /* NOTE: The theme's twelve columns have gaps wider than the screen with large text on a phone. */
-  @media (max-width: 22rem) {
-    .igan-foot .columns { grid-template-columns: minmax(0, 1fr); }
-    .igan-foot .columns > * { grid-column: auto; min-width: 0; overflow-wrap: anywhere; }
-  }
-</style>

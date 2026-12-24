@@ -6,6 +6,8 @@
  */
 const { entry, hasSidebar } = Astro.locals.starlightRoute;
 const { title, description } = entry.data;
+// A package's path as a title breaks after a "/" before it breaks a word.
+const parts = title.split(/(?<=\/)/);
 ---
 
 {
@@ -13,7 +15,7 @@ const { title, description } = entry.data;
     <>
       <slot />
       <div class="title-block poster">
-        <h1 id="_top">{title}</h1>
+        <h1 id="_top">{parts.map((part, index) => <>{index > 0 && <wbr />}{part}</>)}</h1>
         {description && <p class="title-lead">{description}</p>}
       </div>
     </>

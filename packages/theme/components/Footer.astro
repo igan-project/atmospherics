@@ -36,7 +36,7 @@ const columns = [
 ];
 ---
 
-<footer class="igan-foot poster paper" role="contentinfo">
+<footer class="igan-foot poster" role="contentinfo">
   <div class="columns wrap">
     <div class="by">
       <a href="https://igan.dev"><Wordmark id="wm-foot" /></a>
@@ -45,7 +45,7 @@ const columns = [
     {
       columns.map(({ title, links }) => (
         <nav aria-label={title}>
-          <p class="title">{title}</p>
+          <h2 class="title">{title}</h2>
           <ul>
             {links.map(([label, href]) => (
               <li>
@@ -66,6 +66,7 @@ const columns = [
     color: var(--ink);
     font: 400 var(--t-body) / 1.6 var(--text);
     text-align: left;
+    container-type: inline-size;
   }
 
   .igan-foot:not(:has(.run)) {
@@ -74,8 +75,18 @@ const columns = [
 
   .columns {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--s5);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* With large text the eleven gaps keep their size, so they never outgrow the screen. */
+    gap: var(--s5) min(var(--s5), 24px);
+  }
+
+  .columns > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .by :global(svg) {
+    max-width: 100%;
   }
 
   .by {
@@ -105,8 +116,8 @@ const columns = [
   }
 
   .title {
-    margin-bottom: 0.35rem;
-    font-weight: 600;
+    margin: 0 0 0.35rem;
+    font: 600 var(--t-body) / 1.6 var(--text);
   }
 
   .igan-foot a {
@@ -153,6 +164,40 @@ const columns = [
   @media (max-width: 30rem) {
     nav {
       grid-column: span 6;
+    }
+  }
+
+  /* The name running off the page keeps its height on a phone. In px: it is not text. */
+  @media (max-width: 767.98px) {
+    .run :global(svg) {
+      height: 40vw;
+    }
+  }
+
+  /* A container query's `rem` follows the text's size in every browser, a media query's doesn't. */
+  @container (max-width: 47rem) {
+    .by {
+      grid-column: 1 / -1;
+    }
+
+    nav {
+      grid-column: span 4;
+    }
+  }
+
+  @container (max-width: 30rem) {
+    nav {
+      grid-column: span 6;
+    }
+  }
+
+  @container (max-width: 17rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .columns > * {
+      grid-column: auto;
     }
   }
 </style>
