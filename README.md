@@ -1,4 +1,4 @@
-<a href="https://igan.dev"><img src="brand/banners/igan.png" alt="igan: libraries for dates, times and the schedules built on them" width="100%"></a>
+<a href="https://igan.dev"><img src="brand/banners/atmospherics.png" alt="atmospherics: igan's brand, shared theme and sites, in one repository" width="100%"></a>
 
 <p align="center">
   <a href="https://igan.dev"><b>IGAN.DEV</b></a>
