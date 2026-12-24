@@ -123,10 +123,9 @@ export default defineConfig({
     ...renamed,
   },
   // NOTE: A page starts loading when the pointer rests on its link or it's focused (and when it's touched
-  // or pressed, see the theme's Prefetch.astro), and in browsers with speculation rules it's rendered
-  // ahead too, so a click shows it at once.
+  // or pressed, see the theme's Prefetch.astro), so a click shows it at once. Docs pages aren't rendered
+  // ahead: the router (the theme's ClientNav.astro) swaps their content and can't use a rendered page.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  experimental: { clientPrerender: true },
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [

@@ -1,0 +1,14 @@
+---
+// NOTE: Starlight's head, the display type fetched with the page (see the theme's Preload.astro), a
+// page loaded as soon as its link is touched or pressed (Prefetch.astro), and moving between docs
+// pages without loading them in full (ClientNav.astro).
+import Default from "@astrojs/starlight/components/Head.astro";
+import ClientNav from "@igan/theme/components/ClientNav.astro";
+import Prefetch from "@igan/theme/components/Prefetch.astro";
+import Preload from "@igan/theme/components/Preload.astro";
+---
+
+<Default><slot /></Default>
+<Preload />
+<Prefetch />
+<ClientNav />

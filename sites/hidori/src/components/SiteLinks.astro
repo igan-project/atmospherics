@@ -1,0 +1,14 @@
+---
+// NOTE: Replaces Starlight's social icons, as on the other igan sites (see
+// `@igan/theme/components/starlight/Links.astro`). The page the reader is on is marked.
+import Links from "@igan/theme/components/starlight/Links.astro";
+
+const path = Astro.url.pathname;
+const links = [
+  { label: "GLOSSARY", href: "/glossary/", current: path.startsWith("/glossary/") },
+  { label: "PLAN", href: "/plan/", current: path.startsWith("/plan/") },
+  { label: "PORA", href: "https://pora.igan.dev", wide: true },
+];
+---
+
+<Links label="hidori" links={links} />
