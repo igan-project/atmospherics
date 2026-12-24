@@ -11,6 +11,8 @@ The old behavior is removed with no aliases. Without an addon its members are mi
 
 Extensions and plugins are one kind of import, addons. The old paths are removed.
 
+<div class="ba">
+
 | 0.4.0 | 0.5.0 |
 | --- | --- |
 | `yugajs/extension/<name>`, `yugajs/plugin/<name>` | `yugajs/addons/<name>`, or named exports of `yugajs/addons` |
@@ -24,9 +26,13 @@ Extensions and plugins are one kind of import, addons. The old paths are removed
 | `templateFor`, `intlNameOf`, `rtfOf`, `unitWords`, `relativeWords`, `weekYear` | Not public any more |
 | `defineExtension`, `definePlugin` | `defineAddon((config, Class, factory) => {})`: a plugin's `Class` and `factory` swap places |
 
+</div>
+
 ## Factories are immutable
 
 Nothing changes a factory after it's made. A call that set something returns a new factory, so keep the result and export it.
+
+<div class="ba">
 
 | 0.4.0 | 0.5.0 |
 | --- | --- |
@@ -37,11 +43,15 @@ Nothing changes a factory after it's made. A call that set something returns a n
 | `date.locale(name, object)`, `date.locale(object)`, `{ locale: object }` | `yuga.define(...)`, then `date.locale(name)` or `{ locale: name }` |
 | Writing to `yuga.locales` or `yuga.Ls` | They are read-only: `yuga.define` |
 
+</div>
+
 `yuga.define` is global, for every factory. [Locale packs](/guides/locales/#locale-packs) are new and optional: `yuga.locale(fr)` gives a factory whose French text is the same in every browser.
 
 ## Recurrence rules
 
 The RRULE text is unchanged. The names in code are written out, and an old name is an unknown option, ignored, except `freq`, without which the rule is invalid.
+
+<div class="ba">
 
 | 0.4.0 | 0.5.0 |
 | --- | --- |
@@ -53,6 +63,8 @@ The RRULE text is unchanged. The names in code are written out, and an old name 
 | `"2MO"`, `"-1FR"`, `{ weekday: 1, n: 2 }` | `{ weekday: "monday", nth: 2 }`, `{ weekday: "friday", nth: -1 }` |
 | `rule.includes(date)` | `rule.contains(date)`, and `contains(date, "day")` |
 | `rule.occurrences(from)` | `rule.iterate(from)` |
+
+</div>
 
 ```ts nocheck
 // 0.4.0
@@ -73,19 +85,27 @@ yuga.recurrence(
 
 The `shift` plugin is the `periods` addon. It moves no date, it sets where years, months, weeks and days start.
 
+<div class="ba">
+
 | 0.4.0 | 0.5.0 |
 | --- | --- |
 | `yuga.shifted(date, { year: "04-06" })` | `yuga.periods(date, { year: "04-06" })` |
 | `instance.unshift()` | `instance.withoutPeriods()` |
 | `yuga.Shifts` | `yuga.Periods` |
 
+</div>
+
 ## Durations
+
+<div class="ba">
 
 | 0.4.0 | 0.5.0 |
 | --- | --- |
 | `yuga.duration("x")` or an unknown unit key is `P0D` | An invalid duration: `isValid()` is `false` |
 | `toJSON()` of an invalid duration is `"P0D"` | `null`, and `toISOString()` is `"Invalid Duration"` |
 | `duration` installs the setters | It doesn't, and neither do `durationFormat`, `interval` and `preciseDiff` |
+
+</div>
 
 To keep calling `date.set()`, `date.month(3)` or `date.utcOffset(60)`, add [`setters`](/reference/addons/setters/): `base.with(duration, setters)`. In JavaScript without types nothing fails without it: `date.month(3)` ignores the argument and returns the month.
 

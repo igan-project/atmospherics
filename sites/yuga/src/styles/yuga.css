@@ -1,9 +1,101 @@
 /*
- * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`; this
- * is what only yuga's pages have: the 404 page.
+ * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`.
  */
 
-/* The 404 page's title, in magenta as on vitest.igan.dev's. */
-:root:has(.not-found) h1#_top {
-  color: var(--igan-magenta);
+/*
+ * NOTE: The search button. Starlight's own rules for it outrank the theme's `site-search > button`
+ * (a scoped attribute beats two element names), so they're said again here with more weight.
+ */
+header site-search > button[data-open-modal][data-open-modal] {
+  height: var(--control);
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 400 var(--t-ui) / 1 var(--text);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 50rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: 17rem;
+    max-width: 17rem;
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: 13rem;
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: 9rem;
+  }
+
+  /* NOTE: Five links don't fit beside the search here: the sidebar has the API reference and the playground. */
+  header .social-icons a.wide {
+    display: none;
+  }
+}
+
+@media (max-width: 49.99rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: var(--control);
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* The front page and the 404: the bar on the poster's paper, as on every igan home page. */
+:root:has(.yh, .y404) header.header {
+  background: var(--paper);
+}
+
+/*
+ * On a phone the front page and the 404 keep the name, with the search and the links after it. The
+ * theme's `margin-left` on `site-search` has no box to act on, so the button has it.
+ */
+@media (max-width: 49.99rem) {
+  :root:has(.yh, .y404) header site-search > button[data-open-modal][data-open-modal] {
+    margin-left: auto;
+  }
+
+  :root:has(.yh, .y404) header .right-group {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 23rem) and (max-width: 49.99rem) {
+  :root:has(.yh, .y404):not([data-has-sidebar]) header .site-title .name {
+    display: inline;
+  }
+}
+
+/* NOTE: A stacked before and after table: the theme's 48% on the first cell would outlast the stacking. */
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba td:first-child {
+    width: auto;
+  }
+}
+
+/* NOTE: With text at 200% on a narrow phone the links don't fit the front page's bar: they scroll. */
+@media (max-width: 49.99rem) {
+  :root:has(.yh, .y404) header .right-group {
+    min-width: 0;
+    margin-block: -0.25rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+  }
 }
