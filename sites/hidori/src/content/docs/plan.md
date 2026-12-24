@@ -1,6 +1,8 @@
 ---
 title: Plan
 description: What hidori will be, where it will run, the order it will be built in, and what it won't do.
+# NOTE: The last page to read: the sidebar's links to other sites aren't a "next".
+next: false
 ---
 
 :::note

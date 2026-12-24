@@ -1,0 +1,5 @@
+/* The glossary's words are h3s with a sentence or two each, set closer than the theme's subsections.
+   It's the only page here with h3s. */
+.sl-markdown-content .sl-heading-wrapper.level-h3 { margin-top: var(--s5); }
+.sl-markdown-content .sl-heading-wrapper.level-h2 + .sl-heading-wrapper.level-h3 { margin-top: var(--s4); }
+.sl-markdown-content .sl-heading-wrapper.level-h3 + :not(.sl-heading-wrapper) { margin-top: .15rem; }
