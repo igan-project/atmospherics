@@ -17,7 +17,7 @@ atmospherics holds igan's brand, its shared theme and the sites that present its
 | ---------------- | ------------------------------------------------- |
 | `brand/logo`     | The logo's sources and renders                    |
 | `packages/theme` | `@igan/theme`: the look every site shares         |
-| `sites/*`        | `igan.dev`, `yuga`, `pora` and `vitest` sites    |
+| `sites/*`        | `igan.dev`, `yuga`, `pora`, `hidori` and `vitest` sites |
 | `plans`          | How the sites are built and hosted                |
 
 ```sh
@@ -25,6 +25,7 @@ pnpm install
 pnpm dev        # igan.dev
 pnpm dev:yuga   # yuga.igan.dev
 pnpm dev:pora   # pora.igan.dev (planned)
+pnpm dev:hidori # hidori.igan.dev (planned)
 pnpm dev:vitest # vitest.igan.dev
 pnpm check
 pnpm build

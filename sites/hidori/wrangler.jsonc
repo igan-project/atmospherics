@@ -1,0 +1,22 @@
+// hidori.igan.dev on Cloudflare Workers, as static files only. Workers Builds runs
+// `pnpm --filter hidori build`, then `pnpm --filter hidori run deploy` on `main` and
+// `cd sites/hidori && npx wrangler preview` on other branches (see `plans/hosting.md`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hidori-docs",
+  "compatibility_date": "2026-12-01",
+  // NOTE: The workers.dev address stays on beside the custom domain: every Worker Preview is served
+  // under it (<branch>-<name>.<subdomain>.workers.dev).
+  "workers_dev": true,
+  // NOTE: The custom domain, managed here rather than in the dashboard, and every branch's Worker
+  // Preview under it: <branch>.hidori.igan.dev.
+  "routes": [{ "pattern": "hidori.igan.dev", "custom_domain": true, "previews_enabled": true }],
+  "assets": {
+    "directory": "./dist",
+    // NOTE: Astro's `404.html` for a page that doesn't exist.
+    "not_found_handling": "404-page"
+  },
+  // NOTE: Worker Previews (`wrangler preview`) for every other branch's build. Nothing differs from
+  // production: static files only, no bindings.
+  "previews": {}
+}
