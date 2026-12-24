@@ -1,12 +1,12 @@
 ---
 /*
- * igan.dev's poster: the big cut IGAN with the worker sitting between the A and the N, the headline,
+ * igan.dev's poster: the big cut IGAN with a hand between the A and the N, sewing
+ * the letters, the headline,
  * and every project.
  */
 import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Poster from "@igan/theme/components/Poster.astro";
-import worker from "../assets/worker-rest-cut.webp";
-import workerSmall from "../assets/worker-rest-cut-small.webp";
+import hand from "@igan/theme/img/hand-edge.webp";
 import { hero } from "../data/letters";
 import { projects } from "../data/projects";
 ---
@@ -14,10 +14,11 @@ import { projects } from "../data/projects";
 <Poster as="section">
   <div class="name" aria-hidden="true">
     <CutLetters class="letters" viewBox="0 0 1440 560" preserveAspectRatio="none" letters={hero} />
-    <picture>
-      <source media="(max-width: 47.99rem)" srcset={workerSmall.src} width={workerSmall.width} height={workerSmall.height} />
-      <img class="ht worker" src={worker.src} width={worker.width} height={worker.height} alt="" fetchpriority="high" />
-    </picture>
+    {/* NOTE: The hand and what it has sewn, on the letters' own box. Still: nothing here moves. */}
+    <svg class="sew " viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M206 112L258 78M203.8 217L255.8 183M201.6 322L253.6 288M199.4 427L251.4 393M564 112L616 78M561.8 217L613.8 183M559.6 322L611.6 288M557.4 427L609.4 393" stroke="#141214" stroke-width="17"/><path d="M206 112L258 78M203.8 217L255.8 183M201.6 322L253.6 288M199.4 427L251.4 393M564 112L616 78M561.8 217L613.8 183M559.6 322L611.6 288M557.4 427L609.4 393" stroke="#ffc400" stroke-width="11.5"/></svg>
+    <svg class="sew lo" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M838 75L902 40M846 150L960 105C1010 88 735.4304 398.3495314390748 815.4304 412.3495314390748S905.4304 408.3495314390748 925.4304 378.3495314390748" stroke="#141214" stroke-width="17"/><path d="M838 75L902 40M846 150L960 105C1010 88 735.4304 398.3495314390748 815.4304 412.3495314390748S905.4304 408.3495314390748 925.4304 378.3495314390748" stroke="#ffc400" stroke-width="11.5"/></svg>
+    <img class="ht hand" src={hand.src} width={hand.width} height={hand.height} alt="" fetchpriority="high" />
+    <svg class="sew lo tip" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M922.4304 387.3495314390748L928.4304 372.3495314390748" stroke="#141214" stroke-width="17"/><path d="M922.4304 387.3495314390748L928.4304 372.3495314390748" stroke="#ffc400" stroke-width="11.5"/></svg>
   </div>
   <div class="wrap intro">
     <h1 class="loud1">Libraries for dates, times and the schedules built on them</h1>
@@ -50,15 +51,32 @@ import { projects } from "../data/projects";
   }
 
   .name :global(.letters) {
+    display: block;
     width: 100%;
     height: min(33vw, 32rem);
   }
 
-  .worker {
+  /* The thread, in the letters' box (their viewBox), so it stays on them as the box changes shape. */
+  .sew {
     position: absolute;
-    left: 46.6%;
-    bottom: -5%;
-    width: 39%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .sew path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hand {
+    position: absolute;
+    left: 54%;
+    bottom: -3.5%;
+    width: 29.5%;
+    height: auto;
   }
 
   .intro {
@@ -131,10 +149,15 @@ import { projects } from "../data/projects";
       height: 46vw;
     }
 
-    .worker {
+    .hand {
       left: 44.6%;
       bottom: -9%;
       width: 43%;
+    }
+
+    /* The loose thread has no room on a phone: the seams stand on their own. */
+    .sew.lo {
+      display: none;
     }
 
     .intro {
