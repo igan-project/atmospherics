@@ -99,14 +99,11 @@ import { projects } from "../data/projects";
 
   .index a:is(:hover, :focus-visible) {
     --focus: var(--on-plate);
+    outline-offset: -5px;
     padding-left: 1rem;
     background: var(--plate-magenta);
     color: var(--on-plate);
     clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 0 100%);
-  }
-
-  .index a:focus-visible {
-    outline-offset: -5px;
   }
 
   .index a.green:is(:hover, :focus-visible) {

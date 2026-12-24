@@ -45,10 +45,34 @@
   }
 
   .skip {
-    white-space: nowrap;
+    max-width: calc(100% - 2 * var(--gutter));
   }
 
   .skip:not(:focus) {
     top: -10rem;
+  }
+
+  /* Small enough that "Libraries" and "schedules" stay whole, still larger than at 100%. */
+  .intro h1.loud1 {
+    font-size: min(var(--t-loud-1), 12.5vw);
+  }
+
+  /* The install command on its own lines, with Copy under it, not a few characters beside it. */
+  .libraries .igan-install .box {
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .libraries .igan-install code {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .libraries .igan-install .copy {
+    flex: 1;
+    min-height: 2.75rem;
+    border-top: 2px solid var(--ink);
+    border-left: 0;
   }
 }

@@ -110,13 +110,10 @@ import { projects } from "../data/projects";
 
   a:is(:hover, :focus-visible) {
     --focus: var(--on-plate);
+    outline-offset: -5px;
     background: var(--plate-magenta);
     color: var(--on-plate);
     clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
-  }
-
-  a:focus-visible {
-    outline-offset: -5px;
   }
 
   a.green:is(:hover, :focus-visible) {
