@@ -1,0 +1,90 @@
+---
+/*
+ * The working answer under the hero: yuga asked about the night the clocks went forward. The page holds
+ * the answers for 01:30, so it's complete without scripts; yuga is loaded after the first paint.
+ */
+import { answers, factory, notes } from "../home/answers";
+
+if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
+
+const [{ yuga: base }, { format }] = await Promise.all([import("yugajs"), import("yugajs/addons/format")]);
+const first = answers(factory(base, format), "01:30");
+
+const questions = [
+  { id: "h", label: "add 1 hour", call: [`night.add(1, `, `"hour"`, `).format()`] },
+  { id: "d", label: "add 1 day", call: [`night.add(1, `, `"day"`, `).format()`] },
+  { id: "x", label: "ask for 02:30", call: [`yuga.tz(`, `"2024-03-31 02:30"`, `, `, `"Europe/Paris"`, `).format()`] },
+] as const;
+---
+
+<div class="proof">
+  <p>On 31 March 2024 the clocks in Paris went from 01:59 straight to 03:00. Change the time, ask again: this is yuga running.</p>
+  <pre tabindex="0" role="region" aria-label="The night the clocks went forward"><code><span class="keyword">import</span> {"{"} yuga <span class="keyword">as</span> base {"}"} <span class="keyword">from</span> <span class="string">"yugajs"</span>;
+<span class="keyword">import</span> {"{"} format {"}"} <span class="keyword">from</span> <span class="string">"yugajs/addons"</span>;
+
+<span class="keyword">const</span> yuga = base.with(format);
+<span class="keyword">const</span> night = yuga.tz(
+  <span class="string">"2024-03-31 <input id="at" value="01:30" maxlength="5" size="5" inputmode="numeric" autocomplete="off" readonly aria-label="Time in Paris on 31 March 2024" />"</span>, <span class="string">"Europe/Paris"</span>
+);</code></pre>
+  <fieldset>
+    <legend class="vh">What to ask yuga</legend>
+    {
+      questions.map(({ id, label }) => (
+        <label>
+          <input type="radio" name="q" value={id} checked={id === "h"} />
+          <span>{label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="ans" aria-live="polite">
+    {
+      questions.map(({ id, call }) => (
+        <div class={`a-${id}`}>
+          <code tabindex="0">{call.map((part) => (part.startsWith('"') ? <span class="string">{part}</span> : part))}</code>
+          <output>{first[id].out}</output>
+          <p>
+            <span class="note">{first[id].note}</span>
+            {notes[id].map((note) => (
+              <span class="room" aria-hidden="true">{note}</span>
+            ))}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const load = async () => {
+    if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
+
+    const [{ yuga: base }, { format }, { answers, factory }] = await Promise.all([
+      import("yugajs"),
+      import("yugajs/addons/format"),
+      import("../home/answers"),
+    ]);
+    const yuga = factory(base, format);
+    const at = document.querySelector<HTMLInputElement>("#at")!;
+
+    const ask = () => {
+      const answer = answers(yuga, at.value);
+
+      at.setAttribute("aria-invalid", String(!answer.ok));
+      for (const id of ["h", "d", "x"] as const) {
+        const block = document.querySelector(`.ans .a-${id}`)!;
+
+        block.querySelector("output")!.textContent = answer[id].out;
+        block.querySelector(".note")!.textContent = answer[id].note;
+      }
+    };
+
+    at.addEventListener("input", ask);
+    at.readOnly = false;
+    ask();
+    document.querySelector<HTMLElement>(".proof")!.dataset.live = "";
+  };
+
+  // NOTE: After the first paint: neither yuga nor the polyfill holds it up.
+  requestAnimationFrame(() => setTimeout(load));
+</script>

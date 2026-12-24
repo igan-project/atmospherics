@@ -1,20 +1,16 @@
 ---
 /*
- * yuga.igan.dev's front page: igan.dev's hero again (magenta ground, long shadow, the slash), with yuga
- * running live in three time zones. A Starlight splash page, so its top bar (and search) is the docs'.
+ * yuga.igan.dev's front page: the missing hour. A Starlight splash page, so its top bar (and search) is
+ * the docs'. The styles are in `../styles/home.css`.
  */
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
-import Slash from "@igan/theme/components/Slash.astro";
-
-const zones = [
-  { zone: "Asia/Tokyo", city: "Tokyo" },
-  { zone: "Europe/Paris", city: "Paris" },
-  { zone: "America/New_York", city: "New York" },
-];
-
-const format = "ddd D MMM, HH:mm:ss";
+import scissors from "@igan/theme/img/scissors.png";
+import HomeDemo from "../components/HomeDemo.astro";
+import { highlight } from "../playground/highlight";
+import "../styles/home.css";
 
 const description =
   "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in, with a core of about 6 kB.";
@@ -32,6 +28,68 @@ const structured = {
   license: "https://opensource.org/licenses/MIT",
   author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
 };
+
+const cases = [
+  {
+    title: "A day Samoa never had",
+    text: "Samoa changed sides of the date line and dropped 30 December 2011. A day later is two dates later.",
+    code: `const eve = yuga.tz("2011-12-29 12:00", "Pacific/Apia");
+
+eve.add(1, "day").format("D MMMM YYYY"); // "31 December 2011"`,
+  },
+  {
+    title: "The end of January, plus a month",
+    text: "There is no 31 February. Instances never change, so the original is still in January.",
+    code: `const day = yuga("2024-01-31");
+
+day.add(1, "month").format("D MMMM"); // "29 February"
+day.format("D MMMM"); // "31 January"`,
+  },
+  {
+    title: "Every last Friday",
+    text: "Rules from RFC 5545, the ones calendars already exchange. An addon, like everything that isn't the engine.",
+    code: `import { yuga as base } from "yugajs";
+import { recurrence } from "yugajs/addons";
+
+const yuga = base.with(recurrence);
+
+const payday = yuga.recurrence(
+  { frequency: "monthly", byDay: { weekday: "friday", nth: -1 }, count: 3 },
+  "2024-01-01 09:00"
+);
+
+payday.all(); // 26 January, 23 February and 29 March, at 09:00`,
+  },
+  {
+    title: "The standup that meets the review",
+    text: "Two rules without an end, compared without listing a single date. The answer is worked out from the rules.",
+    code: `import { yuga as base } from "yugajs";
+import { recurrenceConflicts } from "yugajs/addons";
+
+const yuga = base.with(recurrenceConflicts);
+
+const standup = yuga.recurrence({ frequency: "daily", duration: "PT30M" }, "2024-01-01 09:00");
+const review = yuga.recurrence(
+  { frequency: "weekly", byDay: "wednesday", duration: "PT1H" },
+  "2024-01-03 09:15"
+);
+
+standup.conflicts(review).conflict; // true
+standup.conflicts(review).at?.format("YYYY-MM-DD HH:mm"); // "2024-01-03 09:15"`,
+  },
+];
+
+const languages = [
+  ["en", "Sunday 31 March"],
+  ["fr", "dimanche 31 mars"],
+  ["de", "Sonntag 31 März"],
+  ["pl", "niedziela 31 marca"],
+  ["tr", "Pazar 31 Mart"],
+  ["el", "Κυριακή 31 Μαρτίου"],
+  ["sv", "söndag 31 mars"],
+  ["uk", "неділя 31 березня"],
+  ["hi", "रविवार 31 मार्च"],
+];
 ---
 
 <StarlightPage
@@ -50,229 +108,131 @@ const structured = {
     ],
   }}
 >
-  <div class="igan-home not-content">
-    <div class="igan-fold">
-      <section class="igan-hero igan-home-hero">
-        <div class="hero-copy">
-          <h1>yuga</h1>
-          <p class="lede">
-            A modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with
-            calls you already know. Time zones and every Intl locale are built in.
-          </p>
-
-          <div class="install">
-            <Install pkg="yugajs" />
-          </div>
-
-          <p class="actions">
-            <span class="start igan-lift"><a class="primary igan-piece" href="/start/install/">Get started</a></span>
-            <a class="secondary" href="/start/from-dayjs/">Migrate from Day.js</a>
-          </p>
+  <div class="yh not-content">
+    <section class="poster paper hero" aria-labelledby="_top">
+      <div class="night" aria-hidden="true">
+        <div class="st l"></div>
+        <div class="st r"></div>
+        <CutLetters class="n01" viewBox="0 0 600 420" preserveAspectRatio="none" letters={[{ glyph: "0", quad: [[0, 22], [312, 8], [300, 404], [0, 416]] }, { glyph: "1", quad: [[330, 8], [592, 22], [548, 392], [316, 402]] }]} />
+        <CutLetters class="n03" viewBox="0 0 600 420" preserveAspectRatio="none" letters={[{ glyph: "0", quad: [[34, 22], [296, 8], [292, 404], [0, 392]] }, { glyph: "3", quad: [[312, 8], [600, 24], [600, 416], [308, 404]] }]} />
+        <div class="snip"><img class="ht" src={scissors.src} width={scissors.width} height={scissors.height} alt="" /></div>
+        <div class="out">
+          <CutLetters viewBox="0 0 340 420" letters={[{ glyph: "0", quad: [[62, 28], [186, 18], [160, 398], [24, 386]], ink: "blue" }, { glyph: "2", quad: [[202, 18], [318, 30], [284, 402], [178, 398]], ink: "blue" }]} />
         </div>
-
-        <figure class="clock igan-piece" aria-label="yuga running in this page">
-          <figcaption><code>yuga().tz(zone)<br />&nbsp;&nbsp;.format("{format}")</code></figcaption>
-          <dl>
-            {
-              zones.map(({ zone, city }) => (
-                <div>
-                  <dt>{city}</dt>
-                  <dd>
-                    <output data-zone={zone} data-format={format} aria-live="off" />
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </figure>
-
-        <Slash />
-      </section>
-
-      <section class="swap igan-home-section" aria-labelledby="swap">
-        <h2 id="swap" class="igan-section-title">Coming from Day.js? Rename the calls.</h2>
-        <pre class="igan-code-block" tabindex="0" aria-label="Moving from Day.js to yuga"><code><span class="gone">import dayjs from "dayjs";</span>
-<span class="new">import &#123; yuga as base &#125; from "yugajs";
-import &#123; format &#125; from "yugajs/addons";
-
-const yuga = base.with(format);</span>
-
-<span class="gone">dayjs().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span>
-<span class="new">yuga().tz("Asia/Tokyo").add(1, "month").format("dddd D MMMM");</span></code></pre>
-
-        <div class="points">
-          <div>
-            <h3>Temporal underneath</h3>
-            <p>
-              Exact calendar arithmetic and time zones from the platform, kept off the hot paths, so
-              the common calls are faster than Day.js.
-            </p>
-          </div>
-          <div>
-            <h3>No locale files</h3>
-            <p>
-              Any BCP 47 tag works, built from <code>Intl</code> on first use. Time zones are in
-              core, not addons.
-            </p>
-          </div>
-          <div>
-            <h3>A core of about 6 kB</h3>
-
-            <p>
-              Core is only the engine. Everything else, <code>format</code> included, is an addon you
-              install on its own. Every commit publishes its{" "}
-              <a class="igan-link" href="https://vitest.igan.dev/yuga/">tests, benchmarks and size</a>.
-            </p>
+      </div>
+      <div class="wrap under">
+        <div class="copy">
+          <h1 id="_top" class="loud1">yuga knows 02:30 never happened</h1>
+          <p class="lead">
+            A modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule. Core is about 6 kB
+            with time zones in it. Everything else is an addon.
+          </p>
+          <div class="go">
+            <Install command="pnpm add yugajs" />
+            <a class="btn" href="/start/install/">Read the docs</a>
           </div>
         </div>
-      </section>
-    </div>
+        <HomeDemo />
+      </div>
+    </section>
+
+    <section class="wrap cases" aria-labelledby="s-cases">
+      <h2 id="s-cases" class="h2">Other things that happened</h2>
+      <p class="same">The same <code>yuga</code> as above, unless a sample imports its own.</p>
+      {
+        cases.map(({ title, text, code }) => (
+          <article>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+            <pre tabindex="0" role="region" aria-label={title}><code set:html={highlight(code).trimEnd()} /></pre>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="tongues band" aria-labelledby="s-loc">
+      <div class="wrap">
+        <div>
+          <h2 id="s-loc">No locale files to load</h2>
+          <p>
+            Any BCP 47 tag works, built from <code>Intl</code> on first use. It comes with the <code>format</code>{" "}
+            addon. Browsers differ in small ways, so there are packs for languages that must read the same in all of
+            them.
+          </p>
+          <p class="call"><code>yuga("2024-03-31").locale(tag)<br />&nbsp;&nbsp;.format("dddd D MMMM")</code></p>
+        </div>
+        <ul class="langs">
+          {languages.map(([tag, text]) => (
+            <li lang={tag}>
+              <span>{text}</span>
+              <code>{tag}</code>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap from" aria-labelledby="s-from">
+      <div>
+        <h2 id="s-from" class="h2">Coming from Day.js? Start with the import.</h2>
+        <p>
+          Every Day.js core API is implemented and tested against Day.js. The 34 places where yuga behaves differently
+          are written down.
+        </p>
+        <p>
+          <code>./yuga</code> is the one file that installs the addons your app uses. Then call <code>yuga</code> where
+          the code called <code>dayjs</code>. A codemod in the repo does both.
+        </p>
+        <p><a href="/start/from-dayjs/">Migrate from Day.js</a></p>
+      </div>
+      <pre class="diff" tabindex="0" role="region" aria-label="The change from Day.js"><code><span class="del"><span class="vh">Removed: </span>import dayjs from "dayjs";</span><span class="ins"><span class="vh">Added: </span>import &#123; yuga &#125; from "./yuga";</span><span class="del"><span class="vh">Removed: </span>dayjs().add(1, "month").format("D MMMM YYYY");</span><span class="ins"><span class="vh">Added: </span>yuga().add(1, "month").format("D MMMM YYYY");</span></code></pre>
+    </section>
+
+    <section class="wrap fast" aria-labelledby="s-fast">
+      <h2 id="s-fast" class="h2">Results in public</h2>
+      <div>
+        <p>Every commit publishes its tests, benchmarks and size, including the benchmarks yuga loses.</p>
+        <p><a href="https://vitest.igan.dev/yuga/">Read the reports</a></p>
+      </div>
+    </section>
+
+    <section class="wrap know" aria-labelledby="s-know">
+      <h2 id="s-know" class="h2">Before you install</h2>
+      <dl>
+        <div>
+          <dt>It needs Temporal</dt>
+          <dd>Node.js 26, Chrome 144, Firefox 139 and Safari 27.3 have it. Anything older loads <code>temporal-polyfill</code> first.</dd>
+        </div>
+        <div>
+          <dt>ESM only</dt>
+          <dd>You <code>import</code> it. There is no <code>require</code> build.</dd>
+        </div>
+        <div>
+          <dt>Core is the engine</dt>
+          <dd>About 6 kB, minified and brotlied: time zones, fields, ISO 8601 parsing, <code>add</code> and <code>subtract</code>. <code>format</code>, locales and the rest are addons, and you ship the ones you install.</dd>
+        </div>
+        <div>
+          <dt>Bad input doesn't throw</dt>
+          <dd>A string it can't read gives an invalid instance, and <code>isValid()</code> says so.</dd>
+        </div>
+      </dl>
+    </section>
 
     <Footer>
-      yuga is an <a href="https://igan.dev">igan</a> library, MIT licensed. The sites live in <a
-        href="https://github.com/igan-project/atmospherics">atmospherics</a
-      >.
+      yuga is an <a href="https://igan.dev">igan</a> library, MIT licensed.
+      <CutLetters
+        slot="run"
+        preserveAspectRatio="none"
+        viewBox="0 0 1440 300"
+        letters={[
+          { glyph: "Y", quad: [[38, 26], [392, 8], [372, 430], [38, 430]] },
+          { glyph: "U", quad: [[406, 8], [742, 24], [742, 430], [386, 430]] },
+          { glyph: "G", quad: [[756, 24], [1080, 6], [1094, 430], [756, 430]] },
+          { glyph: "A", quad: [[1094, 6], [1402, 24], [1402, 430], [1108, 430]] },
+        ]}
+      />
     </Footer>
   </div>
 </StarlightPage>
-
-<script>
-  // NOTE: yuga runs live in the clock. Browsers without `Temporal` get the polyfill first.
-  const outputs = document.querySelectorAll<HTMLOutputElement>("output[data-zone]");
-
-  if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
-
-  const [{ yuga: base }, { format }, { tick: write }] = await Promise.all([
-    import("yugajs"),
-    import("yugajs/addons/format"),
-    import("@igan/theme/tick.ts"),
-  ]);
-  const yuga = base.with(format);
-  const tick = () => {
-    for (const output of outputs) {
-      write(output, yuga().tz(output.dataset.zone!).format(output.dataset.format));
-    }
-  };
-
-  tick();
-  // NOTE: Ticks on the second rather than a second after the page loaded.
-  setTimeout(
-    () => {
-      tick();
-      setInterval(tick, 1000);
-    },
-    1000 - (Date.now() % 1000)
-  );
-</script>
-
-<style>
-  /* The page's frame, the hero and its actions are every docs site's (`@igan/theme/starlight.css`). */
-  h1 {
-    font-size: clamp(5rem, 20vw, 13rem);
-  }
-
-  /* The clock is a piece of the logo, black on the magenta, with yuga's output in white. */
-  .clock {
-    font-family: var(--igan-code);
-    font-size: 0.875rem;
-  }
-
-  .clock figcaption {
-    overflow-x: auto;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid var(--igan-magenta);
-    color: var(--igan-gray-3);
-    white-space: nowrap;
-    line-height: 1.6;
-  }
-
-  .clock code {
-    font-family: inherit;
-  }
-
-  .clock dl {
-    margin: 0;
-  }
-
-  .clock dl div {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    align-items: baseline;
-    padding: 0.85rem 0;
-  }
-
-  .clock dl div + div {
-    border-top: 1px solid var(--igan-gray-5);
-  }
-
-  .clock dt {
-    color: var(--igan-blush);
-    font-family: var(--igan-text);
-    font-weight: 600;
-  }
-
-  .clock dd {
-    margin: 0;
-    white-space: nowrap;
-    font-size: 1.05rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .clock output {
-    display: block;
-    min-height: 1.55em;
-  }
-
-  .swap pre {
-    margin-bottom: 3.5rem;
-  }
-
-  .gone {
-    color: var(--igan-gray-3);
-    text-decoration: line-through;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
-  }
-
-  .new {
-    color: var(--igan-blush);
-  }
-
-  .points {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 2rem 3rem;
-    max-width: 68rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-family: var(--igan-display);
-    font-weight: 700;
-    font-size: 1.15rem;
-  }
-
-  .points p {
-    margin: 0;
-    color: var(--igan-gray-2);
-  }
-
-  .points code {
-    font-family: var(--igan-code);
-    font-size: 0.9em;
-  }
-
-  @media (max-width: 30rem) {
-    .clock {
-      padding: 1.5rem 1.25rem 1.75rem;
-    }
-
-    .clock dl div {
-      grid-template-columns: 4.75rem 1fr;
-    }
-
-    .clock dd {
-      font-size: 0.95rem;
-    }
-  }
-</style>
