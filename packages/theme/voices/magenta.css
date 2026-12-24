@@ -1,0 +1,11 @@
+/*
+ * A site's voice: igan.dev's and yuga's magenta. `--voice` fills, `--on-voice` is on it, `--voice-text`
+ * is small text in the voice and `--voice-line` underlines and small marks. Parts use these, never a
+ * colour by name. Declared on `.paper` too, so a poster in a dark page gets the light values back.
+ */
+:root, .paper { --voice: var(--magenta); --on-voice: #fff; --voice-text: var(--magenta-text); --voice-line: var(--voice); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-voice: #141214; } }
+:root[data-theme="dark"] { --on-voice: #141214; }
+
+/* The tool in a docs title block (starlight.css). */
+:root { --tool: url("../img/scissors.png"); --tool-width: 27rem; --tool-ratio: 913/345; --tool-right: -5.5rem; --tool-top: 1.2rem; --tool-rotate: 158deg; }

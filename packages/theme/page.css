@@ -1,22 +1,28 @@
 /*
- * The base of a page made by hand (igan.dev, vitest.igan.dev), with theme.css: black, igan's text
- * type. yuga.igan.dev's docs get theirs from Starlight instead.
+ * The base of a page made by hand (not Starlight): the tokens and shared parts (base.css), a reset and
+ * the type. Import a voice after it: `@igan/theme/voices/green.css`.
  */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@import "./base.css";
 
-body {
-  margin: 0;
-  background: var(--igan-black);
-  color: var(--igan-white);
-  font-family: var(--igan-text);
-  font-size: var(--igan-step-0);
-  line-height: 1.55;
-}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 1rem); }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 var(--t-body)/1.6 var(--text); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, table { margin: 0; }
+ul[class], ol[class] { padding: 0; list-style: none; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+img, svg { display: block; }
+a { color: inherit; text-decoration-color: var(--voice-line); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a:hover { color: var(--voice-text); }
+h3 + p, dt + dd { margin-top: .25rem; }
 
-a {
-  color: inherit;
-}
+code, pre, output, kbd { font-family: var(--code); }
+code, pre { font-size: .9375em; }
+pre { background: var(--well); padding: 1.1rem 1.25rem; overflow-x: auto; line-height: 1.65; font-size: .9375rem; tab-size: 2; }
+pre code { font-size: 1em; }
+/* Highlighted code written by hand: keyword, string, comment. */
+.k { color: var(--magenta-text); }
+.s { color: var(--blue); }
+.c { color: var(--ink-3); }
+
+@media (max-width: 47.99rem) { pre { font-size: .8125rem; padding: .9rem 1rem; } }
