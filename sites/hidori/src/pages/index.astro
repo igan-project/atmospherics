@@ -14,8 +14,9 @@ import { cut } from "@igan/theme/cut.ts";
 import "@igan/theme/page.css";
 import "@igan/theme/voices/yellow.css";
 import "../styles/home.css";
-import small from "../assets/worker-measure-small.webp";
-import worker from "../assets/worker-measure.webp";
+import hand from "@igan/theme/img/hand.webp";
+import sew from "../demo/hidori-sew.js?raw";
+import still from "../demo/hidori-still.html?raw";
 import { DAYS, EVENTS, line, show, why } from "../demo/hidori-demo.js";
 
 const first = show(0);
@@ -166,15 +167,12 @@ const structured = {
             </div>
           </div>
           <div class="man">
-            <img
-              class="ht"
-              src={worker.src}
-              srcset={`${small.src} ${small.width}w, ${worker.src} ${worker.width}w`}
-              sizes="(min-width: 90rem) 36rem, (min-width: 64rem) 41vw, (min-width: 48rem) 32vw, min(76vw, 24rem)"
-              width={worker.width}
-              height={worker.height}
-              alt="A figure in a hard hat, with a calendar page for a face, holds the number 11 in a caliper."
-            />
+            <span class="card">
+              <svg viewBox="0 0 200 190" aria-hidden="true"><path d="M8 14L190 6L196 178L4 184Z" fill="#fbfaf7" stroke="#141214" stroke-width="3" /><use fill="#141214" href="#n11" x="22" y="42" width="156" height="104" /></svg>
+            </span>
+            {/* NOTE: data-x and data-y are the needle's eye, as fractions of the picture. */}
+            <img class="hand" src={hand.src} width={hand.width} height={hand.height} data-x="0.3480" data-y="0.6527" alt="A hand with a threaded needle" />
+            <noscript set:html={still} />
           </div>
           <div class="after">
             <p>The plan above is worked out on this page, by a small search of its own. It’s a picture of the job, not hidori running.</p>
@@ -185,6 +183,8 @@ const structured = {
           </div>
         </div>
       </Poster>
+      {/* NOTE: Here, after the table, so that the picture does not stand finished before it is sewn. */}
+      <script is:inline set:html={sew} />
 
       <section class="wrap part three" aria-labelledby="what-its-for">
         <div>
@@ -250,7 +250,6 @@ const structured = {
     const day = show(boxes.reduce((mask, box, bit) => mask | (Number(box.checked) << bit), 0));
     const body = byId("plan-body");
     body.innerHTML = day.body;
-    body.className = "swap";
     byId("line").textContent = day.line;
     byId("why").innerHTML = day.why;
     byId("leaves").textContent = String(day.leaves);
