@@ -1,0 +1,13 @@
+diff --git a/dist/content/mutable-data-store.js b/dist/content/mutable-data-store.js
+index 76d690e8021f924f2d28951acd2e14bb3027ceef..02b9fa831b4d11a951b001ccfb7e0af239eb6202 100644
+--- a/dist/content/mutable-data-store.js
++++ b/dist/content/mutable-data-store.js
+@@ -8,7 +8,7 @@ import { DATA_STORE_MANIFEST_FILE, IMAGE_IMPORT_PREFIX } from "./consts.js";
+ import { ChunkedWriter, FileWriter, serializeDataStore } from "./data-store-writer.js";
+ import { ChunkedCollectionParser, ImmutableDataStore } from "./data-store.js";
+ import { contentModuleToId } from "./utils.js";
+-const SAVE_DEBOUNCE_MS = 500;
++const SAVE_DEBOUNCE_MS = 100;
+ const MAX_DEPTH = 10;
+ /**
+ * Extends the DataStore with the ability to change entries and write them to disk.
