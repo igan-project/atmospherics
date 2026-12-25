@@ -1,45 +1,76 @@
 ---
-import "@igan/theme/theme.css";
+import Icons from "@igan/theme/components/Icons.astro";
 import "@igan/theme/page.css";
+import "@igan/theme/voices/magenta.css";
 import Bar from "@igan/theme/components/Bar.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
-import Mark from "@igan/theme/components/Mark.astro";
 import Preload from "@igan/theme/components/Preload.astro";
-import Run from "@igan/theme/components/Run.astro";
-import Slash from "@igan/theme/components/Slash.astro";
+import ThemeScript from "@igan/theme/components/ThemeScript.astro";
+import caliper from "@igan/theme/img/caliper.png";
+import clock from "@igan/theme/img/clock.png";
+import scissors from "@igan/theme/img/scissors.png";
+import hand from "@igan/theme/img/hand.webp";
+import Hero from "../components/Hero.astro";
+import ProjectsMenu from "../components/ProjectsMenu.astro";
+import { foot } from "../data/letters";
 
 const libraries = [
   {
     name: "yuga",
+    href: "https://yuga.igan.dev",
     package: "yugajs",
-    dev: false,
-    live: { zone: "Asia/Tokyo", format: "ddd D MMM, HH:mm:ss" },
+    install: "pnpm add yugajs",
+    image: scissors,
+    art: "scissors",
+    tagline: "Cuts dates exactly where the clocks do.",
     summary:
-      "A modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule. Time zones and every Intl locale are built in, in about 9 kB.",
+      "A modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule. Core is about 6 kB with time zones in it. Everything else is an addon.",
     links: [
-      { label: "DOCS", href: "https://yuga.igan.dev" },
-      { label: "METRICS", href: "https://vitest.igan.dev/yuga/" },
-      { label: "NPM", href: "https://www.npmjs.com/package/yugajs" },
+      { label: "Docs", href: "https://yuga.igan.dev" },
+      { label: "Reports", href: "https://vitest.igan.dev/yuga/" },
+      { label: "npm", href: "https://www.npmjs.com/package/yugajs" },
     ],
   },
   {
     name: "vitest-report",
+    href: "https://vitest.igan.dev",
     package: "@igan/vitest-report",
-    dev: true,
-    // NOTE: Real files and counts from yuga's report (https://vitest.igan.dev/yuga/), the same as
-    // vitest.igan.dev's.
-    files: [
-      { name: "tests/unit/dst.test.ts", tests: 28 },
-      { name: "tests/unit/iso.test.ts", tests: 26 },
-      { name: "tests/unit/min-max.test.ts", tests: 29 },
-    ],
+    install: "pnpm add -D @igan/vitest-report",
+    image: caliper,
+    art: "caliper",
+    tagline: "Measures it, every commit.",
     summary:
       "A Vitest reporter that turns tests, benchmarks, CPU profiles and bundle sizes into one static page you can publish from CI.",
     links: [
-      { label: "DOCS", href: "https://vitest.igan.dev/docs/" },
-      { label: "METRICS", href: "https://vitest.igan.dev/vitest-report/" },
-      { label: "NPM", href: "https://www.npmjs.com/package/@igan/vitest-report" },
+      { label: "Docs", href: "https://vitest.igan.dev/docs/" },
+      { label: "Reports", href: "https://vitest.igan.dev/vitest-report/" },
+      { label: "npm", href: "https://www.npmjs.com/package/@igan/vitest-report" },
+    ],
+  },
+  {
+    name: "pora",
+    href: "https://pora.igan.dev",
+    image: clock,
+    art: "clock",
+    tagline: "Says when it\u2019s time. Not yet, though.",
+    summary: "A scheduling framework in the making, built on yuga: repeating events that stay correct when you edit them.",
+    links: [
+      { label: "Glossary", href: "https://pora.igan.dev/glossary/" },
+      { label: "Plan", href: "https://pora.igan.dev/plan/" },
+    ],
+  },
+  {
+    name: "hidori",
+    href: "https://hidori.igan.dev",
+    art: "hand",
+    tagline: "Finds everything a place, or says why not. Also not yet.",
+    summary:
+      "A scheduling solver in the making: it assigns events to times, rooms and people, and explains what it couldn\u2019t place.",
+    links: [
+      { label: "Glossary", href: "https://hidori.igan.dev/glossary/" },
+      { label: "Plan", href: "https://hidori.igan.dev/plan/" },
     ],
   },
 ];
@@ -70,12 +101,12 @@ const structured = {
       description,
       publisher: { "@id": `${site}/#organization` },
     },
-    ...libraries.map((library) => ({
+    ...libraries.filter(({ install }) => install).map((library) => ({
       "@type": "SoftwareSourceCode",
       name: library.package,
       description: library.summary,
-      url: library.links.find(({ label }) => label === "DOCS")!.href,
-      sameAs: library.links.filter(({ label }) => label === "NPM").map(({ href }) => href),
+      url: library.links.find(({ label }) => label === "Docs")!.href,
+      sameAs: library.links.filter(({ label }) => label === "npm").map(({ href }) => href),
       codeRepository: `https://github.com/igan-project/${library.name}`,
       programmingLanguage: "TypeScript",
       runtimePlatform: "JavaScript",
@@ -89,11 +120,12 @@ const structured = {
 <!doctype html>
 <html lang="en">
   <head>
+    <ThemeScript />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f7f6f3" />
     <Preload />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Icons />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={`${site}/`} />
@@ -104,279 +136,288 @@ const structured = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`${site}/og.png`} />
+    <meta property="og:image:alt" content="IGAN in big cut letters, with scissors, an alarm clock and a caliper. Libraries for dates, times and the schedules built on them." />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
   </head>
   <body>
-    <Bar name="igan" label="igan" links={[{ label: "GITHUB", href: "https://github.com/igan-project" }]} />
+    <a class="skip" href="#main">Skip to content</a>
+    <Bar name="igan" label="igan" links={[{ label: "GitHub", href: "https://github.com/igan-project", icon: "github" }]}>
+      <ProjectsMenu slot="nav-start" />
+    </Bar>
 
-    <main class="igan-fold">
-      <section class="hero igan-hero">
-        <div class="hero-copy">
-          <h1>Libraries for dates, times and the schedules built on them.</h1>
-          <p>
-            igan grows out of years of building calendar and scheduling systems, and of reaching
-            for date libraries that are unmaintained or missing the hard parts. These are the
-            libraries that work needs.
-          </p>
-        </div>
-        <Mark class="hero-mark" />
-        <Slash />
+    <main id="main">
+      <Hero />
+
+      <section id="libraries" class="wrap libraries" aria-label="The libraries">
+        {
+          libraries.map((library) => (
+            <article>
+              <div class:list={["picture", "poster", library.art]}>
+                {library.image ? (
+                  <img
+                    class="ht"
+                    src={library.image.src}
+                    width={library.image.width}
+                    height={library.image.height}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : (
+                  /* NOTE: hidori's hand, with the thread coming in from the plate's edge. */
+                  <svg class="solo" viewBox="-60 -10 1290 1400" aria-hidden="true">
+                    <path d="M-500 860C-330 730 -170 1120 50 1100S375 1010 413.07599999999996 896.8097999999999" fill="none" stroke="#141214" stroke-width="32" stroke-linecap="round"/>
+                    <path d="M-500 860C-330 730 -170 1120 50 1100S375 1010 413.07599999999996 896.8097999999999" fill="none" stroke="#de0055" stroke-width="22" stroke-linecap="round"/>
+                    <image href={hand.src} width="1187" height="1374"/>
+                    </svg>
+                )}
+              </div>
+              <div class="text">
+                <h2>
+                  <a href={library.href}>{library.name}</a>
+                </h2>
+                <p class="lead">{library.tagline}</p>
+                <p>{library.summary}</p>
+                {library.install ? (
+                  <div class="install">
+                    <Install command={library.install} />
+                  </div>
+                ) : (
+                  <p class="none">Nothing to install yet. The words and the design come first.</p>
+                )}
+                <ul class="links">
+                  {library.links.map(({ label, href }) => (
+                    <li>
+                      <a href={href}>{label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
       </section>
 
-      <section class="libraries" aria-labelledby="libraries">
-        <h2 id="libraries" class="igan-section-title">The libraries</h2>
-        <ul>
-          {
-            libraries.map((library) => (
-              <li class="igan-lift">
-                <div class="igan-piece igan-card">
-                  <h3>{library.name}</h3>
-                  <p class="igan-card-id">{library.package}</p>
-                  <p>{library.summary}</p>
-                  <div class="install">
-                    <Install pkg={library.package} dev={library.dev} />
-                  </div>
-                  {library.live && (
-                    <figure class="live">
-                      <figcaption>
-                        <code>
-                          yuga().tz("{library.live.zone}").format("{library.live.format}")
-                        </code>
-                      </figcaption>
-                      <output
-                        data-zone={library.live.zone}
-                        data-format={library.live.format}
-                        aria-live="off"
-                      />
-                    </figure>
-                  )}
-                  {library.files && (
-                    <figure class="live run" aria-label="A test run in vitest-report">
-                      <Run files={library.files} />
-                    </figure>
-                  )}
-                  <nav aria-label={`${library.name} links`}>
-                    {library.links.map((link) => (
-                      <a href={link.href}>{link.label}</a>
-                    ))}
-                  </nav>
-                </div>
-              </li>
-            ))
-          }
+      <section class="wrap rules" aria-labelledby="rules">
+        <h2 id="rules" class="h2">House rules</h2>
+        <ul class="list">
+          <li>
+            <h3>Temporal first</h3>
+            <p>The platform has a real date API now. yuga builds on it, and stays off it where it’s slow.</p>
+          </li>
+          <li>
+            <h3>Results in public</h3>
+            <p>Tests, benchmarks and size are published for every commit, pull requests included.</p>
+          </li>
+          <li>
+            <h3>Small on purpose</h3>
+            <p>yuga’s core is about 6 kB. Everything else is an addon, and an app ships the ones it installs.</p>
+          </li>
+          <li>
+            <h3>MIT licensed</h3>
+            <p>All of it, these sites too. The source is on <a href="https://github.com/igan-project">GitHub</a>.</p>
+          </li>
         </ul>
       </section>
     </main>
 
     <Footer>
-      igan's libraries are MIT licensed. The sites, and the design and architecture notes, live in <a
+      igan’s libraries are MIT licensed. The sites, and the design and architecture notes, live in <a
         href="https://github.com/igan-project/atmospherics">atmospherics</a
       >.
+      <CutLetters slot="run" viewBox="0 0 1440 260" preserveAspectRatio="none" letters={foot} />
     </Footer>
   </body>
 </html>
 
-<script>
-  // NOTE: yuga runs live in its own card. Browsers without `Temporal` get the polyfill first, only
-  // then is yuga loaded.
-  const outputs = document.querySelectorAll<HTMLOutputElement>("output[data-zone]");
-
-  if (outputs.length) {
-    if (!("Temporal" in globalThis)) await import("temporal-polyfill/global");
-
-    const [{ yuga }, { tick: write }] = await Promise.all([import("yugajs"), import("@igan/theme/tick.ts")]);
-    const tick = () => {
-      for (const output of outputs) {
-        write(output, yuga().tz(output.dataset.zone!).format(output.dataset.format));
-      }
-    };
-
-    tick();
-    // NOTE: Ticks on the second rather than a second after the page loaded.
-    setTimeout(
-      () => {
-        tick();
-        setInterval(tick, 1000);
-      },
-      1000 - (Date.now() % 1000)
-    );
-  }
-</script>
-
 <style>
-  /*
-   * The hero: the copy on the left, the mark bleeding off the right edge. The copy stops short of
-   * the mark, which starts at 116vw minus its width: black type on the black mark can't be read.
-   */
-  .hero {
-    display: grid;
-    align-items: end;
-    min-height: min(78vh, 52rem);
-    padding-block: clamp(3rem, 8vw, 6rem) clamp(5rem, 12vw, 9rem);
-  }
-
-  .hero-copy {
-    position: relative;
-    z-index: 1;
-    max-width: min(46rem, calc(116vw - min(62vw, 46rem) - var(--igan-gutter) - 1.5rem));
-  }
-
-  h1 {
-    margin: 0 0 1.5rem;
-    font-family: var(--igan-display);
-    font-weight: 800;
-    font-size: var(--igan-step-4);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-
-  .hero-copy p {
-    max-width: 34rem;
-    margin: 0;
-    color: var(--igan-white);
-    font-size: var(--igan-step-1);
-    line-height: 1.4;
-  }
-
-  .hero :global(.hero-mark) {
-    position: absolute;
-    right: -16vw;
-    top: 50%;
-    width: min(62vw, 46rem);
-    translate: 0 -50%;
-    color: var(--igan-black);
-  }
-
   .libraries {
-    padding: clamp(2rem, 6vw, 4rem) var(--igan-gutter) clamp(4rem, 10vw, 7rem);
+    padding-top: var(--s8);
   }
 
-  .libraries > ul {
+  article {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--s7);
+    align-items: center;
+    padding-bottom: var(--s8);
   }
 
-  .install {
-    margin: 0.25rem 0 1.25rem;
+  article > * {
+    min-width: 0;
   }
 
-  /* Both showcases are the same height, whatever they hold. */
-  .live {
-    height: 5rem;
+  /* One tool on its project's plate. */
+  .picture {
+    height: 24rem;
+  }
+
+  .picture.scissors {
+    background: var(--plate-magenta);
+  }
+
+  .picture.caliper {
+    background: var(--plate-green);
+  }
+
+  .picture.clock {
+    background: var(--plate-blue);
+  }
+
+  .picture.hand {
     overflow: hidden;
-    margin: 0 0 1.25rem;
-    padding: 0.85rem 1rem;
-    border: 2px solid var(--igan-black);
-    border-radius: 0.6rem 0 0.6rem 0;
-    font-family: var(--igan-code);
-    font-size: 0.9375rem;
+    background-color: var(--plate-yellow);
   }
 
-  .live figcaption {
-    overflow-x: auto;
-    white-space: nowrap;
+  .picture img {
+    position: absolute;
   }
 
-  .live code {
-    font-family: inherit;
+  .scissors img {
+    left: 5%;
+    top: 2%;
+    width: 94%;
+    rotate: -14deg;
   }
 
-  .live output {
-    display: block;
-    min-height: 1.55em;
-    margin-top: 0.35rem;
-    color: var(--igan-white);
-    font-variant-numeric: tabular-nums;
+  .caliper img {
+    left: 4%;
+    top: 22%;
+    width: 112%;
+    rotate: 6deg;
   }
 
-  .live output:not(:empty)::before {
-    content: "→ ";
-    color: var(--igan-black);
+  .clock img {
+    left: 20%;
+    top: 7%;
+    width: 62%;
   }
 
-  /* The test run on the report's dark sheet. */
-  .run {
+  .solo {
+    position: absolute;
+    inset: 6% 6% 5%;
+    width: 88%;
+    height: 89%;
+    overflow: visible;
+  }
+
+  .text h2 {
+    margin-left: -0.04em;
+    font: clamp(2.2rem, 5.6vw, 5rem) / 1 var(--loud);
+    letter-spacing: -0.035em;
+  }
+
+  .text h2 a {
+    text-decoration: none;
+  }
+
+  .text h2 a:hover {
+    color: var(--magenta);
+  }
+
+  .text p {
+    max-width: 36rem;
+  }
+
+  .text .lead {
+    margin: var(--s4) 0 var(--s2);
+    font-weight: 600;
+  }
+
+  .install,
+  .none {
+    margin-top: var(--s5);
+  }
+
+  .none {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin-top: var(--s4);
+    font-weight: 600;
+  }
+
+  .rules {
+    padding-bottom: var(--s9);
+  }
+
+  .list {
     display: grid;
-    align-content: center;
-    padding: 0 1rem;
-    background: var(--igan-gray-6);
-    font-size: 0.75rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s5);
+    margin-top: var(--s5);
   }
 
-  /*
-   * The mark's pieces: on load they slide together along the slash, the way scrolling takes them
-   * apart again (`transform` for one, `translate` for the other, so the two add up). The hero's long
-   * shadow falls and stretches with them (`.igan-hero`).
-   */
-  .hero :global(.hero-mark path:nth-child(1)) {
-    --drift: -70px;
+  .list h3 {
+    font: 650 var(--t-h3) / 1.3 var(--text);
   }
 
-  .hero :global(.hero-mark path:nth-child(2)) {
-    --drift: 30px;
+  .list p {
+    max-width: 34rem;
+    color: var(--ink-2);
   }
 
-  .hero :global(.hero-mark path:nth-child(3)) {
-    --drift: 150px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero :global(.hero-mark path) {
-      animation: assemble 520ms var(--igan-ease) backwards;
+  @media (max-width: 47.99rem) {
+    article,
+    .list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
     }
 
-    .hero :global(.hero-mark path:nth-child(2)) {
-      animation-delay: 60ms;
+    .picture {
+      height: 15rem;
     }
 
-    .hero :global(.hero-mark path:nth-child(3)) {
-      animation-delay: 120ms;
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .hero :global(.hero-mark path) {
-        animation:
-          assemble 520ms var(--igan-ease) backwards,
-          drift linear both;
-        animation-timeline: auto, scroll(root);
-        animation-range: normal, 0 90vh;
-      }
-    }
-
-    @keyframes assemble {
-      from {
-        transform: translate(calc(var(--drift) * -1.5), calc(var(--drift) * -1.5));
-      }
-    }
-
-    @keyframes drift {
-      to {
-        translate: var(--drift) var(--drift);
-      }
+    .clock img {
+      left: 28%;
+      top: 4%;
+      width: 44%;
     }
   }
 
-  /* On a phone the mark sits above the copy, which starts below it. */
-  @media (max-width: 40rem) {
-    .hero :global(.hero-mark) {
-      top: 1.5rem;
-      right: -12vw;
-      width: 55vw;
-      translate: none;
+  @media print {
+    .picture,
+    .install :global(.copy) {
+      display: none;
     }
 
-    .hero {
-      padding-top: calc(1.5rem + 55vw + 2rem);
+    article {
+      display: block;
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<style is:global>
+  /* NOTE: A narrow screen with the text at 200%. */
+  /* Small enough that "Libraries" and "schedules" stay whole, still larger than at 100%. */
+  .intro h1.loud1 {
+    font-size: min(var(--t-loud-1), 12.5vw);
+  }
+
+  @media (max-width: 17rem) {
+    /* The install command on its own lines, with Copy under it, not a few characters beside it. */
+    .libraries .igan-install .box {
+      flex-wrap: wrap;
+      width: auto;
     }
 
-    .hero-copy {
-      max-width: none;
+    .libraries .igan-install code {
+      flex-basis: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .libraries .igan-install .copy {
+      flex: 1;
+      min-height: 2.75rem;
+      border-top: 2px solid var(--ink);
+      border-left: 0;
     }
   }
 </style>

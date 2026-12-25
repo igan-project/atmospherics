@@ -1,0 +1,7 @@
+/* A site's voice: vitest-report's green (see voices/magenta.css for what each token is). */
+:root, .paper { --voice: var(--green); --on-voice: #fff; --voice-text: var(--green); --voice-line: var(--voice); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-voice: #141214; } }
+:root[data-theme="dark"] { --on-voice: #141214; }
+
+/* The tool in a docs title block (starlight.css). */
+:root { --tool: url("../img/caliper.png"); --tool-width: 25rem; --tool-ratio: 868/394; --tool-right: -5.5rem; --tool-top: 1.6rem; --tool-rotate: 5deg; }

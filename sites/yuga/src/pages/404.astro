@@ -1,0 +1,37 @@
+---
+/*
+ * yuga's 404: 404 cut on a poster with the scissors across the 0. A splash page rather than the theme's
+ * NotFound.astro, so the bar keeps the docs' search.
+ */
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import scissors from "@igan/theme/img/scissors.png";
+import "../styles/404.css";
+---
+
+<StarlightPage
+  frontmatter={{ title: "No page here", template: "splash", editUrl: false, prev: false, next: false, pagefind: false, head: [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }] }}
+>
+  <div class="y404 poster paper not-content">
+    <div class="art" aria-hidden="true">
+      <div class="strip"></div>
+      <div class="strip right"></div>
+      <CutLetters class="four left" viewBox="0 0 300 420" preserveAspectRatio="none" letters={[{ glyph: "4", quad: [[0, 14], [296, 4], [280, 410], [4, 418]] }]} />
+      <CutLetters class="four last" viewBox="0 0 300 420" preserveAspectRatio="none" letters={[{ glyph: "4", quad: [[20, 6], [300, 16], [298, 416], [2, 408]] }]} />
+      <div class="zero">
+        <CutLetters viewBox="0 0 300 420" letters={[{ glyph: "0", quad: [[52, 30], [262, 20], [240, 396], [36, 386]], ink: "ink" }]} />
+      </div>
+      <img class="ht tool" src={scissors.src} width={scissors.width} height={scissors.height} alt="" />
+    </div>
+    <div class="wrap message">
+      <h1 id="_top" class="loud1">No page here</h1>
+      <div>
+        <p class="lead">The page moved, or the link is wrong. Try the first steps, the API reference or the search above.</p>
+        <p class="go">
+          <a class="btn" href="/start/first-steps/">First steps</a>
+          <a class="btn line" href="/reference/">API reference</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</StarlightPage>

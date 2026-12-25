@@ -1,0 +1,32 @@
+---
+// NOTE: Names Starlight and Expressive Code leave out or get wrong, set on the page as it is: each
+// scrolling code block is its own region, and the search button's name has the words it shows.
+---
+
+<script>
+  const name = () => {
+    const blocks = [...document.querySelectorAll(".expressive-code pre")];
+
+    blocks.forEach((pre, index) => {
+      // NOTE: Expressive Code makes a block a region only while it scrolls; a name is allowed only then.
+      if (!pre.hasAttribute("role")) return pre.removeAttribute("aria-label");
+
+      const title = pre.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+      pre.setAttribute("aria-label", `Code ${index + 1} of ${blocks.length}${title ? `: ${title}` : ""}`);
+    });
+
+    const search = document.querySelector<HTMLButtonElement>("site-search button[data-open-modal]");
+    const words = search?.innerText.replace(/\s+/g, " ").trim();
+    if (words) search!.setAttribute("aria-label", words);
+  };
+
+  // NOTE: The roles come and go with the blocks' widths, after the page has loaded.
+  new MutationObserver((changes) => {
+    if (changes.some(({ target }) => (target as Element).matches("pre"))) name();
+  }).observe(document.documentElement, { subtree: true, attributeFilter: ["role"] });
+
+  // With Astro's router `astro:page-load` comes after each page; without it, only this run.
+  document.addEventListener("astro:page-load", name);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", name);
+  else name();
+</script>

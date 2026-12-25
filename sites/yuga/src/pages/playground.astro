@@ -2,10 +2,10 @@
 // NOTE: The playground: code on the left, what it logs on the right, run as you type. It runs in a
 // worker (see `src/playground/worker.ts`), so a loop that never ends can't hang the page.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import Mark from "@igan/theme/components/Mark.astro";
 import { highlight } from "../playground/highlight";
+import "../styles/playground.css";
 
-const example = `// yuga is in scope, with every extension and plugin installed.
+const example = `// yuga is in scope, with every addon installed.
 const now = yuga();
 
 console.log(now.format("dddd D MMMM YYYY, HH:mm"));
@@ -24,43 +24,44 @@ return now.add(1, "month").startOf("week");
 <StarlightPage
   frontmatter={{
     title: "Playground",
-    description: "Try yuga in the browser, with every extension and plugin installed.",
+    description: "Try yuga in the browser, with every addon installed.",
     tableOfContents: false,
     editUrl: false,
     prev: false,
     next: false,
   }}
 >
-  <p>
-    Write JavaScript with <code>yuga</code> in scope. Every extension and plugin is installed, and
-    <code>console.log</code> and a <code>return</code> show in the output. The code is kept in the
-    link, so copying it shares it.
-  </p>
-
   <div class="playground not-content">
-    <div class="pane">
+    <section class="pane" aria-labelledby="code-label">
       <div class="bar">
-        <label for="code">Code</label>
+        <h2 id="code-label">Code</h2>
         <button type="button" data-action="reset">Reset</button>
+        <button type="button" data-action="share">Copy link</button>
       </div>
       <div class="editor">
         <pre class="highlight" aria-hidden="true"><code set:html={highlight(example)} /></pre>
-        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" data-example={example}
-          >{example}</textarea
-        >
+        <textarea id="code" aria-labelledby="code-label" spellcheck="false" autocapitalize="off" autocomplete="off" data-example={example}>{example}</textarea>
       </div>
-    </div>
-    <div class="pane">
+    </section>
+    <section class="pane result" aria-labelledby="output-label">
       <div class="bar">
-        <span id="output-label">Output</span>
+        <h2 id="output-label">Output</h2>
         <span class="status" aria-live="polite"></span>
       </div>
-      <output class="output" aria-labelledby="output-label"></output>
-    </div>
+      <output class="output" tabindex="0" aria-labelledby="output-label">
+        <noscript><p class="empty">Running the code needs JavaScript.</p></noscript>
+      </output>
+    </section>
   </div>
 
+  <p class="hint">
+    Write JavaScript with <code>yuga</code> in scope. Every addon is installed, and
+    <code>console.log</code> and a <code>return</code> show in the output. The code is kept in the
+    link, so copying it shares it. It runs as you type. Press Escape, then Tab, to leave the editor.
+  </p>
+
   <template id="empty">
-    <div class="empty"><Mark class="empty-mark" /><span>Nothing logged.</span></div>
+    <p class="empty">Nothing logged.</p>
   </template>
 </StarlightPage>
 
@@ -72,6 +73,7 @@ return now.add(1, "month").startOf("week");
   const colors = document.querySelector<HTMLElement>(".playground .highlight code")!;
   const output = document.querySelector<HTMLOutputElement>(".playground .output")!;
   const status = document.querySelector<HTMLElement>(".playground .status")!;
+  const share = document.querySelector<HTMLButtonElement>(".playground [data-action=share]")!;
   const example = code.dataset.example!;
   const empty = document.querySelector<HTMLTemplateElement>("#empty")!;
 
@@ -122,20 +124,19 @@ return now.add(1, "month").startOf("week");
   let running: ReturnType<typeof setTimeout> | undefined;
 
   const show = (lines: Line[]) => {
+    const failed = lines.some(({ level }) => level === "error");
+
     clearTimeout(running);
     delete output.dataset.state;
-    status.textContent = "";
-
-    // NOTE: The pane's edge flashes, magenta for a result and pink for an error, then settles.
-    output.classList.remove("flash", "flash-error");
-    void output.offsetWidth;
-    output.classList.add(lines.some(({ level }) => level === "error") ? "flash-error" : "flash");
+    status.textContent = failed ? "Stopped by an error" : "Ran";
+    status.classList.toggle("bad", failed);
 
     output.replaceChildren(
       ...lines.map(({ level, text }) => {
         const line = document.createElement("pre");
 
-        line.className = level;
+        // NOTE: What the code returns, which the worker starts with an arrow, stands on ink.
+        line.className = text.startsWith("← ") ? "returned" : level;
         line.textContent = text;
         return line;
       })
@@ -146,9 +147,12 @@ return now.add(1, "month").startOf("week");
   const run = async () => {
     const id = ++last;
 
-    status.textContent = "Running…";
     clearTimeout(running);
-    running = setTimeout(() => (output.dataset.state = "running"), 150);
+    running = setTimeout(() => {
+      status.textContent = "Running…";
+      status.classList.remove("bad");
+      output.dataset.state = "running";
+    }, 150);
     await ready;
     if (id !== last) return;
 
@@ -198,243 +202,16 @@ return now.add(1, "month").startOf("week");
     run();
   });
 
+  let copied: ReturnType<typeof setTimeout> | undefined;
+
+  share.addEventListener("click", () => {
+    history.replaceState(null, "", `#${encode(code.value)}`);
+    void navigator.clipboard?.writeText(location.href);
+    share.textContent = "Copied";
+    clearTimeout(copied);
+    copied = setTimeout(() => (share.textContent = "Copy link"), 1400);
+  });
+
   start();
   run();
 </script>
-
-<style>
-  /* NOTE: Without the page's table of contents, the two panes take its room. */
-  :global(:root:has(.playground)) {
-    --sl-content-width: 76rem;
-  }
-
-  .playground {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .pane {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 2rem;
-    color: var(--sl-color-gray-2);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .bar button {
-    padding: 0.2rem 0.75rem;
-    border: 0;
-    border-radius: 0.5rem 0 0 0;
-    background: var(--sl-color-gray-5);
-    color: var(--sl-color-white);
-    font: 600 0.8125rem var(--igan-code);
-    cursor: pointer;
-  }
-
-  .bar button:hover {
-    background: var(--igan-magenta);
-  }
-
-  .status {
-    color: var(--sl-color-gray-3);
-    font-weight: 400;
-  }
-
-  /* Both panes are pieces like the docs' code blocks: a magenta edge, the top right corner cut. */
-  .editor,
-  .output {
-    flex: 1;
-    min-height: 26rem;
-    margin: 0;
-    padding: 1rem 1.25rem;
-    border: 0;
-    border-left: 3px solid var(--igan-magenta);
-    border-radius: 0;
-    background: #0d0d0d;
-    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
-    font: 0.875rem/1.65 var(--igan-code);
-  }
-
-  /* The textarea and its coloured copy share one cell, set alike to the pixel. */
-  .editor {
-    display: grid;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .editor > * {
-    grid-area: 1 / 1;
-    margin: 0;
-    padding: 1rem 1.25rem;
-    border: 0;
-    font: inherit;
-    letter-spacing: normal;
-    tab-size: 2;
-    white-space: pre;
-    overflow-wrap: normal;
-  }
-
-  .highlight {
-    overflow: hidden;
-    background: none;
-    color: #e6edf3;
-    pointer-events: none;
-  }
-
-  .highlight code {
-    display: block;
-    padding: 0;
-    background: none;
-    font: inherit;
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 26rem;
-    background: transparent;
-    color: transparent;
-    caret-color: var(--igan-white);
-  }
-
-  textarea::selection {
-    background: rgb(222 0 85 / 0.45);
-    color: transparent;
-  }
-
-  textarea:focus-visible {
-    outline: 2px solid var(--igan-white);
-    outline-offset: -2px;
-  }
-
-  /* expressive-code's github-dark-default, the docs' code theme. */
-  .highlight :global(.comment) {
-    color: #8b949e;
-  }
-
-  .highlight :global(.string) {
-    color: #a5d6ff;
-  }
-
-  .highlight :global(.constant) {
-    color: #79c0ff;
-  }
-
-  .highlight :global(.keyword),
-  .highlight :global(.operator) {
-    color: #ff7b72;
-  }
-
-  .highlight :global(.call) {
-    color: #d2a8ff;
-  }
-
-  /* The output is the smaller pane: a third of the width beside the code, short below it on a phone. */
-  @media (min-width: 72rem) {
-    .playground {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 72rem) {
-    .output {
-      min-height: 8rem;
-    }
-  }
-
-  .output {
-    display: block;
-    overflow: auto;
-    font-size: 0.8125rem;
-    border-left-color: var(--sl-color-gray-5);
-    color: var(--sl-color-gray-3);
-  }
-
-  .output :global(pre) {
-    margin: 0;
-    padding: 0.2rem 0;
-    border-bottom: 1px solid #1a1a1a;
-    background: none;
-    color: var(--sl-color-white);
-    font: inherit;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .output :global(pre.error) {
-    color: #ff6b9d;
-  }
-
-  /* While a run takes a while: magenta stripes along the pane's top edge, moving along the slash. */
-  .output {
-    position: relative;
-  }
-
-  .output::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 3px;
-    background: repeating-linear-gradient(-45deg, var(--igan-magenta) 0 6px, transparent 6px 12px);
-    opacity: 0;
-  }
-
-  .output[data-state="running"]::before {
-    opacity: 1;
-  }
-
-  .empty {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--sl-color-gray-4);
-  }
-
-  .empty :global(.empty-mark) {
-    width: 1.5rem;
-    color: var(--sl-color-gray-5);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .output[data-state="running"]::before {
-      animation: stripes 600ms linear infinite;
-    }
-
-    .output:global(.flash) {
-      animation: flash 400ms var(--igan-ease);
-    }
-
-    .output:global(.flash-error) {
-      animation: flash-error 400ms var(--igan-ease);
-    }
-  }
-
-  /* One stripe's width along the edge, 12px across the 45°: the loop has no seam. */
-  @keyframes stripes {
-    to {
-      background-position-x: 16.97px;
-    }
-  }
-
-  @keyframes flash {
-    from {
-      border-left-color: var(--igan-magenta);
-    }
-  }
-
-  @keyframes flash-error {
-    from {
-      border-left-color: #ff6b9d;
-    }
-  }
-</style>

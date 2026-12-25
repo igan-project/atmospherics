@@ -1,0 +1,582 @@
+---
+/*
+ * pora's hero: an alarm clock cut into eight strips, one for each Wednesday of a weekly event, the third
+ * cancelled. Three radio buttons say what dragging the 27th to Thursday meant, and `:has()` moves the
+ * strips. The strips are one picture (assets/clock-face.webp, and its minute hand, clock-hand.webp, at most 540px wide here, so
+ * its dots are sharp at 2x), each showing its own eighth.
+ *
+* clock-tick.js adds the motion: as the page opens the hand ticks and knocks the 27th out of line.
+ *
+ * The sentences and the picture's descriptions agree with the glossary: an edit of all moves the
+ * cancelled week too, and it stays cancelled.
+ */
+import tick from "./clock-tick.js?raw";
+
+const day = (week: number, later = 0) => new Date(Date.UTC(2027, 0, 6 + 7 * week + later));
+const month = (date: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" }).format(date);
+
+/** The eight times of the event, 6 January to 24 February. */
+const weeks = Array.from({ length: 8 }, (_, week) => ({
+  wednesday: day(week).getUTCDate(),
+  thursday: day(week, 1).getUTCDate(),
+}));
+
+/** The empty weeks before and after, where the window has room for them. */
+const before = Array.from({ length: 14 }, (_, k) => day(k - 14));
+const after = Array.from({ length: 14 }, (_, k) => day(k + 8));
+
+const scopes = [
+  {
+    value: "one",
+    label: "only this one",
+    say: "Only the 27th moves, and becomes an exception. Later edits to the series leave it alone.",
+    picture:
+      "An alarm clock cut into eight strips, one for each Wednesday from 6 January to 24 February. The strip of 20 January is faint and struck out: it is cancelled. The strip of the 27th has dropped to Thursday the 28th, and is a different colour. The others stay in line.",
+  },
+  {
+    value: "fol",
+    label: "this and following",
+    say: "The series ends before the 27th. A linked one takes the five that are left, on Thursdays. The 20th stays cancelled.",
+    picture:
+      "An alarm clock cut into eight strips, one a week from 6 January. The strips of the 6th and 13th stay on Wednesday, and so does the 20th, faint and struck out: it is cancelled. The five from the 27th on have dropped together to Thursday, 28 January to 25 February.",
+  },
+  {
+    value: "all",
+    label: "all of them",
+    say: "All eight weeks move a day. The cancelled one moves too, and stays cancelled. Weeks already past would stay put, unless the app includes them.",
+    picture:
+      "An alarm clock cut into eight strips, one a week, all dropped together from Wednesday to Thursday, 7 January to 25 February. The third, now the 21st, is still faint and struck out: it is cancelled.",
+  },
+];
+---
+
+<section class="demo poster paper" aria-labelledby="_top">
+  <div data-pagefind-ignore>
+    {scopes.map(({ value, picture }) => <p class={`vh about about-${value}`}>{picture}</p>)}
+  </div>
+  <div class="weeks" aria-hidden="true" data-pagefind-ignore>
+    <i class="day we">Wed</i>
+    <i class="day th">Thu</i>
+    <ol class="no a">
+      {before.map((date) => <li><b>{date.getUTCDate()}</b>{month(date)}</li>)}
+    </ol>
+    <ol class="no z">
+      {after.map((date) => <li><b>{date.getUTCDate()}</b>{month(date)}</li>)}
+    </ol>
+    <div class="clock">
+      {
+        weeks.map(({ wednesday, thursday }, i) => (
+          <div class:list={["w", `w${i}`, { x: i === 2 }]} style={`--i:${i}`}>
+            <div class="o">
+              {/* NOTE: The hand only ever shows on the 27th and on 3 February. */}
+              <span class="k">{(i === 3 || i === 4) && <i />}</span>
+              <small>
+                <b>
+                  <span class="wd">{wednesday}</span>
+                  <span class="th">{thursday}</span>
+                </b>
+                <span class="wd">Wed</span>
+                <span class="th">Thu</span>
+              </small>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="wrap words">
+    <h1 id="_top" class="loud1">Move one Wednesday. <span>The rest hold still.</span></h1>
+    <p class="lead">
+      pora is a scheduling framework built on <a href="https://yuga.igan.dev">yuga</a>: repeating events
+      that stay correct when you edit them. It is still being planned. <i>Pora</i> means “it’s time” in
+      Polish, Ukrainian and Russian. For the code, it isn’t.
+    </p>
+    <div class="ctl">
+      <p>A weekly event, eight times, with 20 January cancelled. Someone drags the 27th to Thursday. What did they mean?</p>
+      <fieldset>
+        <legend class="vh">Move</legend>
+        {
+          scopes.map(({ value, label }) => (
+            <label>
+              <input type="radio" name="scope" value={value} checked={value === "one"} />
+              <span>{label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      {/* Every sentence keeps its room, so picking one never moves the page. */}
+      <div class="say" aria-live="polite" data-pagefind-ignore="">
+        {scopes.map(({ value, say }) => <p class={`say-${value}`}>{say}</p>)}
+      </div>
+    </div>
+    <div class="go">
+      <a class="btn" href="/plan/">See the plan</a>
+      <a class="btn line" href="/glossary/">Read the glossary</a>
+    </div>
+  </div>
+</section>
+{/* NOTE: Inline, right after the hero: run any later, the finished picture would flash before the tick. */}
+<script is:inline set:html={tick} />
+
+<style>
+  /* --H is the poster's height, --s a strip's width, --d how far Thursday lies below Wednesday. */
+  .demo {
+    --H: min(76vw, clamp(36rem, 100svh - 3.5rem, 52rem));
+    --s: min(5.6vw, var(--H) * 0.081);
+    --z: 1;
+    --gap: 1.6;
+    --d: calc(var(--H) * 0.085);
+    --top: 2.6rem;
+    --lab: 4.6rem;
+    --right: calc(max(0px, 50vw - var(--page) / 2) + var(--s) * var(--gap));
+    display: grid;
+    align-items: start;
+    min-height: var(--H);
+  }
+
+  /* NOTE: The picture's description for the chosen button. The others don't exist for a screen reader. */
+  .about-fol,
+  .about-all,
+  .demo:has([value="fol"]:checked) .about-one,
+  .demo:has([value="all"]:checked) .about-one {
+    display: none;
+  }
+
+  .demo:has([value="fol"]:checked) .about-fol,
+  .demo:has([value="all"]:checked) .about-all {
+    display: block;
+  }
+
+  .weeks {
+    position: absolute;
+    inset: 0;
+    height: var(--H);
+  }
+
+  .clock {
+    position: absolute;
+    right: var(--right);
+    top: var(--top);
+    display: flex;
+    height: calc(var(--H) - var(--top) - var(--d) - 1.2rem);
+  }
+
+  .w {
+    position: relative;
+    width: var(--s);
+  }
+
+  .o {
+    position: absolute;
+    inset: 0 -0.5px 0 0;
+    background: var(--plate-blue);
+  }
+
+  .k {
+    position: absolute;
+    inset: 1.1rem 0 var(--lab);
+    overflow: hidden;
+    --x: calc(var(--s) * (4 * (1 - var(--z)) - var(--i)));
+    background: url("../assets/clock-face.webp") var(--x) 0 / calc(var(--s) * 8 * var(--z)) auto no-repeat;
+  }
+
+  /* The minute hand, on the same canvas as the clock. It turns about the screw. */
+  .k i {
+    position: absolute;
+    inset: 0;
+    background: url("../assets/clock-hand.webp") var(--x) 0 / calc(var(--s) * 8 * var(--z)) auto no-repeat;
+    transform-origin: calc(var(--x) + var(--s) * 8 * var(--z) * 0.5574) calc(var(--s) * 8 * var(--z) * 1.3244 * 0.4721);
+  }
+
+  small {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    height: var(--lab);
+    padding: 0.75rem 0 0 0.5rem;
+    color: #fff;
+    font: 600 var(--t-ui) / 1.3 var(--text);
+  }
+
+  small b,
+  .no b {
+    display: block;
+    font: 1.5rem / 1.1 var(--loud);
+    letter-spacing: -0.03em;
+  }
+
+  .th {
+    display: none;
+  }
+
+  .day.th {
+    display: block;
+  }
+
+  .w + .w .o {
+    box-shadow: inset 1px 0 rgb(255 255 255 / 0.28);
+  }
+
+  /* The cancelled week: the same piece of clock without its blue, faint, between dashed ends. */
+  .x .o {
+    border: 2px dashed var(--ink-3);
+    border-width: 2px 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .x .k {
+    opacity: 0.3;
+  }
+
+  .x small {
+    color: var(--ink-3);
+  }
+
+  .x b {
+    text-decoration: line-through var(--ink) 3px;
+  }
+
+  .demo:has([value="one"]:checked) .w3 .o,
+  .demo:has([value="fol"]:checked) :is(.w3, .w4, .w5, .w6, .w7) .o,
+  .demo:has([value="all"]:checked) .o {
+    transform: translateY(var(--d));
+  }
+
+  /* Magenta is only for the single moved strip. */
+  .demo:has([value="one"]:checked) .w3 .o {
+    background: var(--plate-magenta);
+  }
+
+  .demo:has([value="one"]:checked) .w3,
+  .demo:has([value="fol"]:checked) :is(.w3, .w4, .w5, .w6, .w7),
+  .demo:has([value="all"]:checked) .w {
+    & .wd {
+      display: none;
+    }
+
+    & .th {
+      display: revert;
+    }
+  }
+
+  .day {
+    position: absolute;
+    right: calc(var(--right) + var(--s) * 8);
+    width: 3.6rem;
+    padding-top: 0.3rem;
+    border-top: 2px solid var(--ink);
+    font: 1rem / 1 var(--loud);
+  }
+
+  .day.we {
+    top: var(--top);
+  }
+
+  .day.th {
+    top: calc(var(--top) + var(--d));
+  }
+
+  .no {
+    position: absolute;
+    bottom: calc(var(--d) + 1.2rem);
+    display: flex;
+    height: var(--lab);
+    margin: 0;
+    padding: 0;
+    color: var(--ink-3);
+    font: 500 var(--t-ui) / 1.3 var(--text);
+    list-style: none;
+  }
+
+  .no li {
+    flex: none;
+    width: var(--s);
+    padding: 0.75rem 0 0 0.5rem;
+    border-left: 1px solid var(--ink-3);
+  }
+
+  .no.a {
+    right: calc(var(--right) + var(--s) * 8);
+  }
+
+  .no.z {
+    left: calc(100% - var(--right));
+  }
+
+  .words {
+    position: relative;
+    width: 100%;
+    padding-block: 2.4rem 9rem;
+    /* NOTE: Its box spans the poster, over the clock: only its parts take the pointer, so the clock can be pointed at. */
+    pointer-events: none;
+  }
+
+  .words > * {
+    pointer-events: auto;
+    max-width: min(37rem, 100vw - var(--gutter) * 2 - var(--s) * (8 + var(--gap)) - 4.8rem);
+  }
+
+  h1 {
+    font-size: clamp(2rem, min(3.75vw, 7.2svh), 3.75rem);
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .lead {
+    margin-top: var(--s4);
+    font-size: clamp(1.0625rem, 0.55rem + 1vw, 1.25rem);
+  }
+
+  .ctl {
+    padding-top: var(--s5);
+  }
+
+  /* NOTE: Each button has its own border, laid over its neighbour's, so they can wrap with large text. */
+  fieldset {
+    display: flex;
+    min-width: 0;
+    margin: var(--s3) 0 0;
+    padding: 2px 0 0 2px;
+    border: 0;
+  }
+
+  /* NOTE: A container, as its rem is the reader's font size, however it was made large. */
+  .ctl {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 17rem) {
+    fieldset {
+      flex-wrap: wrap;
+    }
+  }
+
+  label {
+    position: relative;
+    flex: 1 1 auto;
+    margin: -2px 0 0 -2px;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  /* NOTE: 44px with the borders. A phone's buttons stay 48px, as designed. */
+  @media (min-width: 48rem) {
+    label span {
+      min-height: 2.5rem;
+    }
+  }
+
+  label:hover span {
+    background: var(--sheet);
+  }
+
+  input:checked + span {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+
+  input:focus + span {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* NOTE: Over the label's text once it's positioned, so a click on it still picks. */
+  input {
+    z-index: 2;
+  }
+
+  .say {
+    display: grid;
+    margin-top: var(--s3);
+  }
+
+  .say p {
+    grid-area: 1 / 1;
+    max-width: 36rem;
+    font-weight: 600;
+    visibility: hidden;
+  }
+
+  .demo:has([value="one"]:checked) .say-one,
+  .demo:has([value="fol"]:checked) .say-fol,
+  .demo:has([value="all"]:checked) .say-all {
+    visibility: visible;
+  }
+
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s4);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .o {
+      transition: transform 130ms cubic-bezier(0.3, 0, 0.1, 1) calc(var(--i) * 16ms);
+    }
+  }
+
+  @media (max-width: 74.99rem), (max-height: 53rem) {
+    .no.a {
+      display: none;
+    }
+  }
+
+  @media (max-width: 63.99rem) {
+    .demo {
+      --gap: 0.4;
+    }
+
+    .words {
+      padding-bottom: 4rem;
+    }
+
+    small b {
+      font-size: 1.25rem;
+    }
+
+    small {
+      padding-left: 0.35rem;
+    }
+
+    .no {
+      display: none;
+    }
+
+    label span {
+      padding-inline: 0.3rem;
+      font-size: var(--t-small);
+    }
+  }
+
+  /* A phone: the clock across the top, then the words, with the buttons next to the picture. */
+  @media (max-width: 47.99rem) {
+    .demo {
+      --H: clamp(17rem, 44svh, 26rem);
+      --s: 12.5vw;
+      --z: 0.86;
+      --d: 1.5rem;
+      --top: 0rem;
+      --lab: 3.1rem;
+      --right: 0px;
+      display: block;
+      min-height: 0;
+    }
+
+    .weeks {
+      position: relative;
+    }
+
+    .day {
+      display: none;
+    }
+
+    .day.th {
+      display: none;
+    }
+
+    .clock {
+      height: calc(var(--H) - var(--d));
+    }
+
+    /* NOTE: Capped by the window, so large text stays inside its strip. */
+    small b {
+      font-size: min(1.125rem, 6.5vw);
+    }
+
+    small {
+      padding: 0.4rem 0 0 0.35rem;
+      font-size: min(var(--t-small), 5vw);
+    }
+
+    .k {
+      inset-block: 0.5rem var(--lab);
+    }
+
+    .words {
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--s5) var(--s7);
+    }
+
+    .words > * {
+      max-width: none;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 8.4vw, 3rem);
+    }
+
+    .ctl {
+      padding-top: var(--s3);
+    }
+
+    .lead {
+      order: 1;
+    }
+
+    .go {
+      order: 2;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .clock {
+      forced-color-adjust: none;
+      background: #e4e2dc;
+    }
+  }
+
+  @media print {
+    .clock,
+    .clock * {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    fieldset {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* NOTE: Large text: the headline keeps its longest word whole and stays larger than at 100%. */
+  .words h1.loud1 {
+    min-width: min-content;
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 47.99rem) {
+    .words h1.loud1 {
+      font-size: min(clamp(1.75rem, 8.4vw, 3rem), max(1.125rem, 11vw));
+    }
+  }
+</style>

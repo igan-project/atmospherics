@@ -1,0 +1,7 @@
+/* TEMPORARY: the old black page under an old home made by hand (see legacy.css). */
+@import "./base.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #000; color: #fff; font-family: var(--text); font-size: 1.0625rem; line-height: 1.55; }
+a { color: inherit; }
+pre, code { font-family: var(--code); }

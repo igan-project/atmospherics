@@ -1,0 +1,25 @@
+---
+/*
+ * A docs page's title block: the title on its cut strip and the lead under it (the page's
+ * `description`), the site's tool beside them (the voice's CSS). A site's own notice, an older
+ * version's say, goes in the default slot and stands above the block. A splash page gets the bare `h1`.
+ */
+const { entry, hasSidebar } = Astro.locals.starlightRoute;
+const { title, description } = entry.data;
+// A title that is a path or a camelCase name breaks after a "/" or between its words before it breaks a word.
+const parts = title.split(/(?<=\/)|(?<=[a-z])(?=[A-Z])/);
+---
+
+{
+  hasSidebar ? (
+    <>
+      <slot />
+      <div class="title-block poster">
+        <h1 id="_top">{parts.map((part, index) => <>{index > 0 && <wbr />}{part}</>)}</h1>
+        {description && <p class="title-lead">{description}</p>}
+      </div>
+    </>
+  ) : (
+    <h1 id="_top">{title}</h1>
+  )
+}

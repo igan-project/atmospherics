@@ -1,0 +1,63 @@
+/*
+ * What every igan page shares, safe next to Starlight's own styles: focus and the other states, the
+ * controls, the loud layer (poster, grain, flecks, cut letters), forced colours and print. A page made
+ * by hand imports page.css, which adds the reset and the type; the docs get starlight.css.
+ */
+@import "./tokens.css";
+
+:root { scrollbar-color: var(--ink-3) transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--plate-magenta); color: #fff; }
+/* NOTE: Blue on ink is 2.2:1, so what stands on ink or a plate has its own ring. */
+.on-ink { --focus: var(--sheet); }
+.band { --focus: var(--on-plate); }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); bottom: 100%; z-index: 20; max-width: calc(100% - 2 * var(--gutter)); background: var(--ink); color: var(--sheet); padding: .5rem 1rem; }
+.skip:focus { top: .5rem; bottom: auto; }
+.wrap { box-sizing: border-box; max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Controls: square, 40 to 44px, no shadow. */
+.btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 2px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--sheet); font: 600 1rem/1 var(--text); text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--voice); border-color: var(--voice); color: var(--on-voice); }
+.btn:active { translate: 0 2px; }
+.btn.line { background: transparent; color: var(--ink); }
+.btn.line:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.btn:disabled, .btn[aria-disabled="true"] { background: transparent; border-color: var(--rule); color: var(--ink-3); cursor: not-allowed; translate: none; }
+
+/* The loud layer. Only inside .poster and one full-ink .band. Never under body text or code. */
+.paper { color: var(--ink); }
+.poster { position: relative; background: var(--paper) url("./img/grain.png"); overflow: clip; }
+/* Cut letters (CutLetters.astro): flat ink with flecks. */
+.cut { fill: var(--voice); -webkit-mask: url("./img/fleck.png") 0 0 / 320px; mask: url("./img/fleck.png") 0 0 / 320px; }
+.cut.magenta { fill: var(--magenta); }
+.cut.blue { fill: var(--blue); }
+.cut.green { fill: var(--green); }
+.cut.yellow { fill: var(--plate-yellow); }
+.cut.ink { fill: var(--ink); }
+/* A halftone picture. */
+.ht { pointer-events: none; user-select: none; max-width: none; height: auto; }
+
+.loud1 { font: var(--t-loud-1)/1 var(--loud); letter-spacing: -.02em; }
+.loud2 { font: var(--t-loud-2)/.92 var(--loud); letter-spacing: -.03em; }
+.h2 { font: clamp(1.625rem, 1.2rem + 1.5vw, 2.375rem)/1.08 var(--loud); letter-spacing: -.02em; }
+.lead { font-size: var(--t-lead); line-height: 1.45; }
+/* API marks: since which version, and the like. */
+.smp { display: inline-block; font: 650 var(--t-small)/1 var(--text); border: 1px solid currentColor; padding: .2rem .4rem; margin-right: .35rem; color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color var(--quick), color var(--quick), border-color var(--quick); }
+}
+
+@media (forced-colors: active) {
+  .btn { border-color: ButtonText; }
+  [aria-current="page"], [role="tab"][aria-selected="true"], input:checked + span { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  [aria-current="page"] :is(span, small) { color: HighlightText !important; }
+  .cut { fill: CanvasText; }
+}
+
+@media print {
+  :root, :root[data-theme], :root:not([data-theme="light"]), .paper { color-scheme: light; --magenta: #de0055; --blue: #2233d0; --green: #007a48; --on-voice: #f7f6f3; --paper: #fff; --sheet: #fff; --well: #fff; --strip: #fff; --on-strip: #000; --ink: #000; --ink-2: #222; --ink-3: #444; --rule: #999; --magenta-text: #000; --voice-text: #000; }
+  .skip, .btn, theme-switch, dialog, .igan-bar, .igan-foot { display: none !important; }
+  .poster { background: none; }
+}

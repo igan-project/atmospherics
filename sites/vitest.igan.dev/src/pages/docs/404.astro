@@ -1,0 +1,20 @@
+---
+// NOTE: The Worker's answer for an unknown page of the docs: a link's mistake, not a report's age.
+import NotFound from "@igan/theme/components/NotFound.astro";
+import "@igan/theme/voices/green.css";
+import caliper from "@igan/theme/img/caliper.png";
+import "../../bar.css";
+import "../../caliper-404.css";
+import { pageLinks } from "../../links";
+---
+
+<NotFound
+  name="vitest-report"
+  links={pageLinks}
+  line="The page moved, or the link is wrong."
+  actions={[
+    { label: "The docs", href: "/docs/" },
+    { label: "Every package", href: "/" },
+  ]}
+  tool={{ src: caliper.src, width: caliper.width, height: caliper.height }}
+/>

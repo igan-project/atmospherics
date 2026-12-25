@@ -1,8 +1,8 @@
 ---
-// NOTE: The display type is the first thing painted (every hero's heading), so it's fetched with the
-// page instead of after the CSS: no heading drawn in the fallback first. The same file theme.css's
-// `@font-face` asks for, so the browser uses this download.
-import display from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+// NOTE: The two faces on the first screen (headings and text) are fetched with the page instead of
+// after the CSS. The same files tokens.css's `@font-face` asks for, so the browser uses these downloads.
+import loud from "../fonts/special-gothic-expanded-one.woff2?url";
+import text from "../fonts/special-gothic.woff2?url";
 ---
 
-<link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+{[loud, text].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}

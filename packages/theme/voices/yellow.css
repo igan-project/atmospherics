@@ -1,0 +1,10 @@
+/*
+ * A site's voice: hidori's yellow (see voices/magenta.css for what each token is). Yellow is a ground,
+ * never a line on light: its underlines and marks are ink there.
+ */
+:root, .paper { --voice: var(--plate-yellow); --on-voice: var(--on-yellow); --voice-text: var(--yellow-text); --voice-line: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --voice-line: var(--plate-yellow); } }
+:root[data-theme="dark"] { --voice-line: var(--plate-yellow); }
+
+/* The tool in a docs title block (starlight.css): the needle, against the edge, where its thread is cut off. */
+:root { --tool: url("../../../brand/logos/hidori/logo-bare.svg"); --tool-width: 12.5rem; --tool-ratio: 1/1; --tool-right: 0rem; --tool-top: 0.5rem; --tool-rotate: 0deg; }

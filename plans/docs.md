@@ -10,7 +10,7 @@ One look and one repository (this one) for every igan site. `igan.dev` is about 
 | yuga | `yuga.igan.dev` | Docs (`sites/yuga`) | Astro + Starlight |
 | vitest-report and reports | `vitest.igan.dev` | Front page and vitest-report's docs at `/docs/` and API reference at `/reference/` (`sites/vitest.igan.dev`); every package's reports from R2 ([`hosting.md`](hosting.md)) | Astro + Starlight, `@igan/vitest-report` |
 
-Every site imports `@igan/theme` (`packages/theme`): the palette, type, the mark and the logo's piece shape. Docs on Starlight also share `starlight.css` and the overrides in `components/starlight/` (the title, the header's links, dark only). A library's docs change nothing in the theme, they only add their own content.
+Every site imports `@igan/theme` (`packages/theme`, see its README): the tokens in light and dark, the fonts, the mark and the shared parts. Docs on Starlight also share `starlight.css` and the overrides in `components/starlight/` (the title block, the header's links, the light and dark switch). A library's docs change nothing in the theme: they pick their voice and add their own content.
 
 ## igan.dev
 
@@ -24,9 +24,9 @@ Later, once there is something to put there:
 
 ## yuga.igan.dev
 
-Starlight, with `@igan/theme` mapped onto Starlight's color and font variables (`sites/yuga/src/styles/yuga.css`), dark only. The content comes from yuga's README and its Day.js parity document (now the site's own page, `about/dayjs-parity.md`), split by task rather than by Day.js's API list.
+Starlight, with `@igan/theme`'s docs look, light and dark: the system's theme until the switch in the bar picks one. The content comes from yuga's README and its Day.js parity document (now the site's own page, `about/dayjs-parity.md`), split by task rather than by Day.js's API list.
 
-The design is igan.dev's, kept quiet so the docs read: the front page (`src/pages/index.astro`, outside Starlight) is igan.dev's magenta hero and slash with "yuga" as big as the type goes and yuga running live in three time zones. The docs pages are black with magenta only where it means something: the current page in the sidebar (a piece cut at 45°), the rule under the header and under table heads, the edge of code blocks and links' underlines. Headings are Unbounded, text Archivo, code JetBrains Mono, and code blocks and asides are cut like the logo's pieces.
+The design is the one in `@igan/theme`: a title block on each docs page is the one loud thing, and text and code sit on flat colour. The home pages (posters on light paper in both themes) are being rebuilt; until then the old dark ones stay.
 
 - **Start**
   - Install and requirements (native Temporal or `temporal-polyfill`)

@@ -1,319 +1,1592 @@
 /*
- * Every igan library's docs on Starlight (yuga.igan.dev, vitest.igan.dev/docs/), in igan's look
- * (theme.css). Starlight's own variables carry the palette and type; the rest gives its blocks the
- * logo's shapes. Dark only, see components/starlight/ThemeProvider.astro.
+ * Every igan library's docs on Starlight: the design's docs look (top bar, sidebar, title strip, lead,
+ * contents, headings, code, tabs, asides, tables, pager, search, menus). A site adds a voice to
+ * `customCss` after this file (`@igan/theme/voices/blue.css`), which colours the marks and brings the
+ * title block's tool. Starlight keeps its own CSS in cascade layers, so these rules win as they are.
  */
-:root,
-:root[data-theme="dark"] {
-  --sl-color-accent-low: var(--igan-magenta-low);
-  --sl-color-accent: var(--igan-magenta);
-  --sl-color-accent-high: var(--igan-blush);
+@import "./base.css";
 
-  /* igan's neutral greys: no tint against the magenta. */
-  --sl-color-white: var(--igan-white);
-  --sl-color-gray-1: var(--igan-gray-1);
-  --sl-color-gray-2: var(--igan-gray-2);
-  --sl-color-gray-3: var(--igan-gray-3);
-  --sl-color-gray-4: var(--igan-gray-4);
-  --sl-color-gray-5: var(--igan-gray-5);
-  --sl-color-gray-6: var(--igan-gray-6);
-  --sl-color-black: var(--igan-black);
+/* 1. Colours, type and widths, as Starlight's variables. One set: the tokens change with the theme. */
+:root {
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: var(--ink-2);
+  --sl-color-gray-3: var(--ink-3);
+  --sl-color-gray-4: var(--ink-3);
+  --sl-color-gray-5: var(--rule);
+  --sl-color-gray-6: var(--well);
+  --sl-color-gray-7: var(--well);
+  --sl-color-black: var(--sheet);
+  --sl-color-bg: var(--sheet);
+  --sl-color-bg-nav: var(--sheet);
+  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-bg-inline-code: var(--well);
+  --sl-color-hairline: var(--rule);
+  --sl-color-hairline-light: var(--rule);
+  --sl-color-hairline-shade: var(--rule);
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--voice-text);
+  --sl-color-text-invert: var(--on-voice);
+  --sl-color-accent-low: var(--well);
+  --sl-color-accent: var(--voice-line);
+  --sl-color-accent-high: var(--ink);
+  --sl-color-bg-accent: var(--voice);
 
-  --sl-color-bg: var(--igan-black);
-  --sl-color-bg-nav: var(--igan-black);
-  --sl-color-bg-sidebar: var(--igan-black);
-  --sl-color-hairline: var(--igan-gray-5);
-  --sl-color-hairline-light: var(--igan-gray-5);
-  --sl-color-hairline-shade: var(--igan-gray-5);
-
-  --sl-font: var(--igan-text);
-  --sl-font-mono: var(--igan-code);
-  --sl-text-base: 1.0625rem;
+  --sl-font: var(--text);
+  --sl-font-mono: var(--code);
+  --sl-text-base: var(--t-body);
+  --sl-text-body: var(--t-body);
   --sl-line-height: 1.6;
 
-  --sl-color-text-accent: var(--igan-pink);
-  --sl-color-text-invert: var(--igan-white);
+  --sl-nav-height: calc(var(--bar) + 2px);
+  --sl-nav-pad-x: var(--gutter);
+  --sl-sidebar-width: calc(var(--gutter) + 15.5rem);
+  --sl-content-width: 46rem;
+  --sl-content-pad-x: var(--gutter);
+  --docs-pad: var(--gutter);
 }
 
-/*
- * Headings are the logo's type. NOTE: Not in `.not-content` blocks (the front page), whose headings
- * are igan's own (`.igan-section-title`).
- */
-.sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)),
-h1#_top {
-  font-family: var(--igan-display);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+@media (min-width: 50rem) {
+  :root {
+    --sl-content-pad-x: clamp(2.25rem, 3vw, 4.5rem);
+    --docs-pad: var(--sl-content-pad-x);
+  }
 }
 
-h1#_top {
-  font-weight: 800;
-  font-size: clamp(2rem, 5vw, 3rem);
+html {
+  scroll-padding-top: calc(var(--sl-nav-height) + 1rem);
 }
 
-.sl-markdown-content h2:not(:where(.not-content *)) {
-  font-weight: 700;
-  font-size: 1.6rem;
+body {
+  font-size: var(--t-body);
+  font-synthesis: none;
 }
 
-.sl-markdown-content h3:not(:where(.not-content *)) {
-  font-weight: 600;
-  font-size: 1.2rem;
+:is(code, pre, kbd) {
+  font-family: var(--code);
 }
 
+/* 2. The top bar: the mark and name, the search at the sidebar's edge, the links, the pickers. */
 header.header {
-  border-bottom: 0;
+  height: var(--sl-nav-height);
+  padding: 0 var(--gutter);
+  border-bottom: 2px solid var(--ink);
+  background: var(--sheet);
 }
 
-/* Starlight's rule between the links and the theme picker, which is gone. */
-header .social-icons::after {
+header.header > .header {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  height: 100%;
+}
+
+header .title-wrapper {
+  flex: none;
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
+header .right-group {
+  margin-left: auto;
+  gap: var(--s5);
+}
+
+header .right-group .social-icons::after {
   content: none;
 }
 
-/*
- * The front page has no sidebar, so no menu holds the header's links on a phone: they stay in the
- * header (see components/starlight/Links.astro for the narrow set).
- */
+header site-search {
+  display: flex;
+}
+
+site-search > button[data-open-modal] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: var(--control);
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 400 var(--t-ui) / 1 var(--text);
+}
+
+site-search > button[data-open-modal]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+site-search > button[data-open-modal] > kbd {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: var(--t-small) / 1 var(--text);
+}
+
+site-search > button[data-open-modal] > kbd kbd {
+  font: inherit;
+}
+
+@media (min-width: 50rem) {
+  header .title-wrapper {
+    width: calc(var(--sl-sidebar-width) - var(--gutter) - var(--s5));
+  }
+
+  header site-search,
+  site-search > button[data-open-modal] {
+    width: 17rem;
+    max-width: 17rem;
+  }
+
+  /* The pickers and the switch stand in the bar; Starlight puts them in the menu below this. */
+  header .right-group {
+    display: flex;
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header.header > .header,
+  header .right-group {
+    gap: 1rem;
+  }
+
+  header site-search,
+  site-search > button[data-open-modal] {
+    width: 13rem;
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header site-search,
+  site-search > button[data-open-modal] {
+    width: 9rem;
+  }
+}
+
+/* The front page has no sidebar, so no menu holds the header's links on a phone: they stay here. */
 :root:not([data-has-sidebar]) header .right-group {
   display: flex;
 }
 
-/*
- * The front page's bar is the docs' bar: the same margins, and the search over the text's column as
- * if there were a sidebar and a table of contents, so nothing moves going from one to the other.
- */
-@media (min-width: 50rem) {
-  :root:not([data-has-sidebar]) header.header {
-    --sl-content-inline-start: var(--sl-sidebar-width);
-    --sl-content-width: 45rem;
-    --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
-    --__toc-width: initial;
+@media (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) header.header > .header {
+    gap: 0.5rem;
+  }
+
+  header site-search {
+    margin-left: auto;
+  }
+
+  site-search > button[data-open-modal] {
+    width: var(--control);
+    justify-content: center;
+    padding: 0;
+  }
+
+  :root[data-has-sidebar] header.header > .header {
+    padding-right: calc(var(--control) + 0.6rem);
   }
 }
 
-/* On a phone the front page's hero is the name, so the header keeps only the mark. */
-@media (max-width: 50rem) {
-  :root:not([data-has-sidebar]) header .site-title .name {
-    display: none;
-  }
+/* 3. The sidebar: newsprint to the screen's edge, the current page a cut piece starting off screen. */
+.sidebar-pane {
+  border: 0;
+  background: var(--paper);
 }
 
-/*
- * The page in the sidebar is a piece of the logo: magenta, cut at 45° on the right, with the link in
- * white (4.9:1).
- */
-.sidebar-content a[aria-current="page"],
-.sidebar-content a[aria-current="page"]:hover,
-.sidebar-content a[aria-current="page"]:focus {
-  background: var(--igan-magenta);
-  color: var(--igan-white);
-  font-weight: 600;
-  border-radius: 0.5rem 0 0 0;
-  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+#starlight__sidebar .sidebar-content {
+  gap: 0;
+  padding: var(--s5) 0 0;
+  font-size: var(--t-ui);
+  scrollbar-width: thin;
 }
 
-.sidebar-content a[aria-current="page"]:focus-visible {
-  outline-offset: -4px;
+.sidebar-content ul {
+  padding: 0;
+}
+
+.sidebar-content li,
+.sidebar-content ul ul li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sidebar-content ul.top-level > li + li {
+  margin-top: var(--s5);
+}
+
+.sidebar-content ul.top-level > li:has(> a) + li:has(> a) {
+  margin-top: 0;
+}
+
+.sidebar-content summary {
+  padding: 0.2rem 1rem 0.2rem var(--gutter);
 }
 
 .sidebar-content .group-label .large {
-  font-family: var(--igan-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--sl-color-white);
+  color: var(--ink);
+  font: 1rem / 1.3 var(--loud);
+  letter-spacing: -0.01em;
 }
 
-/* A group inside a group (yuga's Extensions, Plugins) is a level down from the one it's in. */
 .sidebar-content ul ul .group-label .large {
-  font-family: var(--igan-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--sl-color-gray-2);
+  font: 650 var(--t-ui) / 1.4 var(--text);
+  letter-spacing: 0;
 }
 
-/* Links in the text are underlined in magenta. */
+.sidebar-content summary .caret {
+  font-size: 1rem;
+}
+
+.sidebar-content a,
+.sidebar-content ul ul a {
+  margin: 0 1rem 0 0;
+  padding: 0.3rem 1rem 0.3rem var(--gutter);
+  border-radius: 0;
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+  line-height: 1.4;
+}
+
+.sidebar-content ul ul ul a,
+.sidebar-content ul ul summary {
+  padding-left: calc(var(--gutter) + 0.75rem);
+}
+
+.sidebar-content a:hover,
+.sidebar-content a:focus {
+  color: var(--ink);
+  text-decoration: underline 2px var(--voice-line);
+  text-underline-offset: 0.2em;
+}
+
+/* Top-level links beside groups (yuga's Migrate, say) read like the group labels. */
+.sidebar-content ul.top-level:has(> li > details) > li > a {
+  color: var(--ink);
+  font: 1rem / 1.3 var(--loud);
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  padding-block: 0.42rem;
+  background: var(--voice);
+  color: var(--on-voice);
+  font-weight: 650;
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%);
+}
+
+.sidebar-content :is(a, summary):focus-visible {
+  outline-offset: -3px;
+}
+
+.sidebar-content a[aria-current="page"]:focus-visible {
+  outline-color: var(--on-voice);
+  outline-offset: -5px;
+}
+
+/* 4. The title block: the one loud thing on a docs page. PageTitle.astro draws it. */
+.content-panel:has(.title-block) {
+  padding: 0;
+}
+
+.content-panel:has(.title-block) > .sl-container {
+  max-width: none;
+  margin: 0;
+}
+
+.title-block {
+  display: grid;
+  /* NOTE: A long word wraps in the strip instead of widening the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  min-height: 13.5rem;
+  padding: var(--s6) var(--gutter) var(--s6) var(--docs-pad);
+}
+
+:root[data-theme="dark"] .title-block {
+  background-image: none;
+}
+
+/* The title stands on a strip of paper that comes in from the left and is cut off after the last word. */
+.title-block h1 {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: min(100%, 50rem);
+  margin: 0 0 0 calc(var(--docs-pad) * -1);
+  padding: 0.3em 0.7em 0.36em var(--docs-pad);
+  color: var(--on-strip);
+  font: clamp(2rem, 1rem + 3.2vw, 3.75rem) / 1.02 var(--loud);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.title-block h1::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 -6rem;
+  background: var(--strip);
+  transform: skewX(-8.4deg);
+  transform-origin: 0 100%;
+}
+
+.title-block .title-lead {
+  max-width: 40rem;
+  margin: var(--s4) 0 0;
+  color: var(--ink-2);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+/* The site's tool, clear of the strip. Only where there's room for both. */
+@media (min-width: 72rem) {
+  .title-block::after {
+    content: "";
+    position: absolute;
+    top: var(--tool-top, 0);
+    right: var(--tool-right, 0);
+    width: var(--tool-width, 0);
+    aspect-ratio: var(--tool-ratio, 1);
+    background: var(--tool, none) center / contain no-repeat;
+    rotate: var(--tool-rotate, 0deg);
+    pointer-events: none;
+  }
+
+  .title-block h1 {
+    max-width: min(50rem, calc(100% - 17rem));
+  }
+
+  .title-block .title-lead {
+    max-width: min(40rem, calc(100% - 17rem));
+  }
+}
+
+@media (max-width: 49.99rem) {
+  .title-block {
+    min-height: 0;
+    padding: var(--s5) var(--gutter);
+  }
+
+  .title-block h1 {
+    max-width: calc(100% + var(--gutter));
+  }
+}
+
+/* An older version is printed in one grey ink, on a hatched ground, under a black notice. */
+:root:has(.old-version) {
+  --voice: var(--ink-3);
+  --on-voice: var(--sheet);
+  --voice-text: var(--ink-2);
+  --voice-line: var(--ink-3);
+}
+
+.old-version {
+  --focus: var(--sheet);
+  margin: 0;
+  padding: 0.8rem var(--gutter) 0.85rem var(--docs-pad);
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 600;
+}
+
+.old-version a {
+  color: inherit;
+}
+
+:root:has(.old-version) .title-block {
+  background: linear-gradient(90deg, var(--paper) 62%, transparent 62%), repeating-linear-gradient(115deg, var(--rule) 0 2px, transparent 2px 9px), var(--paper);
+}
+
+:root:has(.old-version) .title-block::after {
+  filter: contrast(0.35) brightness(1.35) grayscale(1);
+}
+
+@media (max-width: 71.99rem) {
+  :root:has(.old-version) .title-block {
+    padding-bottom: 2.2rem;
+    background: linear-gradient(var(--paper), var(--paper)) 0 0 / 100% calc(100% - 0.7rem) no-repeat, repeating-linear-gradient(115deg, var(--ink-3) 0 2px, transparent 2px 9px), var(--paper);
+  }
+}
+
+/* The text below it, against the sidebar's side of the page. */
+[data-has-sidebar] .content-panel + .content-panel {
+  border: 0;
+  padding-block: var(--s6) var(--s9);
+}
+
+[data-has-sidebar] .content-panel + .content-panel > .sl-container {
+  margin-inline: 0;
+}
+
+/* 5. The contents column, and "On this page" on small screens. */
+@media (min-width: 72rem) {
+  [data-has-toc] .right-sidebar-container {
+    width: calc(13rem + var(--gutter) * 2);
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+
+  [data-has-toc] .content-panel + .content-panel > .sl-container {
+    max-width: var(--sl-content-width);
+  }
+}
+.right-sidebar {
+  border: 0;
+}
+
+starlight-toc h2,
+mobile-starlight-toc h2 {
+  color: var(--ink);
+  font: 1rem / 1.3 var(--loud);
+}
+
+starlight-toc a {
+  position: relative;
+  border-radius: 0;
+  padding-block: 0.24rem;
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+starlight-toc a:hover {
+  color: var(--ink);
+  text-decoration: underline 2px var(--voice-line);
+}
+
+starlight-toc a[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+starlight-toc a[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  bottom: 0.15rem;
+  left: -0.4rem;
+  width: 0.5rem;
+  background: var(--voice-line);
+  clip-path: polygon(0 0, 100% 0, 55% 100%, 0 100%);
+}
+
+mobile-starlight-toc nav {
+  border-top: 0;
+  background: var(--sheet);
+}
+
+mobile-starlight-toc summary {
+  border-bottom: 2px solid var(--ink);
+}
+
+mobile-starlight-toc .toggle {
+  border: 0;
+  background: none;
+  font-weight: 650;
+}
+
+mobile-starlight-toc .dropdown {
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--sheet);
+  box-shadow: none;
+}
+
+mobile-starlight-toc .dropdown a[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* 6. Headings: the short cut mark above every section. */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  position: relative;
+  margin-top: 3.75rem;
+  padding-top: 1.35rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::before,
+.sl-markdown-content .sl-heading-wrapper.level-h2::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::before {
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::after {
+  width: 4rem;
+  height: 0.65rem;
+  background: var(--voice-line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+}
+
+.sl-markdown-content > .sl-heading-wrapper.level-h2:first-child {
+  margin-top: 0;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font: var(--t-h2) / 1.15 var(--loud);
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  font: 650 1.3125rem / 1.25 var(--text);
+}
+
+.sl-markdown-content h4:not(:where(.not-content *)) {
+  font: 650 1.0625rem / 1.3 var(--text);
+}
+
+@media (max-width: 49.99rem) {
+  .sl-markdown-content .sl-heading-wrapper.level-h2 {
+    margin-top: var(--s7);
+  }
+
+  .sl-markdown-content h2:not(:where(.not-content *)) {
+    font-size: 1.5rem;
+  }
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: var(--s7);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h4 {
+  margin-top: var(--s6);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 + .sl-heading-wrapper.level-h3 {
+  margin-top: var(--s4);
+}
+
+.sl-markdown-content .sl-heading-wrapper + :not(.sl-heading-wrapper) {
+  margin-top: var(--s3);
+}
+
+/* API mark: a heading that is code. */
+.sl-markdown-content :is(h3, h4):has(> code)::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.72em;
+  margin-right: 0.45em;
+  background: var(--voice);
+  clip-path: polygon(0 0, 100% 0, 45% 100%, 0 100%);
+}
+
+.sl-markdown-content :is(h2, h3, h4) code {
+  padding: 0;
+  background: none;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+/* 7. Text. */
+.sl-markdown-content li::marker {
+  color: var(--voice-text);
+  font-weight: 650;
+}
+
 .sl-markdown-content a:not(:where(.not-content *)) {
-  color: var(--sl-color-white);
-  text-decoration-color: var(--igan-magenta);
+  color: var(--ink);
+  text-decoration-color: var(--voice-line);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
 
 .sl-markdown-content a:not(:where(.not-content *)):hover {
-  color: var(--sl-color-text-accent);
+  color: var(--voice-text);
 }
 
-.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
-  padding: 0.1em 0.35em;
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *, h1 *, h2 *, h3 *, h4 *)) {
+  padding: 0.1em 0.3em;
   border-radius: 0;
-  background: var(--sl-color-gray-5);
-  color: var(--sl-color-white);
+  background: var(--well);
+  color: var(--ink);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
 }
 
-/* Code blocks: a piece with its top right corner cut. */
+/* A link used as a button (the splash pages' actions). */
+.sl-link-button {
+  min-height: 2.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-weight: 600;
+}
+
+.sl-link-button.primary {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.sl-link-button.primary:hover {
+  border-color: var(--voice);
+  background: var(--voice);
+  color: var(--on-voice);
+}
+
+.sl-link-button.minimal {
+  padding-inline: 1.25rem;
+}
+
+.sl-link-button.minimal:hover {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+/* 8. Code. The two themes and the frames' colours are expressive-code.mjs. */
 .expressive-code .frame {
-  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+  --button-spacing: 0.5rem;
+  box-shadow: none;
 }
 
-.expressive-code :focus-visible {
-  outline-offset: -3px;
+.expressive-code .frame.has-title .header {
+  font-weight: 600;
+}
+
+.expressive-code .frame.has-title:not(.is-terminal) .title {
+  padding: 0.5rem 1.6rem 0.55rem 1rem;
+  border: 0;
+  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
+}
+
+.expressive-code .frame.is-terminal.has-title .header {
+  justify-content: start;
+  padding: 0;
+}
+
+.expressive-code .frame.is-terminal.has-title .title {
+  padding: 0.5rem 1.6rem 0.55rem 1rem;
+  background: var(--ink);
+  color: var(--sheet);
+  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
+}
+
+/* No three dots: a terminal block without a name is just code. */
+.expressive-code .frame.is-terminal .header::before,
+.expressive-code .frame.is-terminal .header::after {
+  content: none;
+}
+
+.expressive-code .frame.is-terminal:not(.has-title) .header {
+  display: none;
 }
 
 .expressive-code .frame pre {
-  border-left: 3px solid var(--igan-magenta);
-}
-
-/* Asides: the logo's piece, rounded top left and cut bottom right, on the shadow's color. */
-.starlight-aside {
   border: 0;
-  border-left: 3px solid var(--sl-color-asides-border);
-  border-radius: 0.75rem 0 0 0;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%);
 }
 
-.starlight-aside--note,
+.expressive-code pre:focus-visible {
+  outline-offset: -3px;
+}
+
+/* "Copy", in words. */
+.expressive-code .copy button {
+  width: auto;
+  min-width: 4rem;
+  height: 2rem;
+  padding: 0 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font: 600 var(--t-small) / 1 var(--text);
+}
+
+.expressive-code .copy button div,
+.expressive-code .copy button::before {
+  display: none;
+}
+
+.expressive-code .copy button::after {
+  content: "Copy";
+  position: static;
+  margin: 0;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.expressive-code .copy button:hover {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+/* After a click the button reads "Copied" in the voice: Expressive Code's own notice, laid over it. */
+.expressive-code .copy .feedback {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 4rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.7rem;
+  border-radius: 0;
+  background: var(--voice);
+  color: var(--on-voice);
+  font: 600 var(--t-small) / 1 var(--text);
+  translate: none;
+}
+
+.expressive-code .copy .feedback::after {
+  content: none;
+}
+
+/* A signature: the block right under an API heading, outlined. */
+.sl-markdown-content .sl-heading-wrapper:is(.level-h3, .level-h4):has(code) + .expressive-code .frame:not(.has-title) pre {
+  border: 2px solid var(--ink);
+  border-left-width: 0.5rem;
+  background: none;
+}
+
+/* 9. Asides: told apart by their words, then the cut tab, then the ink. */
+.starlight-aside {
+  --tone: var(--ink);
+  --on-tone: var(--sheet);
+  margin-block: var(--s5);
+  padding: 0 1.25rem 1.1rem;
+  border: 2px solid var(--tone);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+
 .starlight-aside--tip {
-  --sl-color-asides-text-accent: var(--igan-blush);
-  --sl-color-asides-border: var(--igan-magenta);
-  background: var(--igan-magenta-dim);
+  --tone: var(--blue);
+}
+
+.starlight-aside--caution {
+  --tone: var(--magenta-text);
+  --on-tone: #fff;
+}
+
+.starlight-aside--danger {
+  --tone: var(--magenta-text);
+  --on-tone: #fff;
+  --focus: var(--sheet);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+:root[data-theme="dark"] :is(.starlight-aside--caution, .starlight-aside--danger) {
+  --on-tone: #141214;
 }
 
 .starlight-aside__title {
-  font-family: var(--igan-display);
-  font-size: 0.9rem;
-  font-weight: 700;
+  display: block;
+  width: fit-content;
+  margin: 0 0 0.75rem -1.25rem;
+  padding: 0.5rem 1.5rem 0.6rem 1.25rem;
+  background: var(--tone);
+  color: var(--on-tone);
+  font: 650 var(--t-ui) / 1 var(--text);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
 }
 
-/*
- * Tables: the reports page's rules, a magenta rule under the head. They span the column on wide
- * screens, and scroll on their own on a phone instead of widening the page.
- */
-.sl-markdown-content table {
-  font-size: 0.95rem;
+.starlight-aside__icon {
+  display: none;
 }
 
-@media (min-width: 50rem) {
-  .sl-markdown-content table {
+.sl-markdown-content .starlight-aside--danger :is(a, a:hover, code) {
+  color: inherit;
+}
+
+.sl-markdown-content .starlight-aside--danger code {
+  background: none;
+}
+
+/* 10. Tables: ink heads with a cut end. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 650;
+  text-align: left;
+}
+
+.sl-markdown-content th:last-child:not(:first-child):not(:where(.not-content *)) {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%);
+}
+
+.sl-markdown-content th :is(code, a) {
+  background: none !important;
+  color: inherit !important;
+}
+
+.sl-markdown-content td:not(:where(.not-content *)) {
+  padding: 0.6rem 0.9rem 0.65rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
+  border-bottom: 2px solid var(--ink);
+}
+
+.sl-markdown-content td code:not(:where(.not-content *)) {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+/* A table spans the column where the column is wide; narrower, it scrolls on its own. */
+.sl-markdown-content {
+  container-type: inline-size;
+}
+
+@container (min-width: 40rem) {
+  .sl-markdown-content table:not(:where(.not-content *)) {
     display: table;
     width: 100%;
   }
 }
 
-/* On a phone a table scrolls, so its last column (the description) keeps a readable width. */
-@media (max-width: 50rem) {
+/* On a phone a table scrolls, so its last column keeps a readable width. */
+@media (max-width: 49.99rem) {
   .sl-markdown-content td:last-child {
     min-width: 14rem;
   }
 }
 
-/* In a table the code font marks code, without a box around each name. */
-.sl-markdown-content td code {
-  padding: 0;
-  background: none;
-}
-
-.sl-markdown-content th {
-  border-bottom: 2px solid var(--igan-magenta);
-  font-family: var(--igan-text);
-  text-align: left;
-}
-
-.sl-markdown-content :is(th, td) {
-  border-color: var(--sl-color-hairline);
-}
-
-/* The pager's cards are pieces too. */
-.pagination-links a {
-  border: 0;
-  border-radius: 0.75rem 0 0.75rem 0;
-  clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% 100%, 0.9rem 100%, 0 calc(100% - 0.9rem));
-  background: var(--sl-color-gray-6);
-  box-shadow: inset 0 -3px 0 var(--igan-magenta);
-}
-
-.pagination-links a:focus-visible {
-  outline-offset: -4px;
-}
-
-.pagination-links a:hover {
-  background: var(--sl-color-accent-low);
-}
-
-.pagination-links .link-title {
-  font-family: var(--igan-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-/* The menu button on a phone: a magenta piece, not Starlight's white circle. */
-nav.sidebar button.sl-menu-button {
-  border-radius: 0.5rem 0 0 0;
-  background: var(--igan-magenta);
-  color: var(--igan-white);
-  box-shadow: none;
-}
-
-nav.sidebar button.sl-menu-button:has(~ :popover-open) {
-  background: var(--sl-color-gray-5);
-}
-
 /*
- * Top-level links in the sidebar (yuga's Migrate, Extensions, Performance) read like the group labels.
- * NOTE: The same type when it's the current page, which only adds the magenta piece. */
-.sidebar-content ul.top-level > li > a,
-.sidebar-content ul.top-level > li > a:is(:hover, :focus) {
-  font-family: var(--igan-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.sidebar-content ul.top-level > li > a:not([aria-current="page"]) {
-  color: var(--sl-color-white);
-}
-
-/*
- * Tabs (package managers, say) keep their type when picked: the rule under one marks
- * it, and grows out from its left when it's picked.
+ * A before and after table (wrap it in `<div class="ba">`): the after column is headed in the voice,
+ * and on a phone the rows stack. `--ba-before` and `--ba-after` name the two there.
  */
-starlight-tabs [role="tab"] {
-  font-weight: 600;
+.sl-markdown-content .ba {
+  --ba-before: "0.4.0";
+  --ba-after: "0.5.0";
+}
+
+/* NOTE: Columns of a set width, so code in a cell scrolls there and never widens the table. */
+.sl-markdown-content .ba table {
+  table-layout: fixed;
+}
+
+.sl-markdown-content .ba td:first-child {
+  width: 48%;
+  color: var(--ink-2);
+}
+
+.sl-markdown-content .ba th + th {
+  background: var(--voice);
+  color: var(--on-voice);
+}
+
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba :is(table, tbody, tr, td) {
+    display: block;
+    width: auto;
+  }
+
+  .sl-markdown-content .ba thead {
+    display: none;
+  }
+
+  .sl-markdown-content .ba tr {
+    padding-block: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .sl-markdown-content .ba td {
+    position: relative;
+    min-width: 0;
+    padding: 0.15rem 0 0.15rem 4.4rem;
+    border: 0;
+  }
+
+  .sl-markdown-content .ba td::before {
+    content: var(--ba-before);
+    position: absolute;
+    left: 0;
+    font-size: var(--t-small);
+    font-weight: 650;
+  }
+
+  .sl-markdown-content .ba td + td::before {
+    content: var(--ba-after);
+    color: var(--voice-text);
+  }
+
+  .sl-markdown-content .ba td code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 11. Tabs: the picked one is filled with ink and cut. */
+starlight-tabs ul[role="tablist"] {
+  border-bottom: 2px solid var(--ink);
+}
+
+starlight-tabs .tab {
+  margin-bottom: 0;
 }
 
 starlight-tabs .tab > [role="tab"] {
-  position: relative;
+  min-height: 2.75rem;
+  padding: 0 1.4rem 0 1rem;
+  border: 0;
+  color: var(--ink-2);
+  font: 600 1rem / 1 var(--text);
+}
+
+starlight-tabs .tab > [role="tab"]:hover {
+  background: var(--well);
+  color: var(--ink);
 }
 
 starlight-tabs .tab > [role="tab"][aria-selected="true"] {
-  --sl-tab-color-border: var(--sl-color-gray-5);
+  background: var(--ink);
+  color: var(--sheet);
+  clip-path: polygon(0 0, calc(100% - 0.7rem) 0, 100% 100%, 0 100%);
 }
 
-starlight-tabs .tab > [role="tab"]::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -2px;
-  left: 0;
-  height: 2px;
-  background: var(--sl-color-text-accent);
-  scale: 0 1;
-  transform-origin: left;
+starlight-tabs .tab > [role="tab"]:focus-visible {
+  outline-offset: -4px;
 }
 
-starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
-  scale: 1 1;
+starlight-tabs .tab > [role="tab"][aria-selected="true"]:focus-visible {
+  outline-color: var(--sheet);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  starlight-tabs .tab > [role="tab"]::after {
-    transition: scale 140ms var(--igan-ease);
+/* 12. Previous and next: next is a slab, previous is quiet. */
+.pagination-links {
+  grid-template-columns: 5fr 7fr;
+  gap: var(--s4);
+}
+
+.pagination-links a {
+  display: block;
+  padding: 1rem 1.25rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font: 500 var(--t-ui) / 1 var(--text);
+}
+
+.pagination-links a > svg {
+  display: none;
+}
+
+.pagination-links .link-title {
+  display: block;
+  margin-top: 1.6rem;
+  color: inherit;
+  font: 1.375rem / 1.15 var(--loud);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.pagination-links a[rel="prev"]:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.pagination-links a[rel="next"] {
+  grid-column: 2;
+  padding-right: 3.5rem;
+  background: var(--ink);
+  color: var(--sheet);
+  text-align: left;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2.2rem) 100%, 0 100%);
+}
+
+.pagination-links a[rel="next"]:hover {
+  border-color: var(--voice);
+  background: var(--voice);
+  color: var(--on-voice);
+}
+
+.pagination-links a[rel="next"]:focus-visible {
+  outline-color: var(--sheet);
+  outline-offset: -6px;
+}
+
+@media (max-width: 39.99rem) {
+  .pagination-links {
+    grid-template-columns: 1fr;
+  }
+
+  .pagination-links a[rel="next"] {
+    grid-column: 1;
+    order: -1;
+  }
+}
+
+/* 13. Search. */
+/*
+ * NOTE: The search button. Starlight's own rules for it outrank the theme's `site-search > button`
+ * (a scoped attribute beats two element names), so they're said again here with more weight.
+ */
+header site-search > button[data-open-modal][data-open-modal] {
+  height: var(--control);
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 400 var(--t-ui) / 1 var(--text);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 49.99rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: var(--control);
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* NOTE: A stacked before and after table: the theme's 48% on the first cell would outlast the stacking. */
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba td:first-child {
+    width: auto;
   }
 }
 
 /*
- * Moving between docs pages: the page cross-fades quickly, and the sidebar's magenta piece slides
- * from the old page's link to the new one. A site with the theme's ClientNav.astro swaps the page in
- * place; the others load it, and `@view-transition` animates that where the browser can.
+ * Text at 200%. What's sized in `rem` stops growing with it where the screen can't hold it: the two
+ * side columns and the controls. The bar's links keep to one line and scroll in the room that's left.
  */
+:root {
+  --control: min(2.5rem, max(40px, 12vw));
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-sidebar-width: min(calc(var(--gutter) + 15.5rem), 35vw);
+  }
+}
+
+header site-search {
+  min-width: 0;
+}
+
+header site-search > button[data-open-modal][data-open-modal] {
+  min-width: var(--control);
+  overflow: hidden;
+  white-space: nowrap;
+  container: search / inline-size;
+}
+
+/* NOTE: The field gives up its room to large text, down to the icon alone. */
+@media (min-width: 50rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 17rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 13rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 9rem);
+  }
+}
+
+@container search (max-width: 5rem) {
+  header site-search > button > :is(span, kbd) {
+    display: none;
+  }
+}
+
+/*
+ * The title block runs on behind the contents column, which starts under it: the two share a grid, so
+ * neither needs a fixed height.
+ */
+@media screen and (min-width: 72rem) {
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+
+  [data-has-toc] .main-frame > div > .main-pane:has(.title-block),
+  [data-has-toc] .main-pane:has(.title-block) > main {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 3;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    width: auto;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) ~ .content-panel {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) > .right-sidebar-container {
+    z-index: 1;
+    grid-area: 2 / 2;
+    width: min(calc(13rem + var(--gutter) * 2), 24vw);
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+
+  .title-block h1 {
+    max-width: min(50rem, calc(100% - 19rem));
+  }
+}
+
+/* NOTE: A container query's `rem` follows the text size: with large text the title takes the tool's room. */
+.title-block {
+  container: title / inline-size;
+}
+
+@container title (max-width: 40rem) {
+  @media (min-width: 50rem) {
+    .title-block h1,
+    .title-block .title-lead {
+      max-width: 100%;
+    }
+
+    .title-block h1 {
+      max-width: calc(100% + var(--docs-pad));
+      padding-right: min(0.7em, 2vw);
+    }
+  }
+
+  .title-block::after {
+    display: none;
+  }
+}
+
+/* NOTE: No room for the name beside the search and the menu: the mark stays, the name is still read. */
+@container bar (max-width: 12rem) {
+  :root[data-has-sidebar] header .site-title .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The older version's notice sits on the title block. */
+.old-version + .title-block {
+  margin-top: 0;
+}
+
+/* A before and after table: the old code is grey, and a stacked row has one rule. */
+.sl-markdown-content .ba td:first-child code {
+  color: inherit;
+}
+
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba tbody tr td {
+    border: 0;
+  }
+}
+
+starlight-tabs .tab > [role="tab"] {
+  box-shadow: none;
+}
+
+mobile-starlight-toc summary .toggle,
+mobile-starlight-toc summary .display-current {
+  font-size: var(--t-small);
+}
+
+
+/* NOTE: The search dialog: Starlight's rules for the results' corners and the field outrank the theme's. */
+#starlight__search#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested) {
+  border-radius: 0;
+}
+
+#starlight__search#starlight__search input.pagefind-ui__search-input:focus {
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/*
+ * 8. Text at 200% and long titles. The title and the headings are sized by the room they have (cqi), so
+ * words stay whole; the floor keeps them above the body text, which the root's size moves and vw doesn't.
+ */
+header.header > .header {
+  container: bar / inline-size;
+}
+
+/* NOTE: A splash page on a phone: the margin sits on the search's wrapper (`site-search` has no box). */
+@media (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) header.header > .header > div:has(site-search) {
+    margin-left: auto;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group {
+    margin-left: 0;
+  }
+}
+
+header.header > .header,
+header .right-group {
+  column-gap: min(var(--s5), 2vw);
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header.header > .header,
+  header .right-group {
+    column-gap: min(1rem, 2vw);
+  }
+}
+
+header .title-wrapper {
+  min-width: 0;
+}
+
+header .right-group,
+header .right-group .social-icons,
+header .right-group .social-icons nav {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0;
+}
+
+header .right-group version-select {
+  min-width: min(6.5rem, 16vw);
+}
+
+header .right-group version-select select {
+  width: 100%;
+}
+
+/*
+ * Large text in a narrow window: the header's links don't fit beside the search. `rem` in a container
+ * query follows the reader's text size (in a media query it doesn't follow the root's), so these never
+ * apply at 100%. Docs pages move the links to the foot of the sidebar; a splash page has no sidebar, so
+ * its links take a second line.
+ */
+@media screen and (min-width: 50rem) {
+  /* NOTE: The header and the sidebar ask the same box, so the links are always in one of the two. */
+  .page {
+    container: page / inline-size;
+  }
+
+  @container page (max-width: 47rem) {
+    :root[data-has-sidebar] header .right-group .social-icons {
+      display: none;
+    }
+
+    .sidebar-content > div:has(.mobile-preferences) {
+      display: block;
+    }
+  }
+
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (50rem - 100vw) * 999, 3rem));
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+
+  /* The name takes its own width where large text makes it wider than the sidebar's column. */
+  :root[data-has-sidebar] header .title-wrapper {
+    width: auto;
+    min-width: calc(var(--sl-sidebar-width) - var(--gutter) - var(--s5));
+  }
+}
+
+@media screen and (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (20rem - 100vw) * 999, 6rem));
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group {
+    margin-left: auto;
+  }
+}
+
+/* NOTE: Large text on a phone: the splash page's header takes several lines, so it scrolls away. */
+:root:not([data-has-sidebar]) .page {
+  container: page / inline-size;
+}
+
+@container page (max-width: 14rem) {
+  :root:not([data-has-sidebar]) header.header {
+    position: absolute;
+  }
+}
+
+/* NOTE: A tablet with the text at 200%: the splash page's links take a second line. */
+@media screen and (min-width: 30rem) and (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (25rem - 100vw) * 999, 3rem));
+  }
+}
+
+.title-block h1 {
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 11.5cqi));
+}
+
+/* NOTE: Large text on a phone: the strip gives its room to the word. */
+@container title (max-width: 12rem) {
+  .title-block h1 {
+    min-width: 0;
+    padding-inline: var(--s3) 2px;
+    letter-spacing: -0.055em;
+  }
+}
+
+/* A package's path (PageTitle.astro lets it break after each "/"). */
+.title-block h1:has(wbr) {
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 9cqi));
+}
+
+/* With room beside the tool, a path is set smaller, so it takes two lines and not three. */
+@container title (min-width: 40.01rem) {
+  .title-block h1:has(wbr) {
+    font-size: min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 6cqi);
+  }
+}
+
+/* With large text on a phone, section headings stop growing before their words break. */
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font-size: min(var(--t-h2), 13cqi);
+}
+
+@media (max-width: 49.99rem) {
+  .sl-markdown-content h2:not(:where(.not-content *)) {
+    font-size: min(1.5rem, 13cqi);
+  }
+}
+
+site-search dialog {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+site-search dialog::backdrop {
+  background: rgb(20 18 20 / 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+site-search [data-close-modal] {
+  color: var(--ink);
+}
+
+#starlight__search {
+  --pagefind-ui-primary: var(--ink);
+  --pagefind-ui-text: var(--ink);
+  --pagefind-ui-background: var(--sheet);
+  --pagefind-ui-border: var(--ink);
+  --pagefind-ui-border-width: 2px;
+  --pagefind-ui-border-radius: 0px;
+  --pagefind-ui-image-border-radius: 0px;
+  --pagefind-ui-font: var(--text);
+  --sl-search-result-spacing: 0;
+}
+
+#starlight__search .pagefind-ui__search-input,
+#starlight__search .pagefind-ui__search-clear {
+  border-radius: 0;
+}
+
+#starlight__search .pagefind-ui__form input.pagefind-ui__search-input {
+  font: 1.25rem / 1 var(--loud);
+  letter-spacing: -0.02em;
+}
+
+#starlight__search .pagefind-ui__search-input:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: -5px;
+}
+
+#starlight__search .pagefind-ui__result-link::after {
+  border-radius: 0;
+}
+
+#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested) {
+  border-radius: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+#starlight__search .pagefind-ui__result-nested::before,
+#starlight__search .pagefind-ui__result-title::before {
+  content: none;
+}
+
+#starlight__search :is(.pagefind-ui__result-title:not(:where(:has(~ *))), .pagefind-ui__result-title, .pagefind-ui__result-nested):is(:hover, :focus-within) {
+  background: var(--ink);
+  color: var(--sheet);
+  outline: 0;
+}
+
+#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested):is(:hover, :focus-within) :is(*, mark) {
+  color: var(--sheet);
+}
+
+#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested):focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+#starlight__search mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline 3px var(--voice-line);
+  text-underline-offset: 0.18em;
+}
+
+#starlight__search .pagefind-ui__button {
+  border-radius: 0;
+}
+
+/* 14. The version picker (yuga). */
+version-select select {
+  height: var(--control);
+  padding: 0 2rem 0 0.75rem;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) right 0.95rem center / 0.4rem 0.4rem no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0.6rem center / 0.4rem 0.4rem no-repeat,
+    var(--sheet);
+  color: var(--ink);
+  font: 600 var(--t-ui) / 1 var(--text);
+  cursor: pointer;
+}
+
+version-select select:hover {
+  border-color: var(--ink);
+}
+
+:root:has(.old-version) version-select select {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--sheet);
+}
+
+/* 15. The menu on a phone: Starlight's own, on newsprint. */
+nav.sidebar button.sl-menu-button {
+  top: calc((var(--sl-nav-height) - var(--control) - 2px) / 2);
+  right: var(--gutter);
+  width: var(--control);
+  height: var(--control);
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: none;
+  padding: 0;
+  place-content: center;
+  place-items: center;
+}
+
+nav.sidebar button.sl-menu-button:has(~ :popover-open) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+@media (max-width: 49.99rem) {
+  .sidebar-pane {
+    background: var(--paper);
+  }
+
+  .sidebar-content a {
+    padding-block: 0.55rem;
+  }
+
+  .sidebar-content .mobile-preferences,
+  .sidebar-content > :last-child:not(sl-sidebar-state-persist) {
+    border-top: 2px solid var(--ink);
+  }
+
+  .sidebar-content > .md\:sl-hidden {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding: 0 var(--gutter);
+    background: var(--paper);
+  }
+
+  .sidebar-content .mobile-preferences {
+    flex-wrap: wrap;
+    gap: var(--s3);
+    border: 0;
+  }
+}
+
+/* 16. Moving between pages: a short crossfade, and the current page's piece slides to the new link. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -325,7 +1598,7 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
 
   ::view-transition-group(current-page) {
     animation-duration: 160ms;
-    animation-timing-function: var(--igan-ease);
+    animation-timing-function: var(--snap);
   }
 
   ::view-transition-old(root),
@@ -334,160 +1607,26 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"]::after {
   }
 }
 
-/*
- * A docs site's front page (yuga.igan.dev's, vitest.igan.dev's): a Starlight splash page whose content
- * is `<div class="igan-home not-content">`, with igan.dev's hero. It runs edge to edge under the top
- * bar: the splash template's content panel keeps its padding and width for the docs.
- */
-.content-panel:has(.igan-home) {
-  padding: 0;
-}
-
-/* Starlight's page footer (edit link, prev and next) is empty here: the page has its own. */
-main:has(.igan-home) .content-panel:has(.igan-home) ~ footer,
-.content-panel:has(.igan-home) > .sl-container > footer {
-  display: none;
-}
-
-main[data-pagefind-body]:has(.igan-home) {
-  padding-bottom: 0;
-}
-
-.content-panel:has(.igan-home) > .sl-container {
-  max-width: none;
-}
-
-/* The splash template's title panel: the hero carries the name. */
-main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
-  display: none;
-}
-
-/* Under Starlight's top bar, which is its own height. */
-.igan-home .igan-fold {
-  min-height: calc(100svh - var(--sl-nav-height));
-}
-
-.igan-home {
-  color: var(--igan-white);
-  font-family: var(--igan-text);
-  font-size: var(--igan-step-0);
-  line-height: 1.55;
-}
-
-.igan-home a {
-  color: inherit;
-}
-
-/* The hero (`.igan-hero`): the copy, and a piece showing the library at work beside it. */
-.igan-home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-  align-items: center;
-  gap: 3rem;
-  padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
-}
-
-.igan-home-hero > :is(.hero-copy, figure) {
-  position: relative;
-  z-index: 1;
-}
-
-/* The name is the hero, in the logo's type, tight and black on magenta. Each page sets its size. */
-.igan-home-hero h1 {
-  margin: 0;
-  font-family: var(--igan-display);
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-}
-
-.igan-home-hero .lede {
-  max-width: 32rem;
-  margin: 2.5rem 0 2rem;
-  color: var(--igan-white);
-  font-size: var(--igan-step-1);
-  line-height: 1.35;
-}
-
-.igan-home-hero .install {
-  max-width: 24rem;
-}
-
-.igan-home-hero .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.75rem;
-  margin: 2rem 0 0;
-}
-
-/* Get started: a small piece that lifts off its shadow, as the cards do. */
-.igan-home-hero .start {
-  --igan-radius: 0.75rem;
-  --igan-cut: 0.9rem;
-  --igan-lift: -0.3rem;
-}
-
-.igan-home .primary {
-  display: inline-block;
-  padding: 0.9rem 2rem;
-  background: var(--igan-black);
-  color: var(--igan-white);
-  font-family: var(--igan-display);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-/* The piece's clip-path cuts an outline outside it, so the ring is drawn inside. */
-.igan-home .primary:focus-visible {
-  outline-offset: -6px;
-}
-
-.igan-home .primary:hover {
-  color: var(--igan-magenta);
-}
-
-.igan-home .secondary {
-  color: var(--igan-white);
-  font-weight: 600;
-  text-decoration-color: var(--igan-black);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-.igan-home .secondary:hover {
-  text-decoration-color: var(--igan-white);
-}
-
-/* The piece beside the copy: black on the magenta, landing with the hero's falling shadow. */
-.igan-home-hero figure {
-  margin: 0;
-  padding: 1.75rem 2rem 2rem;
-  background: var(--igan-black);
-  color: var(--igan-white);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .igan-home-hero figure {
-    animation: igan-land 600ms var(--igan-ease) both;
+@media print {
+  .sidebar, .right-sidebar-container, .pagination-links, .copy, header.header, mobile-starlight-toc, footer .meta {
+    display: none !important;
   }
-}
 
-@keyframes igan-land {
-  from {
-    translate: var(--igan-lift) var(--igan-lift);
+  .main-frame {
+    padding: 0 !important;
   }
-}
 
-/* The sections under the hero. */
-.igan-home-section {
-  padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
-}
+  [data-has-sidebar] .content-panel + .content-panel {
+    padding-inline: 0;
+  }
 
-@media (max-width: 52rem) {
-  .igan-home-hero {
-    grid-template-columns: minmax(0, 1fr);
+  .title-block {
+    min-height: 0;
+    padding-inline: 0;
+  }
+
+  .title-block::after {
+    display: none;
   }
 }
 
@@ -500,10 +1639,6 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
  */
 :root:has(link[rel="canonical"][href*="/reference/"]) .sl-markdown-content {
   --sl-text-base: 1rem;
-
-  & h2 {
-    font-size: 1.6rem;
-  }
 
   & .level-h3 {
     margin-top: 2rem;
@@ -540,7 +1675,7 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
   }
 
   & h5 {
-    font-family: var(--igan-code);
+    font-family: var(--code);
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0;
@@ -552,7 +1687,7 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
 
   & h6 {
     color: var(--sl-color-gray-3);
-    font-family: var(--igan-text);
+    font-family: var(--text);
     font-size: 0.875rem;
     font-weight: 600;
   }
@@ -584,27 +1719,32 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
   display: inline-block;
   width: 0.75em;
   height: 0.75em;
-  border-radius: 2px;
   vertical-align: -0.05em;
 }
 
 .igan-same {
-  background: var(--igan-pass);
+  background: var(--pass);
+}
+
+@media (forced-colors: active) {
+  :is(.igan-same, .igan-differs, .igan-adds) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 .igan-differs {
-  border-radius: 2px 0 2px 2px;
-  background: var(--igan-magenta);
+  background: var(--magenta);
   clip-path: polygon(0 0, 55% 0, 100% 45%, 100% 100%, 0 100%);
 }
 
 .igan-missing {
-  border: 2px solid var(--igan-fail);
+  border: 2px solid var(--fail);
 }
 
 .igan-adds {
   border-radius: 0;
-  background: var(--igan-pink);
+  background: var(--magenta-text);
   clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
 }
 
@@ -612,8 +1752,7 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
 .sl-markdown-content table.igan-legend {
   display: table;
   width: auto;
-  border-left: 3px solid var(--igan-magenta);
-  background: var(--sl-color-gray-6);
+  border: 2px solid var(--ink);
 }
 
 .igan-legend td {
@@ -628,4 +1767,38 @@ main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
 
 .igan-legend tr + tr td {
   border-top: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content .igan-legend td:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The narrowest phones: a page without a sidebar has the name, the search, the links and the switch in
+ * its header. The room comes from the gaps and the gutter; the icons keep their targets.
+ */
+@media (max-width: 22.5rem) {
+  :root:not([data-has-sidebar]) header.header {
+    padding-inline: 1rem;
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    gap: 0.25rem;
+  }
+
+  :root:not([data-has-sidebar]) header .site-title {
+    gap: 0.35rem;
+    font-size: 1rem;
+  }
+
+  :root:not([data-has-sidebar]) header site-search > button[data-open-modal] {
+    width: 2rem;
+    min-width: 2rem;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group,
+  :root:not([data-has-sidebar]) header .social-icons nav {
+    gap: 0;
+  }
 }

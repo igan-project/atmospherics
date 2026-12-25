@@ -1,0 +1,289 @@
+---
+// NOTE: pora.igan.dev's front page. A page of its own rather than a Starlight splash page, with the
+// theme's bar and footer. Its text is also in src/content/docs/index.md, for llms.txt.
+import Bar from "@igan/theme/components/Bar.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import Footer from "@igan/theme/components/Footer.astro";
+import Icons from "@igan/theme/components/Icons.astro";
+import Prefetch from "@igan/theme/components/Prefetch.astro";
+import Preload from "@igan/theme/components/Preload.astro";
+import ThemeScript from "@igan/theme/components/ThemeScript.astro";
+import "@igan/theme/page.css";
+import "@igan/theme/voices/blue.css";
+import CutClock from "../components/CutClock.astro";
+
+const url = "https://pora.igan.dev/";
+const title = "pora: repeating events that stay correct when you edit them";
+const description =
+  "A scheduling framework in the making, built on yuga: repeating events that stay correct when you edit them.";
+
+const links = [
+  { label: "Docs", href: "/plan/" },
+  { label: "GitHub", href: "https://github.com/igan-project/pora", icon: "github" as const },
+];
+
+const uses = [
+  [
+    "Editing a series",
+    "Move one occurrence, or change this one and all that follow, without losing history, cancelled dates or the count.",
+  ],
+  [
+    "Conflicts",
+    "Know before saving whether a repeating event ever overlaps another, across time zones and clock changes.",
+  ],
+  ["Any app", "An engine without a UI, a database or a server of its own, and unstyled, accessible calendar parts on top."],
+];
+
+const steps = [
+  ["Design", "The types, tried on a room booking, a weekly team event, a scheduled job and the main calendar screens."],
+  ["Records and edits", "Series, exceptions, splits, previews and reading a range."],
+  ["Conflicts", "yuga’s for rules, and pora’s own for capacity and for time that isn’t a rule."],
+  ["Room booking demo", "And the first experimental release."],
+  ["Hosts", "Effects, hooks, and what to do about occurrences missed while a server was down."],
+  ["View and React parts", "An agenda, a month and the “this one, following or all” dialog, then a week with dragging."],
+  ["Later", "Database hosts, temporary holds, iCalendar import and export, other UI frameworks."],
+];
+// NOTE: Structured data for search engines (https://schema.org): the library this site is about.
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "pora",
+  url: "https://pora.igan.dev/",
+  image: "https://pora.igan.dev/logo-512.png",
+  author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
+
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Icons />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
+    <meta name="theme-color" content="#f7f6f3" />
+    <meta property="og:title" content="pora" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="en" />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="pora" />
+    <meta property="og:image" content={`${url}og.png`} />
+    <meta
+      property="og:image:alt"
+      content="pora: repeating events that stay correct when you edit them, still being planned"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ThemeScript />
+    <Preload />
+    <Prefetch />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Bar name="pora" label="pora" links={links} />
+    <main id="main" data-pagefind-body data-pagefind-meta="title:pora">
+      <CutClock />
+
+      <section class="wrap part uses" aria-labelledby="what-its-for">
+        <h2 id="what-its-for" class="h2">What it’s for</h2>
+        <dl>
+          {
+            uses.map(([term, text]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="nothing band">
+        <div class="wrap"><p class="loud2">There is nothing to install yet</p></div>
+      </section>
+
+      <section class="wrap part order" aria-labelledby="order">
+        <div>
+          <h2 id="order" class="h2">The order it gets built in</h2>
+          <p>If step 1 isn’t clearly better than using yuga directly, pora stops there.</p>
+        </div>
+        <ol>
+          {
+            steps.map(([name, text]) => (
+              <li>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="wrap part wont" aria-labelledby="wont">
+        <h2 id="wont" class="h2">What it won’t be</h2>
+        <ul>
+          <li><b>A styled calendar.</b> The parts have no design of their own.</li>
+          <li><b>A general job queue.</b> A queue can run pora’s hooks.</li>
+          <li><b>A place for your data.</b> The host saves it wherever you choose.</li>
+        </ul>
+      </section>
+    </main>
+    <Footer>
+      pora is an <a href="https://igan.dev">igan</a> library in the making. Nothing here is released, and any of
+      it can change.
+      <CutLetters
+        slot="run"
+        class="pora-run"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        letters={[
+          { glyph: "P", quad: [[38, 26], [376, 8], [366, 420], [38, 420]] },
+          { glyph: "O", quad: [[390, 8], [716, 22], [722, 420], [380, 420]] },
+          { glyph: "R", quad: [[730, 22], [1072, 8], [1078, 420], [736, 420]] },
+          { glyph: "A", quad: [[1086, 8], [1402, 24], [1402, 420], [1092, 420]] },
+        ]}
+      />
+    </Footer>
+  </body>
+</html>
+
+<style>
+  .part {
+    padding-top: var(--s8);
+  }
+
+  .uses,
+  .order {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s6);
+  }
+
+  dl {
+    border-top: 2px solid var(--ink);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, min(11rem, 45%)) minmax(0, 1fr);
+    gap: var(--s4);
+    padding-block: var(--s4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dt,
+  h3 {
+    overflow-wrap: anywhere;
+    font: 650 var(--t-h3) / 1.3 var(--text);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd,
+  li p {
+    max-width: 30rem;
+    color: var(--ink-2);
+  }
+
+  .nothing {
+    margin-top: var(--s8);
+    padding-block: var(--s7);
+    background: var(--plate-blue);
+    color: #f7f6f3;
+  }
+
+  /* NOTE: Capped by the window, so large text keeps its longest word on the screen. */
+  .nothing p {
+    max-width: 15ch;
+    font-size: min(var(--t-loud-2), 13vw);
+  }
+
+  .order > div p {
+    max-width: 30rem;
+    margin-top: var(--s4);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  ol li {
+    display: grid;
+    grid-template-columns: min(3.5rem, 18vw) minmax(0, 1fr);
+    padding-block: var(--s3);
+    border-top: 1px solid var(--rule);
+    counter-increment: step;
+  }
+
+  ol li:first-child {
+    border-top: 2px solid var(--ink);
+  }
+
+  ol li::before {
+    content: counter(step);
+    grid-row: 1 / 3;
+    color: var(--blue);
+    font: 1.6rem / 1.2 var(--loud);
+  }
+
+  ol li p {
+    overflow-wrap: anywhere;
+    max-width: 36rem;
+    margin-top: 0.1rem;
+  }
+
+  .wont {
+    padding-bottom: var(--s9);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: var(--s5);
+    padding: 0;
+    font-size: var(--t-lead);
+    list-style: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .part {
+      padding-top: var(--s7);
+    }
+
+    .uses,
+    .order {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
+    }
+
+    dl > div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+
+    :global(.igan-foot .run svg.pora-run) {
+      height: 40vw;
+    }
+  }
+
+  @media print {
+    .nothing {
+      background: none;
+      color: #000;
+    }
+
+    ol li::before {
+      color: var(--ink);
+    }
+  }
+</style>

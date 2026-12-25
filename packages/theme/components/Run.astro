@@ -66,13 +66,13 @@ const { files, stack = false, fill = false } = Astro.props;
     align-items: center;
     gap: 0.75rem;
     padding: 0.3em 0;
-    color: var(--igan-gray-3);
-    font-family: var(--igan-code);
+    color: var(--ink-2);
+    font-family: var(--code);
     line-height: 1.2;
   }
 
   .file + .file {
-    border-top: 1px solid var(--igan-gray-5);
+    border-top: 1px solid var(--rule);
   }
 
   .name {
@@ -96,17 +96,16 @@ const { files, stack = false, fill = false } = Astro.props;
     flex: none;
     width: 7px;
     height: 7px;
-    border-radius: 1px;
-    background: var(--igan-pass);
+        background: var(--pass);
   }
 
   .squares i:global(.fail) {
-    background: var(--igan-fail);
+    background: var(--fail);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .squares i {
-      transition: background-color var(--igan-fast) var(--igan-ease);
+      transition: background-color var(--quick);
     }
 
     /* Grey until its turn, then green at once: a test doesn't fade in, it passes. */
@@ -118,7 +117,18 @@ const { files, stack = false, fill = false } = Astro.props;
 
   @keyframes pass {
     from {
-      background: var(--igan-gray-5);
+      background: var(--rule);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .squares i {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .squares i:global(.fail) {
+      background: Highlight;
     }
   }
 

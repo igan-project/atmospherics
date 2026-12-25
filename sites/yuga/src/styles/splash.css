@@ -1,0 +1,16 @@
+/*
+ * The front page and the 404: Starlight splash pages that are a hand-made page inside, edge to edge
+ * under the docs' top bar. Starlight's title block, padding and footer go.
+ */
+:root:has(.yh, .y404) .content-panel:not(:has(.yh, .y404)) { display: none; }
+:root:has(.yh, .y404) .content-panel { padding: 0; border: 0; }
+:root:has(.yh, .y404) .sl-container { max-width: none; margin: 0; }
+:root:has(.yh, .y404) .sl-container > footer { display: none; }
+:root:has(.yh, .y404) .main-pane { padding: 0; }
+:root:has(.yh, .y404) version-select { display: none; }
+.yh, .y404 { container-type: normal; font: 400 var(--t-body)/1.6 var(--text); color: var(--ink); }
+.yh :is(h1, h2, h3, p, ul, ol, dl, dd, pre, fieldset), .y404 :is(h1, p) { margin: 0; }
+.yh :is(h1, h2, h3) { text-wrap: balance; overflow-wrap: break-word; }
+.yh p, .y404 p { text-wrap: pretty; }
+.yh a:not(.btn), .y404 a:not(.btn) { color: inherit; text-decoration-color: var(--voice-line); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+:root:has(.yh, .y404) main { padding: 0; }
