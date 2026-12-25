@@ -307,6 +307,8 @@ site-search > button[data-open-modal] > kbd kbd {
 
 .title-block {
   display: grid;
+  /* NOTE: A long word wraps in the strip instead of widening the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: end;
   min-height: 13.5rem;
   padding: var(--s6) var(--gutter) var(--s6) var(--docs-pad);
@@ -890,6 +892,11 @@ mobile-starlight-toc .dropdown a[aria-current="true"] {
   --ba-after: "0.5.0";
 }
 
+/* NOTE: Columns of a set width, so code in a cell scrolls there and never widens the table. */
+.sl-markdown-content .ba table {
+  table-layout: fixed;
+}
+
 .sl-markdown-content .ba td:first-child {
   width: 48%;
   color: var(--ink-2);
@@ -1309,15 +1316,32 @@ header .right-group version-select select {
 }
 
 /*
- * Large text in a narrow window: the links take rows of their own under the search. `rem` here follows
- * the root's size and the query's doesn't, so each extra is zero at 100% and switches on by itself.
+ * Large text in a narrow window: the header's links don't fit beside the search. `rem` in a container
+ * query follows the reader's text size (in a media query it doesn't follow the root's), so these never
+ * apply at 100%. Docs pages move the links to the foot of the sidebar; a splash page has no sidebar, so
+ * its links take a second line.
  */
 @media screen and (min-width: 50rem) {
-  :root {
-    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (50rem - 100vw) * 999, 3rem) + clamp(0px, (30rem - 100vw) * 999, 3rem));
+  /* NOTE: The header and the sidebar ask the same box, so the links are always in one of the two. */
+  .page {
+    container: page / inline-size;
   }
 
-  header.header > .header {
+  @container page (max-width: 47rem) {
+    :root[data-has-sidebar] header .right-group .social-icons {
+      display: none;
+    }
+
+    .sidebar-content > div:has(.mobile-preferences) {
+      display: block;
+    }
+  }
+
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (50rem - 100vw) * 999, 3rem));
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
     flex-wrap: wrap;
     align-content: center;
     row-gap: 0;
@@ -1332,7 +1356,7 @@ header .right-group version-select select {
 
 @media screen and (max-width: 49.99rem) {
   :root:not([data-has-sidebar]) {
-    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (20rem - 100vw) * 999, 9rem));
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (20rem - 100vw) * 999, 6rem));
   }
 
   :root:not([data-has-sidebar]) header.header > .header {
@@ -1346,6 +1370,17 @@ header .right-group version-select select {
   }
 }
 
+/* NOTE: Large text on a phone: the splash page's header takes several lines, so it scrolls away. */
+:root:not([data-has-sidebar]) .page {
+  container: page / inline-size;
+}
+
+@container page (max-width: 14rem) {
+  :root:not([data-has-sidebar]) header.header {
+    position: absolute;
+  }
+}
+
 /* NOTE: A tablet with the text at 200%: the splash page's links take a second line. */
 @media screen and (min-width: 30rem) and (max-width: 49.99rem) {
   :root:not([data-has-sidebar]) {
@@ -1354,12 +1389,21 @@ header .right-group version-select select {
 }
 
 .title-block h1 {
-  font-size: max(1.125rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 11.5cqi));
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 11.5cqi));
+}
+
+/* NOTE: Large text on a phone: the strip gives its room to the word. */
+@container title (max-width: 12rem) {
+  .title-block h1 {
+    min-width: 0;
+    padding-inline: var(--s3) 2px;
+    letter-spacing: -0.055em;
+  }
 }
 
 /* A package's path (PageTitle.astro lets it break after each "/"). */
 .title-block h1:has(wbr) {
-  font-size: max(1.125rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 9cqi));
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 9cqi));
 }
 
 /* With room beside the tool, a path is set smaller, so it takes two lines and not three. */
