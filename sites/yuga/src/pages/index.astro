@@ -7,8 +7,10 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
 import Install from "@igan/theme/components/Install.astro";
-import scissors from "@igan/theme/img/scissors.png";
+import scissorsLower from "../assets/scissors-lower.png";
+import scissorsUpper from "../assets/scissors-upper.png";
 import HomeDemo from "../components/HomeDemo.astro";
+import cut from "../home/cut.js?raw";
 import { highlight } from "../playground/highlight";
 import "../styles/home.css";
 
@@ -116,11 +118,16 @@ const languages = [
         <div class="st r"></div>
         <CutLetters class="n01" viewBox="0 0 600 420" preserveAspectRatio="none" letters={[{ glyph: "0", quad: [[0, 22], [312, 8], [300, 404], [0, 416]] }, { glyph: "1", quad: [[330, 8], [592, 22], [548, 392], [316, 402]] }]} />
         <CutLetters class="n03" viewBox="0 0 600 420" preserveAspectRatio="none" letters={[{ glyph: "0", quad: [[34, 22], [296, 8], [292, 404], [0, 392]] }, { glyph: "3", quad: [[312, 8], [600, 24], [600, 416], [308, 404]] }]} />
-        <div class="snip"><img class="ht" src={scissors.src} width={scissors.width} height={scissors.height} alt="" /></div>
+        <div class="snip">
+          <img class="ht" src={scissorsLower.src} width={scissorsLower.width} height={scissorsLower.height} alt="" />
+          <img class="ht up" src={scissorsUpper.src} width={scissorsUpper.width} height={scissorsUpper.height} alt="" />
+        </div>
         <div class="out">
           <CutLetters viewBox="0 0 340 420" letters={[{ glyph: "0", quad: [[62, 28], [186, 18], [160, 398], [24, 386]], ink: "blue" }, { glyph: "2", quad: [[202, 18], [318, 30], [284, 402], [178, 398]], ink: "blue" }]} />
         </div>
       </div>
+      {/* NOTE: Inline, right after the strip: run any later, the finished picture would flash before the cut. */}
+      <script is:inline set:html={cut} />
       <div class="wrap under">
         <div class="copy">
           <h1 id="_top" class="loud1">yuga knows 02:30 never happened</h1>

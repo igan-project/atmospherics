@@ -2,12 +2,16 @@
 /*
  * pora's hero: an alarm clock cut into eight strips, one for each Wednesday of a weekly event, the third
  * cancelled. Three radio buttons say what dragging the 27th to Thursday meant, and `:has()` moves the
- * strips: no script. The strips are one picture (assets/clock-large.webp, at most 540px wide here, so
+ * strips. The strips are one picture (assets/clock-face.webp, and its minute hand, clock-hand.webp, at most 540px wide here, so
  * its dots are sharp at 2x), each showing its own eighth.
+ *
+* clock-tick.js adds the motion: as the page opens the hand ticks and knocks the 27th out of line.
  *
  * The sentences and the picture's descriptions agree with the glossary: an edit of all moves the
  * cancelled week too, and it stays cancelled.
  */
+import tick from "./clock-tick.js?raw";
+
 const day = (week: number, later = 0) => new Date(Date.UTC(2027, 0, 6 + 7 * week + later));
 const month = (date: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" }).format(date);
 
@@ -64,7 +68,8 @@ const scopes = [
         weeks.map(({ wednesday, thursday }, i) => (
           <div class:list={["w", `w${i}`, { x: i === 2 }]} style={`--i:${i}`}>
             <div class="o">
-              <span class="k" />
+              {/* NOTE: The hand only ever shows on the 27th and on 3 February. */}
+              <span class="k">{(i === 3 || i === 4) && <i />}</span>
               <small>
                 <b>
                   <span class="wd">{wednesday}</span>
@@ -110,6 +115,8 @@ const scopes = [
     </div>
   </div>
 </section>
+{/* NOTE: Inline, right after the hero: run any later, the finished picture would flash before the tick. */}
+<script is:inline set:html={tick} />
 
 <style>
   /* --H is the poster's height, --s a strip's width, --d how far Thursday lies below Wednesday. */
@@ -168,8 +175,17 @@ const scopes = [
   .k {
     position: absolute;
     inset: 1.1rem 0 var(--lab);
-    background: url("../assets/clock-large.webp") calc(var(--s) * (4 * (1 - var(--z)) - var(--i))) 0 /
-      calc(var(--s) * 8 * var(--z)) auto no-repeat;
+    overflow: hidden;
+    --x: calc(var(--s) * (4 * (1 - var(--z)) - var(--i)));
+    background: url("../assets/clock-face.webp") var(--x) 0 / calc(var(--s) * 8 * var(--z)) auto no-repeat;
+  }
+
+  /* The minute hand, on the same canvas as the clock. It turns about the screw. */
+  .k i {
+    position: absolute;
+    inset: 0;
+    background: url("../assets/clock-hand.webp") var(--x) 0 / calc(var(--s) * 8 * var(--z)) auto no-repeat;
+    transform-origin: calc(var(--x) + var(--s) * 8 * var(--z) * 0.5574) calc(var(--s) * 8 * var(--z) * 1.3244 * 0.4721);
   }
 
   small {
@@ -294,9 +310,12 @@ const scopes = [
     position: relative;
     width: 100%;
     padding-block: 2.4rem 9rem;
+    /* NOTE: Its box spans the poster, over the clock: only its parts take the pointer, so the clock can be pointed at. */
+    pointer-events: none;
   }
 
   .words > * {
+    pointer-events: auto;
     max-width: min(37rem, 100vw - var(--gutter) * 2 - var(--s) * (8 + var(--gap)) - 4.8rem);
   }
 
@@ -421,17 +440,6 @@ const scopes = [
   @media (prefers-reduced-motion: no-preference) {
     .o {
       transition: transform 130ms cubic-bezier(0.3, 0, 0.1, 1) calc(var(--i) * 16ms);
-    }
-
-    /* Once, as the page opens: the 27th slips out of line. */
-    .w3 {
-      animation: slip 150ms cubic-bezier(0.3, 0, 0.1, 1) 450ms backwards;
-    }
-
-    @keyframes slip {
-      from {
-        transform: translateY(calc(var(--d) * -1));
-      }
     }
   }
 

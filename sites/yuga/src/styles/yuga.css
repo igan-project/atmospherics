@@ -105,3 +105,10 @@
 header .right-group .social-icons nav {
   column-gap: min(var(--s5), 2vw);
 }
+
+/* NOTE: Large text (`rem` here is the reader's default size): the upgrade table scrolls, not the page. */
+@media (max-width: 49.99rem) {
+  :root:has(link[rel="canonical"][href*="/start/upgrade/"]) .sl-markdown-content > table {
+    display: block;
+  }
+}

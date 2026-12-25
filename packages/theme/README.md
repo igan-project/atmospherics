@@ -46,7 +46,7 @@ Classes: `.wrap`, `.btn`, `.btn.line`, `.lead`, `.loud1`, `.loud2`, `.h2`, `.smp
 
 `cut.ts` has `cut(glyph, quad)` and `glyphs`, for SVG of your own. A quad is top left, top right, bottom right, bottom left. A new name may need new glyphs.
 
-Images: `img/scissors.png` (913×345), `clock.png` (425×562), `caliper.png` (868×394), `grain.png`, `fleck.png`. A site's other pictures live in the site.
+Images: `img/scissors.png` (874×588), `clock.png` (425×562), `caliper.png` (868×394), `grain.png`, `fleck.png`. A site's other pictures live in the site.
 
 ## Docs sites
 
