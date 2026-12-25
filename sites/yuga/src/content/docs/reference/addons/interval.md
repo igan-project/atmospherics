@@ -196,6 +196,17 @@ console.log(call); // Interval<2024-05-15T10:00:00.000+00:00/2024-05-15T12:30:00
 - `formatRange` is the range in the interval's locale and time zone, with `Intl.DateTimeFormat#formatRange`, which writes the parts both ends share once. It's `{ dateStyle: "medium" }` by default, and options replace it. In English, `Intl` puts thin spaces around the dash. An invalid interval is `"Invalid Interval"`, and a locale `Intl` has no data for, such as a custom `"custom"` one, formats in English rather than the host's language.
 - Engines don't all write a range the same. The language's [range pack](/guides/locales/#locale-packs), `yugajs/locale/range/<tag>`, makes `formatRange` write CLDR's text in every browser.
 
+## Workers and storage
+
+`structuredClone`, `postMessage` and IndexedDB can't copy an interval. They throw a `DataCloneError`, or give a plain object without its methods. Send `interval.toISOString()` and read it back with `yuga.interval(text)`. The text doesn't have the time zone's name. When it matters, send it too and apply it with `.tz(name)`:
+
+```ts
+const shift = yuga.interval("2024-05-15T01:00Z/PT2H").tz("Asia/Tokyo");
+const message = { text: shift.toISOString(), zone: shift.tz() };
+
+yuga.interval(message.text).tz(message.zone).isSame(shift); // true
+```
+
 ## Recurrence rules
 
 With the [`recurrence`](/reference/addons/recurrence/) addon installed too, in either order, a rule has `intervals()` for its occurrences in a range as intervals of the rule's `duration`, and `between()` and `intervals()` take an `Interval` as the range.

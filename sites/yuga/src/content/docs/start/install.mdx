@@ -82,6 +82,14 @@ import { yuga } from "yugajs";
 
 The types need TypeScript 6.0 or later (on 5.x, set `skipLibCheck` and import `temporal-polyfill/types/global`). On 6.0 or later, don't import `temporal-polyfill/types/global` or `temporal-spec/global`, which clash with them.
 
+## Web workers
+
+A page's import map doesn't reach a web worker. So in an unbundled module worker, the addons fail to resolve `"yugajs"`. Bundle the worker. With Vite, create it like this:
+
+```ts
+new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+```
+
 ## Parsing formats
 
 Core parses ISO 8601 strings, dates, numbers and Temporal values. A string in another shape, such as `2024/05/15`, is invalid unless you install [`lenientParse`](/reference/addons/lenient-parse/). Strings in your own format need the `custom-parse-format` addon, the same as Day.js's `customParseFormat` plugin:

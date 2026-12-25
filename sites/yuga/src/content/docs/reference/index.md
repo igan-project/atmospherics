@@ -324,6 +324,8 @@ Whether the instance is in UTC. The name of the time zone, `offsetName()`, is th
 
 `valueOf()`, `toDate()`, `toTemporal()`, `toISOString()`, `toJSON()` and `toString()` are core. `unix()`, `toInstant()` and `toPlainDate()` are the [`conversions`](/reference/addons/conversions/) addon (`yuga.unix(seconds)` stays in core). `toUTCString()` (`"Wed, 15 May 2024 10:00:00 GMT"`, Day.js's `toString()`) is added by [`zone-names`](/reference/addons/zone-names/). Nothing here throws for an invalid instance.
 
+`structuredClone`, `postMessage` and IndexedDB can't copy an instance, so send `toISOString()`, read it back with `yuga(text)`, and apply the time zone's name with `.tz(name)`.
+
 In Node.js, `console.log` and `util.inspect` of an instance print it readably (`Yuga<2024-05-15T10:20:30.040-04:00 America/New_York>`) in development only. A production build (`process.env.NODE_ENV === "production"`) drops the hook, so `console.log` shows the raw object. The same goes for durations, intervals and recurrence rules. See [Temporal](/guides/temporal/).
 
 ## Types
