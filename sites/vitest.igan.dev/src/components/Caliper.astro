@@ -162,7 +162,7 @@ const blocks = ["M0 10L315 0L315 220L0 212Z", "M325 3L635 9L635 214L325 220Z", "
   .intro {
     display: grid;
     /* The second column keeps room for the whole install command on a tablet. */
-    grid-template-columns: minmax(0, 7fr) minmax(min(25.5rem, 56%), 6fr);
+    grid-template-columns: minmax(min-content, 7fr) minmax(min(25.5rem, 56%), 6fr);
     gap: var(--s7);
     padding-block: var(--s7) var(--s8);
   }
@@ -173,7 +173,8 @@ const blocks = ["M0 10L315 0L315 220L0 212Z", "M325 3L635 9L635 214L325 220Z", "
 
   /* NOTE: With large text on a phone the heading stops growing before its words break. */
   .intro h1 {
-    font-size: min(var(--t-loud-1), 10.5vw);
+    font-size: min(var(--t-loud-1), 11vw);
+    overflow-wrap: break-word;
   }
 
   .say {

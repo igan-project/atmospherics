@@ -2,27 +2,17 @@
 import "@igan/theme/voices/magenta.css";
 import NotFound from "@igan/theme/components/NotFound.astro";
 import scissors from "@igan/theme/img/scissors.png";
-import "../styles/zoom.css";
+import ProjectsMenu from "../components/ProjectsMenu.astro";
 ---
 
 <NotFound
   name="igan"
   links={[
-    { label: "yuga", href: "https://yuga.igan.dev" },
-    { label: "GitHub", href: "https://github.com/igan-project" },
+    { label: "GitHub", href: "https://github.com/igan-project", wider: true },
   ]}
   line="The page moved, or the link is wrong. igan.dev is one page long, so you can’t have missed much."
   actions={[{ label: "See the libraries", href: "/#libraries" }]}
-  tool={{ src: scissors.src, width: scissors.width, height: scissors.height, style: "width: 29%; left: 37%; top: 9%; rotate: 100deg" }}
-/>
-
-<style is:global>
-  /* NOTE: The scissors on a narrow screen. `NotFound` takes `tool.narrowStyle` but doesn't apply it yet. */
-  @media (max-width: 47.99rem) {
-    .not-found .art .tool {
-      width: 44% !important;
-      left: 30% !important;
-      top: 4% !important;
-    }
-  }
-</style>
+  tool={{ src: scissors.src, width: scissors.width, height: scissors.height, style: "width: 29%; left: 37%; top: 9%; rotate: 100deg", narrowStyle: "width: 44%; left: 30%; top: 4%" }}
+>
+  <ProjectsMenu slot="nav-start" />
+</NotFound>

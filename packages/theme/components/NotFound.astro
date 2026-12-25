@@ -26,6 +26,8 @@ interface Props {
 }
 
 const { name, links, title = "No page here", line, actions, tool, favicon = "/favicon.svg" } = Astro.props;
+// NOTE: `tool.style` is inline, so what replaces it on a narrow screen has to be `!important`.
+const narrow = tool.narrowStyle?.split(";").filter((declaration) => declaration.trim()).map((declaration) => `${declaration} !important`).join(";");
 ---
 
 <!doctype html>
@@ -44,7 +46,8 @@ const { name, links, title = "No page here", line, actions, tool, favicon = "/fa
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Bar name={name} label={name} links={links} />
+    <Bar name={name} label={name} links={links}><slot name="nav-start" slot="nav-start" /></Bar>
+    {narrow && <style set:html={`@media (max-width: 47.99rem) { .not-found .art .tool { ${narrow} } }`} />}
     <main id="main" class="poster paper not-found">
       <div class="art" aria-hidden="true">
         <div class="strip"></div>

@@ -30,9 +30,10 @@
 /* The hour hangs from the corner of the strip it was cut from. */
 .yh .out { --w: calc(var(--h) * 0.66); width: var(--w); height: calc(var(--h) * 0.84); left: calc(var(--cr) - var(--w) + var(--h) * 0.02); top: 96%; transform-origin: 100% 0; rotate: -7deg; background: var(--strip); clip-path: polygon(18.8% 0, 100% 0, 81.2% 100%, 0 100%); }
 .yh .out svg { transform: scale(0.94); }
-.yh .under { position: relative; display: grid; grid-template-columns: 5fr 3.1fr 5fr; column-gap: var(--s5); margin-top: var(--s5); }
-.yh .under h1 { font-size: clamp(2rem, min(4.6vw - 0.2rem, 7.4svh), 4rem); }
+.yh .under { position: relative; display: grid; grid-template-columns: minmax(min-content, 5fr) minmax(0, 3.1fr) minmax(0, 5fr); column-gap: var(--s5); margin-top: var(--s5); }
+.yh .under h1 { font-size: min(clamp(2rem, min(4.6vw - 0.2rem, 7.4svh), 4rem), max(1.125rem, 6vw)); }
 .yh .copy { min-width: 0; }
+.yh .under h1 { overflow-wrap: break-word; }
 .yh .copy .lead { margin-top: var(--s4); max-width: 33rem; font-size: clamp(1.0625rem, 0.55rem + 1vw, var(--t-lead)); }
 .yh .go { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
 
@@ -109,11 +110,10 @@
   .yh .hero { --h: 43vw; --cl: 38%; --cr: 62%; padding-top: 0.75rem; }
   .yh .out { top: 88%; }
   .yh .under { grid-template-columns: minmax(0, 1fr); margin-top: 37vw; row-gap: var(--s6); }
-  .yh .under h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
+  .yh .under h1 { font-size: min(clamp(2rem, 1.2rem + 3.2vw, 4rem), max(1.125rem, 12vw)); }
   .yh .proof { grid-column: 1; }
   .yh pre, .yh .proof pre { font-size: 0.8125rem; }
   .yh pre { padding: 0.9rem 1rem; }
-  .yh .igan-foot .run svg { height: 40vw; }
   .yh .go .igan-install { flex: 1 1 100%; }
   .yh .go .igan-install .box { width: auto; }
   .yh .go .btn { flex: 1; }

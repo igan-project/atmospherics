@@ -68,6 +68,14 @@ import { projects } from "../data/projects";
     translate: 0 2px;
   }
 
+  /* Large text on a narrow screen: the bar is tall there, so the menu opens from the screen's foot. */
+  @media (max-width: 17rem) {
+    .pmenu.pmenu {
+      inset: auto var(--gutter) var(--gutter) auto;
+      max-height: 70dvh;
+    }
+  }
+
   .pmenu {
     position: fixed;
     inset: calc(var(--bar) - 0.25rem) var(--gutter) auto auto;

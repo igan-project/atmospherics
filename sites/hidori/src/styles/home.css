@@ -8,7 +8,7 @@
 /* The hero: a day as a table, the figure beside it with what is left over. Yellow in light and dark. */
 .defs { position: absolute; width: 0; height: 0; }
 .site { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5.4fr); grid-template-areas: "h h" "left man" "left after"; grid-template-rows: auto auto 1fr; column-gap: var(--s6); padding-block: 2rem var(--s5); }
-.site h1 { grid-area: h; font-size: min(4.15vw, 3.75rem); }
+.site h1 { grid-area: h; font-size: min(max(4.15vw, 1.99rem), 3.75rem); }
 .site .lead { grid-area: lead; max-width: 42rem; margin-top: var(--s3); font-size: clamp(1.0625rem, .55rem + 1vw, 1.25rem); }
 .left { grid-area: left; }
 .day { grid-area: day; margin-top: var(--s5); }
@@ -70,7 +70,7 @@
 .three, .order { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6); }
 .three > div p { max-width: 28rem; margin-top: var(--s4); }
 .three dl { border-top: 2px solid var(--ink); }
-.three dl > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--rule); }
+.three dl > div { display: grid; grid-template-columns: minmax(0, min(11rem, 45%)) minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--rule); }
 .home :is(dt, h3) { font: 650 var(--t-h3)/1.3 var(--text); }
 .home :is(dd, .order li p) { max-width: 32rem; color: var(--ink-2); }
 .home .three dd { margin: 0; }

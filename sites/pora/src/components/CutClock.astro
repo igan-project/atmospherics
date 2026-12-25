@@ -566,3 +566,17 @@ const scopes = [
     }
   }
 </style>
+
+<style is:global>
+  /* NOTE: Large text: the headline keeps its longest word whole and stays larger than at 100%. */
+  .words h1.loud1 {
+    min-width: min-content;
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 47.99rem) {
+    .words h1.loud1 {
+      font-size: min(clamp(1.75rem, 8.4vw, 3rem), max(1.125rem, 11vw));
+    }
+  }
+</style>

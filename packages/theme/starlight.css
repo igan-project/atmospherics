@@ -307,6 +307,8 @@ site-search > button[data-open-modal] > kbd kbd {
 
 .title-block {
   display: grid;
+  /* NOTE: A long word wraps in the strip instead of widening the column past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: end;
   min-height: 13.5rem;
   padding: var(--s6) var(--gutter) var(--s6) var(--docs-pad);
@@ -890,6 +892,11 @@ mobile-starlight-toc .dropdown a[aria-current="true"] {
   --ba-after: "0.5.0";
 }
 
+/* NOTE: Columns of a set width, so code in a cell scrolls there and never widens the table. */
+.sl-markdown-content .ba table {
+  table-layout: fixed;
+}
+
 .sl-markdown-content .ba td:first-child {
   width: 48%;
   color: var(--ink-2);
@@ -1043,6 +1050,380 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"]:focus-visible {
 }
 
 /* 13. Search. */
+/*
+ * NOTE: The search button. Starlight's own rules for it outrank the theme's `site-search > button`
+ * (a scoped attribute beats two element names), so they're said again here with more weight.
+ */
+header site-search > button[data-open-modal][data-open-modal] {
+  height: var(--control);
+  padding: 0 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 400 var(--t-ui) / 1 var(--text);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+header site-search > button[data-open-modal][data-open-modal]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 49.99rem) {
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: var(--control);
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* NOTE: A stacked before and after table: the theme's 48% on the first cell would outlast the stacking. */
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba td:first-child {
+    width: auto;
+  }
+}
+
+/*
+ * Text at 200%. What's sized in `rem` stops growing with it where the screen can't hold it: the two
+ * side columns and the controls. The bar's links keep to one line and scroll in the room that's left.
+ */
+:root {
+  --control: min(2.5rem, max(40px, 12vw));
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-sidebar-width: min(calc(var(--gutter) + 15.5rem), 35vw);
+  }
+}
+
+header site-search {
+  min-width: 0;
+}
+
+header site-search > button[data-open-modal][data-open-modal] {
+  min-width: var(--control);
+  overflow: hidden;
+  white-space: nowrap;
+  container: search / inline-size;
+}
+
+/* NOTE: The field gives up its room to large text, down to the icon alone. */
+@media (min-width: 50rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 17rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 13rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header site-search,
+  header site-search > button[data-open-modal][data-open-modal] {
+    width: clamp(var(--control), 100vw - 40rem, 9rem);
+  }
+}
+
+@container search (max-width: 5rem) {
+  header site-search > button > :is(span, kbd) {
+    display: none;
+  }
+}
+
+/*
+ * The title block runs on behind the contents column, which starts under it: the two share a grid, so
+ * neither needs a fixed height.
+ */
+@media screen and (min-width: 72rem) {
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+
+  [data-has-toc] .main-frame > div > .main-pane:has(.title-block),
+  [data-has-toc] .main-pane:has(.title-block) > main {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 3;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    width: auto;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  [data-has-toc] main > .content-panel:has(.title-block) ~ .content-panel {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) > .right-sidebar-container {
+    z-index: 1;
+    grid-area: 2 / 2;
+    width: min(calc(13rem + var(--gutter) * 2), 24vw);
+  }
+
+  [data-has-toc] .main-frame > div:has(> .main-pane .title-block) .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+
+  .title-block h1 {
+    max-width: min(50rem, calc(100% - 19rem));
+  }
+}
+
+/* NOTE: A container query's `rem` follows the text size: with large text the title takes the tool's room. */
+.title-block {
+  container: title / inline-size;
+}
+
+@container title (max-width: 40rem) {
+  @media (min-width: 50rem) {
+    .title-block h1,
+    .title-block .title-lead {
+      max-width: 100%;
+    }
+
+    .title-block h1 {
+      max-width: calc(100% + var(--docs-pad));
+      padding-right: min(0.7em, 2vw);
+    }
+  }
+
+  .title-block::after {
+    display: none;
+  }
+}
+
+/* NOTE: No room for the name beside the search and the menu: the mark stays, the name is still read. */
+@container bar (max-width: 12rem) {
+  :root[data-has-sidebar] header .site-title .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The older version's notice sits on the title block. */
+.old-version + .title-block {
+  margin-top: 0;
+}
+
+/* A before and after table: the old code is grey, and a stacked row has one rule. */
+.sl-markdown-content .ba td:first-child code {
+  color: inherit;
+}
+
+@media (max-width: 39.99rem) {
+  .sl-markdown-content .ba tbody tr td {
+    border: 0;
+  }
+}
+
+starlight-tabs .tab > [role="tab"] {
+  box-shadow: none;
+}
+
+mobile-starlight-toc summary .toggle,
+mobile-starlight-toc summary .display-current {
+  font-size: var(--t-small);
+}
+
+
+/* NOTE: The search dialog: Starlight's rules for the results' corners and the field outrank the theme's. */
+#starlight__search#starlight__search :is(.pagefind-ui__result-title, .pagefind-ui__result-nested) {
+  border-radius: 0;
+}
+
+#starlight__search#starlight__search input.pagefind-ui__search-input:focus {
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/*
+ * 8. Text at 200% and long titles. The title and the headings are sized by the room they have (cqi), so
+ * words stay whole; the floor keeps them above the body text, which the root's size moves and vw doesn't.
+ */
+header.header > .header {
+  container: bar / inline-size;
+}
+
+/* NOTE: A splash page on a phone: the margin sits on the search's wrapper (`site-search` has no box). */
+@media (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) header.header > .header > div:has(site-search) {
+    margin-left: auto;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group {
+    margin-left: 0;
+  }
+}
+
+header.header > .header,
+header .right-group {
+  column-gap: min(var(--s5), 2vw);
+}
+
+@media (min-width: 50rem) and (max-width: 82rem) {
+  header.header > .header,
+  header .right-group {
+    column-gap: min(1rem, 2vw);
+  }
+}
+
+header .title-wrapper {
+  min-width: 0;
+}
+
+header .right-group,
+header .right-group .social-icons,
+header .right-group .social-icons nav {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0;
+}
+
+header .right-group version-select {
+  min-width: min(6.5rem, 16vw);
+}
+
+header .right-group version-select select {
+  width: 100%;
+}
+
+/*
+ * Large text in a narrow window: the header's links don't fit beside the search. `rem` in a container
+ * query follows the reader's text size (in a media query it doesn't follow the root's), so these never
+ * apply at 100%. Docs pages move the links to the foot of the sidebar; a splash page has no sidebar, so
+ * its links take a second line.
+ */
+@media screen and (min-width: 50rem) {
+  /* NOTE: The header and the sidebar ask the same box, so the links are always in one of the two. */
+  .page {
+    container: page / inline-size;
+  }
+
+  @container page (max-width: 47rem) {
+    :root[data-has-sidebar] header .right-group .social-icons {
+      display: none;
+    }
+
+    .sidebar-content > div:has(.mobile-preferences) {
+      display: block;
+    }
+  }
+
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (50rem - 100vw) * 999, 3rem));
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+
+  /* The name takes its own width where large text makes it wider than the sidebar's column. */
+  :root[data-has-sidebar] header .title-wrapper {
+    width: auto;
+    min-width: calc(var(--sl-sidebar-width) - var(--gutter) - var(--s5));
+  }
+}
+
+@media screen and (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (20rem - 100vw) * 999, 6rem));
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group {
+    margin-left: auto;
+  }
+}
+
+/* NOTE: Large text on a phone: the splash page's header takes several lines, so it scrolls away. */
+:root:not([data-has-sidebar]) .page {
+  container: page / inline-size;
+}
+
+@container page (max-width: 14rem) {
+  :root:not([data-has-sidebar]) header.header {
+    position: absolute;
+  }
+}
+
+/* NOTE: A tablet with the text at 200%: the splash page's links take a second line. */
+@media screen and (min-width: 30rem) and (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) {
+    --sl-nav-height: calc(var(--bar) + 2px + clamp(0px, (25rem - 100vw) * 999, 3rem));
+  }
+}
+
+.title-block h1 {
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 11.5cqi));
+}
+
+/* NOTE: Large text on a phone: the strip gives its room to the word. */
+@container title (max-width: 12rem) {
+  .title-block h1 {
+    min-width: 0;
+    padding-inline: var(--s3) 2px;
+    letter-spacing: -0.055em;
+  }
+}
+
+/* A package's path (PageTitle.astro lets it break after each "/"). */
+.title-block h1:has(wbr) {
+  font-size: max(1.1rem, min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 9cqi));
+}
+
+/* With room beside the tool, a path is set smaller, so it takes two lines and not three. */
+@container title (min-width: 40.01rem) {
+  .title-block h1:has(wbr) {
+    font-size: min(clamp(2rem, 1rem + 3.2vw, 3.75rem), 6cqi);
+  }
+}
+
+/* With large text on a phone, section headings stop growing before their words break. */
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font-size: min(var(--t-h2), 13cqi);
+}
+
+@media (max-width: 49.99rem) {
+  .sl-markdown-content h2:not(:where(.not-content *)) {
+    font-size: min(1.5rem, 13cqi);
+  }
+}
+
 site-search dialog {
   border: 2px solid var(--ink);
   border-radius: 0;

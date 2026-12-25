@@ -162,3 +162,16 @@ import { projects } from "../data/projects";
     }
   }
 </style>
+
+<style is:global>
+  /* NOTE: Large text: the headline keeps its longest word whole and stays larger than at 100%. */
+  .intro h1.loud1 {
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 48rem) {
+    .wrap.intro {
+      grid-template-columns: minmax(min-content, 7fr) minmax(0, 6fr);
+    }
+  }
+</style>
