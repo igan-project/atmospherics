@@ -36,6 +36,8 @@ latest. Then:
 - set the `yugajs` dependency to the new release;
 - add pages that were renamed or merged to `moved` in `versions.json` (old id to new id), so the picker and
   the canonical links follow them;
+- for a page that moved, add its old address to `renamed` or `moved` in `astro.config.mjs`: the build writes
+  them to `dist/_redirects` (real 301s), with `/<old minor>` to its install page for each archived version;
 - run `pnpm check && pnpm build`.
 
 The copied install commands name the old minor (`yugajs@0.4`). Only pages, their sidebar and their images are copied. Components, the home page, the playground and the

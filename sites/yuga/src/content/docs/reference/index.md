@@ -101,6 +101,10 @@ The second argument of `yuga(parsable, options)`.
 | `format` | `string \| string[]` | The format of a string, or a list where the first that parses wins. Needs `custom-parse-format`. |
 | `strict` | `boolean` | A string that doesn't format back to itself is invalid. |
 
+<a id="yugalocale"></a>
+
+<a id="yugalocales-yugals-and-yugaen"></a>
+
 ## Locales
 
 Locales are the [`locales`](/reference/addons/locales/) addon (`format` installs it): `yuga.locale()`, `yuga.locales`, `yuga.Ls`, `yuga.en` and `instance.locale()`. Without it every instance is English, weeks start on Sunday, and none of these exist. See [Locales](/guides/locales/).
@@ -113,7 +117,11 @@ yuga.define(definitions: { locales?: Record<string, Locale | Partial<Locale>>; c
 
 Registers global data, for every factory: the one way to add a [locale](/guides/locales/#your-own-locale) or a [calendar](/reference/addons/custom-chronology/) of your own. A key whose addon the factory lacks is ignored. Define names before you first use the language with a [locale pack](/guides/locales/#locale-packs) ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
 
+<a id="extensions-and-plugins"></a>
+
 ## Addons
+
+<a id="yugaextend-and-yugaplug"></a>
 
 ### `yuga.with()`
 
@@ -161,6 +169,8 @@ yuga.augment(fns: Record<string, (Class: YugaClass, factory: Factory) => void>, 
 ```
 
 From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
+
+<a id="defineextension-and-defineplugin"></a>
 
 ### `defineAddon()`
 
@@ -241,6 +251,11 @@ clone(): Yuga
 
 A copy. Instances never change, so this is only for Day.js code.
 
+<a id="startof-and-endof"></a>
+
+<a id="isbefore-issame-isafter"></a>
+<a id="diff"></a>
+
 ## Compare
 
 `startOf`, `endOf`, `isBefore`, `isAfter`, `isSame`, `isSameOrBefore` and `isSameOrAfter` are the [`bounds`](/reference/addons/bounds/) addon, and `diff` is the [`diff`](/reference/addons/diff/) addon. Without them compare with `valueOf()`.
@@ -252,6 +267,8 @@ isValid(): this is Yuga.Valid
 ```
 
 Whether the instance is a real moment. In TypeScript it narrows the instance to `yuga.Yuga.Valid`, whose `toTemporal()`, `toJSON()` and, with [`conversions`](/reference/addons/conversions/), `toInstant()` and `toPlainDate()` aren't `null`.
+
+<a id="format-1"></a>
 
 ## Format
 
@@ -278,6 +295,8 @@ utcOffset(offset: number | string, keepLocalTime?: boolean): Yuga
 ```
 
 Without an argument (core) it gets the offset from UTC in minutes. The setter form, from the [`setters`](/reference/addons/setters/) addon, returns the same moment at a fixed offset (without `setters` a call with an offset still reads it). A number of 16 or less is hours, and a string is `"-04:00"` or `"+0530"`.
+
+<a id="isutc-and-offsetname"></a>
 
 ### `isUTC()`
 
@@ -316,6 +335,8 @@ What `yuga()` reads: `undefined` (now), a string, a number of milliseconds, a `D
 ### `Unit`
 
 `millisecond`, `second`, `minute`, `hour`, `day`, `date`, `week`, `month`, `quarter` and `year`, in the singular, the plural or short (`ms`, `s`, `m`, `h`, `d`, `D`, `w`, `M`, `Q`, `y`). Units are case-insensitive except `D` and `M`. `week` is read and set by `get` and `set` only with [`weeks`](/reference/addons/weeks/): without it `get("week")` is `NaN` and `set("week", n)` is invalid. A missing unit is the method's default, and an unknown one makes the result invalid: an invalid instance, `NaN` or `false`.
+
+<a id="locale-1"></a>
 
 ### `Locale`
 

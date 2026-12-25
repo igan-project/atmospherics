@@ -34,7 +34,7 @@ Classes: `.wrap`, `.btn`, `.btn.line`, `.lead`, `.loud1`, `.loud2`, `.h2`, `.smp
 | `Footer` | Default slot: the line about the site. Slot `run`: the name in `CutLetters`, running off the foot. Lists every library itself |
 | `Poster` | `as`, `ground` (`paper` or `yellow`), `id`, `class` |
 | `CutLetters` | `letters: {glyph, quad, ink?}[]`, `viewBox`, `preserveAspectRatio?`, `class?`, `label?` (without it, hidden from screen readers). Add `class` styles with `:global` |
-| `NotFound` | The whole 404 page: `name`, `links` (as `Bar`), `line`, `actions: {label, href}[]`, `tool: {src, width, height, style?}`, `title?`, `favicon?`, slot `head`. Import the voice beside it |
+| `NotFound` | The whole 404 page: `name`, `links` (as `Bar`), `line`, `actions: {label, href}[]`, `tool: {src, width, height, style?}`, `title?`, slot `head`. Import the voice beside it |
 | `Logo` | `name`: a library's. Its `logo-cut.svg` from `brand/logos`, 28px in a header |
 | `Icons`, `By` | A library site's favicon links; the docs' "is an igan library" line (`name`) |
 | `Mark` | `class?`, `label?`. 22px in the voice |

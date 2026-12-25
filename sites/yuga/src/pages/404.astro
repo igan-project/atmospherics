@@ -10,7 +10,7 @@ import "../styles/404.css";
 ---
 
 <StarlightPage
-  frontmatter={{ title: "No page here", template: "splash", editUrl: false, prev: false, next: false, pagefind: false }}
+  frontmatter={{ title: "No page here", template: "splash", editUrl: false, prev: false, next: false, pagefind: false, head: [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }] }}
 >
   <div class="y404 poster paper not-content">
     <div class="art" aria-hidden="true">
