@@ -8,4 +8,4 @@
 :root[data-theme="dark"] { --on-voice: #141214; }
 
 /* The tool in a docs title block (starlight.css). */
-:root { --tool: url("../img/scissors.png"); --tool-width: 27rem; --tool-ratio: 913/345; --tool-right: -5.5rem; --tool-top: 1.2rem; --tool-rotate: 158deg; }
+:root { --tool: url("../img/scissors.png"); --tool-width: 21rem; --tool-ratio: 874/588; --tool-right: -2.5rem; --tool-top: -0.4rem; --tool-rotate: 164deg; }

@@ -10,7 +10,7 @@
 .y404 .art .last { right: var(--gutter); }
 .y404 .zero { top: 80%; left: 37%; width: 22%; background: var(--strip); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); rotate: 16deg; }
 .y404 .zero svg { display: block; width: 100%; }
-.y404 .art .tool { width: 34%; height: auto; left: 37.5%; top: 6%; rotate: 100deg; }
+.y404 .art .tool { width: 29%; height: auto; left: 37%; top: 9%; rotate: 100deg; }
 .y404 .message { position: relative; display: grid; grid-template-columns: 5fr 3.4fr 5fr; column-gap: var(--s5); margin-top: var(--s7); }
 .y404 .message > * { margin-top: 0; min-width: 0; }
 .y404 .message > div { grid-column: 3; }
@@ -21,7 +21,7 @@
   .y404 .art { height: 44vw; }
   .y404 .zero { top: 84%; left: 31%; width: 34%; }
   .y404 .art .four { width: 27%; }
-  .y404 .art .tool { width: 52%; left: 29%; top: 0; }
+  .y404 .art .tool { width: 44%; left: 30%; top: 4%; }
   .y404 .message { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); margin-top: 48vw; }
   .y404 .message > div { grid-column: 1; }
 }
