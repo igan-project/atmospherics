@@ -5,6 +5,7 @@
 import Bar from "@igan/theme/components/Bar.astro";
 import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
+import Icons from "@igan/theme/components/Icons.astro";
 import Poster from "@igan/theme/components/Poster.astro";
 import Prefetch from "@igan/theme/components/Prefetch.astro";
 import Preload from "@igan/theme/components/Preload.astro";
@@ -69,6 +70,16 @@ const order = [
   ["Learned preferences", "They rank plans that are already valid. They never bend a rule."],
   ["Rust crate", "If the solver is our own."],
 ];
+// NOTE: Structured data for search engines (https://schema.org): the library this site is about.
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "hidori",
+  url: "https://hidori.igan.dev/",
+  image: "https://hidori.igan.dev/logo-512.png",
+  author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
+
 ---
 
 <!doctype html>
@@ -80,7 +91,8 @@ const order = [
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Icons />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
     <meta name="theme-color" content="#f7f6f3" />
     <meta property="og:title" content="hidori" />
     <meta property="og:type" content="article" />

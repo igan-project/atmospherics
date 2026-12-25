@@ -173,8 +173,14 @@ site-search > button[data-open-modal] > kbd kbd {
 }
 
 @media (max-width: 49.99rem) {
+  /* NOTE: Hidden from the eye only: the logo beside it is decoration, so the name is the link's. */
   :root:not([data-has-sidebar]) header .site-title .name {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   :root:not([data-has-sidebar]) header.header > .header {

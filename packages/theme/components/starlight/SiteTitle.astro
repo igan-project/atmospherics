@@ -1,13 +1,13 @@
 ---
-// NOTE: Replaces Starlight's site title: igan's mark in the site's voice, and the library's name
+// NOTE: Replaces Starlight's site title: the library's logo and its name
 // (Starlight's `title`).
-import Mark from "../Mark.astro";
+import Logo from "../Logo.astro";
 
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
 <a class="site-title" href={siteTitleHref}>
-  <Mark class="by" label="by igan" />
+  <Logo name={siteTitle} />
   <span class="name">{siteTitle}</span>
 </a>
 
@@ -22,12 +22,8 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
     white-space: nowrap;
   }
 
-  .site-title :global(.by) {
-    width: 1.375rem;
-    color: var(--voice-line);
-  }
-
-  .site-title:hover :global(.by) {
-    color: var(--ink);
+  .site-title:is(:hover, :focus-visible) .name {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
   }
 </style>

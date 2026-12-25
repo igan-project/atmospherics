@@ -141,6 +141,11 @@ export default defineConfig({
       favicon: "/favicon.svg",
       // NOTE: Starlight adds the other Open Graph tags from each page's title and description.
       head: [
+        // NOTE: The icons, from brand/logos (public/ links them). Starlight writes the `favicon` link; these
+        // put the PNG before the SVG, and give phones theirs.
+        { tag: "link", attrs: { rel: "icon", href: "/favicon-48.png", sizes: "48x48", type: "image/png" } },
+        { tag: "link", attrs: { rel: "icon", href: "/favicon.svg", sizes: "any", type: "image/svg+xml" } },
+        { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
         { tag: "meta", attrs: { property: "og:image", content: "https://yuga.igan.dev/og.png" } },
         { tag: "meta", attrs: { property: "og:image:alt", content: "yuga: A modern date and time API on Temporal" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
@@ -176,6 +181,7 @@ export default defineConfig({
         ThemeProvider: "@igan/theme/components/starlight/ThemeProvider.astro",
         ThemeSelect: "./src/components/VersionSelect.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        Footer: "@igan/theme/components/starlight/Footer.astro",
         SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
         Head: "./src/components/Head.astro",

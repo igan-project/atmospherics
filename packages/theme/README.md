@@ -35,6 +35,8 @@ Classes: `.wrap`, `.btn`, `.btn.line`, `.lead`, `.loud1`, `.loud2`, `.h2`, `.smp
 | `Poster` | `as`, `ground` (`paper` or `yellow`), `id`, `class` |
 | `CutLetters` | `letters: {glyph, quad, ink?}[]`, `viewBox`, `preserveAspectRatio?`, `class?`, `label?` (without it, hidden from screen readers). Add `class` styles with `:global` |
 | `NotFound` | The whole 404 page: `name`, `links` (as `Bar`), `line`, `actions: {label, href}[]`, `tool: {src, width, height, style?}`, `title?`, `favicon?`, slot `head`. Import the voice beside it |
+| `Logo` | `name`: a library's. Its `logo-cut.svg` from `brand/logos`, 28px in a header |
+| `Icons`, `By` | A library site's favicon links; the docs' "is an igan library" line (`name`) |
 | `Mark` | `class?`, `label?`. 22px in the voice |
 | `Wordmark` | `id?` (one per page), `class?`. Set the height |
 | `Install` | `command` (one command) or `pkg` and `dev?` (with the package managers) |
@@ -44,7 +46,7 @@ Classes: `.wrap`, `.btn`, `.btn.line`, `.lead`, `.loud1`, `.loud2`, `.h2`, `.smp
 
 `cut.ts` has `cut(glyph, quad)` and `glyphs`, for SVG of your own. A quad is top left, top right, bottom right, bottom left. A new name may need new glyphs.
 
-Images: `img/scissors.png` (874×588), `clock.png` (425×562), `caliper.png` (868×394), `hidori-mark.svg`, `grain.png`, `fleck.png`. A site's other pictures live in the site.
+Images: `img/scissors.png` (874×588), `clock.png` (425×562), `caliper.png` (868×394), `grain.png`, `fleck.png`. A site's other pictures live in the site.
 
 ## Docs sites
 
@@ -58,6 +60,7 @@ components: {
   ThemeSelect: "@igan/theme/components/starlight/ThemeSelect.astro",
   PageTitle: "@igan/theme/components/starlight/PageTitle.astro",
   SiteTitle: "@igan/theme/components/starlight/SiteTitle.astro",
+  Footer: "@igan/theme/components/starlight/Footer.astro",
   SocialIcons: "./src/components/SiteLinks.astro", // passes links to components/starlight/Links.astro
 },
 expressiveCode,

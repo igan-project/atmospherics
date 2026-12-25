@@ -6,6 +6,7 @@ import "@igan/theme/voices/green.css";
 import Bar from "@igan/theme/components/Bar.astro";
 import CutLetters from "@igan/theme/components/CutLetters.astro";
 import Footer from "@igan/theme/components/Footer.astro";
+import Icons from "@igan/theme/components/Icons.astro";
 import Prefetch from "@igan/theme/components/Prefetch.astro";
 import Preload from "@igan/theme/components/Preload.astro";
 import ThemeScript from "@igan/theme/components/ThemeScript.astro";
@@ -54,6 +55,7 @@ const structured = {
   programmingLanguage: "TypeScript",
   runtimePlatform: "JavaScript",
   license: "https://opensource.org/licenses/MIT",
+  image: "https://vitest.igan.dev/logo-512.png",
   author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
 };
 
@@ -92,7 +94,7 @@ const run = (
     <meta name="theme-color" content="#f7f6f3" />
     <link rel="canonical" href="https://vitest.igan.dev/" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Icons />
     <meta property="og:title" content="vitest-report" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://vitest.igan.dev/" />
