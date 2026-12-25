@@ -317,8 +317,8 @@ importers:
         specifier: 1.0.9
         version: 1.0.9
       yugajs:
-        specifier: https://pkg.pr.new/yugajs@1351f11
-        version: https://pkg.pr.new/yugajs@1351f11
+        specifier: 0.5.0
+        version: 0.5.0
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -3210,9 +3210,8 @@ packages:
   yugajs@0.4.0:
     resolution: {integrity: sha512-8RaCTYO9MCQBUf8KnCc/rBf+qLCRXD6pjltEU9Cqz9/wfhVFU3g+kmTaewIsA6usTIf2wstzhV513qWUEIxs/A==}
 
-  yugajs@https://pkg.pr.new/yugajs@1351f11:
-    resolution: {integrity: sha512-hgR0eb9JTx9pbM4Acox2T2NhUN0U3/4W2YMC+cHpWwrhUNBXyj8tsRmYrFiJ5/Gw+3DmvNtcne1uhcvGZWI4Bw==, tarball: https://pkg.pr.new/yugajs@1351f11}
-    version: 0.4.0
+  yugajs@0.5.0:
+    resolution: {integrity: sha512-WecCcfbMoCPd/0hFTluGmrNUHRke+idxaoUzdQfdyHpGh9FloS7H6ncw4AoJSIAIj1qIvCeIJ8pcENOpaYDWBw==}
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -6354,7 +6353,7 @@ snapshots:
 
   yugajs@0.4.0: {}
 
-  yugajs@https://pkg.pr.new/yugajs@1351f11: {}
+  yugajs@0.5.0: {}
 
   zod@4.6.7: {}
 
