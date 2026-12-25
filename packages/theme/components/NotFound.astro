@@ -18,7 +18,7 @@ import ThemeScript from "./ThemeScript.astro";
 interface Props {
   name: string;
   /** The bar's links (Bar.astro's). */
-  links: { label: string; href: string; current?: boolean; wide?: boolean; wider?: boolean }[];
+  links: { label: string; href: string; icon?: "reports" | "github"; current?: boolean }[];
   title?: string;
   line: string;
   actions: { label: string; href: string }[];
