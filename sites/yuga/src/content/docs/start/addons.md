@@ -68,6 +68,32 @@ The error names what the factory has: for `base` it is `Property 'isLeapYear' do
 
 In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the addons (`Yuga<"isLeapYear">`). `Yuga` alone means core only. You rarely write them: the type of the `yuga` you export from your module already has them. To add types for an addon of your own, see [Write an addon](/guides/write-an-addon/#types).
 
+### Functions that take any factory
+
+A function that needs an addon names it, and takes every factory that has at least that one. When it returns the factory, make the whole factory the type parameter, so the caller keeps its other addons:
+
+```ts
+import { yuga as base } from "yugajs";
+import { duration, relativeTime } from "yugajs/addons";
+
+const hoursIn = (factory: base.Factory<"duration">, days: number) =>
+  factory.duration({ days }).asHours();
+
+const logged = <F extends base.Factory<"duration">>(factory: F): F => {
+  console.log(factory.duration({ days: 1 }).asHours()); // 24
+  return factory;
+};
+
+const app = base.with(relativeTime, duration);
+
+hoursIn(app, 2); // 48
+logged(app)().fromNow(); // "a few seconds ago", `fromNow` is still there
+// @ts-expect-error -- `base` has no duration.
+hoursIn(base, 2);
+```
+
+Don't make the ids the type parameter, as in `<Ids extends string>(factory: base.Factory<Ids | "duration">)`: TypeScript doesn't find `factory.duration` there.
+
 ## `with`
 
 - **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.
