@@ -2,7 +2,7 @@
 // NOTE: Replaces Starlight's 404 (`disable404Route`): the shared poster, on hidori's yellow.
 import NotFound from "@igan/theme/components/NotFound.astro";
 import "@igan/theme/voices/yellow.css";
-import worker from "../assets/worker-measure-small.webp";
+import hand from "../assets/hand-404.webp";
 
 const links = [
   { label: "Glossary", href: "/glossary/" },
@@ -19,7 +19,7 @@ const actions = [
   links={links}
   line="This page has no place. For once there’s no reason to go with it, only a wrong or old link."
   actions={actions}
-  tool={{ src: worker.src, width: worker.width, height: worker.height }}
+  tool={{ src: hand.src, width: hand.width, height: hand.height }}
 />
 
 <style is:global>

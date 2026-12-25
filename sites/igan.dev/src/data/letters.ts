@@ -2,7 +2,7 @@ import type { Quad } from "@igan/theme/cut.ts";
 
 type Letter = { glyph: string; quad: Quad };
 
-/** The big IGAN, the gap between A and N opened for the worker who sits there. In a 1440×560 box. */
+/** The big IGAN, the gap between A and N opened for the hand. In a 1440×560 box. */
 export const hero: Letter[] = [
   { glyph: "I", quad: [[38, 26], [206, 12], [196, 546], [38, 558]] },
   { glyph: "G", quad: [[220, 9], [552, 22], [562, 534], [208, 547]] },
