@@ -5,15 +5,15 @@ description: Install @igan/vitest-report, add it to Vitest, and open the page of
 
 A [Vitest](https://vitest.dev) reporter that turns your test results, benchmarks and bundle size into one static page, ready to publish from CI.
 
-- **Headline:** one sentence on top, e.g. "2,414 tests passing. Fastest in 136 of 177 benchmarks. 5.91 kB brotli." It never calls a run with errors passing: errors outside tests (a hook that throws, an unhandled rejection) show up as "2,414 tests passing, 1 error outside tests."
-- **Tests:** one square per test, one strip per file, with every failure listed underneath, including files that fail to load, hooks that throw and unhandled errors. The files are grouped into collapsible folders by their relative paths, collapsed except a folder with a failing test or a file that failed to load, so a failure is never hidden.
-- **Bundle size:** a squarified treemap of the minified bundle, every byte traced through the source map to the file and declaration that produced it. It sits beside the tests on wide screens.
-- **Benchmarks:** one card per scenario, one section per top-level `describe`. Each card ranks the libraries with bars relative to the fastest, highlights yours, and says how much faster or slower it is than the fastest other one. Benchmarks that throw are listed at the top, with errors outside benchmarks counted apart ("1 benchmark failed, 2 errors outside benchmarks"). Each section is collapsible, and the search above them opens the sections with a match (library or benchmark names, case-insensitive) and hides the others. Without benchmark results the section isn't shown.
-- **Profiles:** with a profiling pass, every benchmark row gets a button that opens a CPU flame graph and an allocation flame graph of that function, to see why one library's case is slower than another's. Hover a frame for its share and time (or bytes) per call, click to zoom, switch between CPU and memory and between the libraries of the scenario.
+- **Top:** the benchmarks your library is first in, of all compared, around a caliper that holds the bundle size, e.g. 192 of 230 and 6.09 kB. Without a comparison it counts the tests that passed. When anything failed, it shows the number of things to fix instead, with each error: failed tests, benchmarks that throw, files that fail to load, hooks that throw and unhandled errors.
+- **Benchmarks:** your library against the best other one, or against an opponent you pick. Every top-level `describe` is a section with one mark per benchmark, from slower to faster. Open a section for its first three libraries and how much faster or slower yours is, and a result for every library's bar and margin of error. A search and a filter (faster, slower, too close to call) open the sections with a match and hide the others. Without benchmark results the section isn't shown. See [how benchmarks are compared](#how-benchmarks-are-compared).
+- **Profiles:** with a profiling pass, click a library in an open result for its CPU and allocation flame graphs, to see why one library's case is slower than another's. Hover a frame for its share and time (or bytes) per call, click to zoom, switch between CPU and memory and between the libraries of the benchmark.
+- **Tests:** folders and files by their relative paths, each with its number of tests, how long it took and a row of blocks, one per file and as wide as its tests. Open a file for a list of its tests with their durations. The ten slowest tests and the skipped ones have lists of their own. A folder starts closed, except one with a failing test or a file with errors, so a failure is never hidden.
+- **Bundle size:** a treemap of the minified bundle, every byte traced through the source map to the file and declaration that produced it, and a table of the files.
 
-The page is a single HTML file and a small script with no dependencies (fonts come from Google Fonts). It follows light and dark mode and works on phones. igan's theme is the default, and every color, the logo, the links and the copy can be changed.
+The page is static files: `index.html`, a small script with no dependencies, the data files, and `assets/` with its fonts and pictures. Nothing is loaded from another server. It follows the system's light or dark mode and has a switch of its own, and it works on phones and with the keyboard. igan's theme is the default, and the subject's colors, the footer logo, the links and the copy can be changed.
 
-[![yugajs's report: the headline, the tests and the bundle size treemap](../../../assets/screenshot.png)](https://vitest.igan.dev/yuga/)
+[![yugajs's report: first in 192 of 230 benchmarks around a caliper on 6.09 kB, and below it the opponents to compare with](../../../assets/screenshot.png)](https://vitest.igan.dev/yuga/)
 
 [yugajs's report](https://vitest.igan.dev/yuga/), published from its CI.
 
@@ -44,7 +44,7 @@ vitest run && vitest bench
 npx vitest-report open
 ```
 
-Both runs write into `vitest-report/`, and together they build one page. In benchmarks, name each `bench()` after its library; the one matching your package name is highlighted (see `subject`):
+Both runs write into `vitest-report/`, and together they build one page. In benchmarks, name each `bench()` after its library; the one matching your package name is yours (see `subject`):
 
 ```ts
 test("parse", async ({ bench }) => {
@@ -59,9 +59,16 @@ The reporter never fails the run: a missing `sizes` file is a warning, and other
 
 The page has a flame graph of every benchmark with a [profiling pass](/docs/profiles/), and [publishes from CI](/docs/ci/).
 
+## How benchmarks are compared
+
+- **Your library** is the task named by the [`subject`](/reference/#vitestreportoptions) option, by default the package's name. The other tasks of the same benchmark are its opponents. A benchmark with no other library is shown but isn't counted.
+- **`subject (variant)`**, for example `yugajs (fr)` or `yugajs (cached)`, is your library in another setting. It is shown, but it is never an opponent.
+- **Too close to call** is a difference within the two margins of error added, or one that rounds to 1.0×. It is never called faster or slower. In the count of firsts it goes to the library that measured faster, and the page says how many firsts were that close.
+- **No result** is a task without a usable rate or margin of error. It is listed, but it isn't compared.
+
 ## Benchmark floor
 
-Every benchmark run pays for the harness itself, a cost that is in each task's time. It hides the difference between very fast tasks: two functions that take a few nanoseconds each look alike when the loop around them takes more. To see it, add a task that measures the harness, an empty function run the same way as the others, and name it in the [`floor`](/reference/#vitestreportoptions) option. It is off by default, and needs `@igan/vitest-report` 0.3.0 or later.
+Every benchmark run pays for the harness itself, a cost that is in each task's time. It hides the difference between very fast tasks: two functions that take a few nanoseconds each look alike when the loop around them takes more. To see it, add a task that measures the harness, an empty function run the same way as the others, and name it in the [`floor`](/reference/#vitestreportoptions) option. It is off by default.
 
 ```ts
 // vitest.config.ts
@@ -82,10 +89,20 @@ A scenario with a task of that name is compared by net time per operation, `1 / 
 
 The noise rules:
 
-- A task's noise is the floor's absolute error plus its own (`1 / hz` times `rme`), or 2% of the floor's time, whichever is larger. A task whose net time is at or below its noise is clamped to it: its row reads "≤" and its speedup "at least".
-- Two tasks are "about as fast" when their net times differ by no more than their own errors added, or 2% of the floor's time.
-- The floor task is never picked as the rival or as the best, and a task without a usable rate is left out.
-- A floor task that is not the fastest in its scenario (or within noise of it) is an ordinary task, and the scenario is compared by `hz`: it is a slow reference implementation, not a measure of the harness.
+- A task's noise is the floor's absolute error plus its own (`1 / hz` times `rme`), or 2% of the floor's time, whichever is larger. A task whose net time is at or below its noise is clamped to it: the time in its tooltip reads "≤" and its speedup "at least".
+- Two tasks are too close to call when their net times differ by no more than their own errors added, or 2% of the floor's time, or when their factor rounds to 1.0×.
+- The floor task is never an opponent.
+- When the floor task is not the fastest in its scenario (or within noise of it), it can't be the harness's cost: nothing is taken off and the scenario is compared by `hz`.
+
+## The banner
+
+Every report has its top as a picture beside the page, `banner.svg`, and the same in one sentence, `summary` in `meta.json`:
+
+```text
+yugajs: first in 192 of 230 benchmarks, 8 too close to call, 9,151 tests passed, 6.09 kB brotlied
+```
+
+The picture needs no fonts or scripts, so it also shows where a page can't, for example in a [pull request comment](/docs/ci/#comment-on-a-pull-request). It is drawn when a run writes the report, so write `sizes.json` [before the tests](/docs/cli/#size) to have the size on it. A banner that can't be drawn is a warning: the report is complete without it and has no `banner.svg`, so check for the file before you link to it.
 
 ## How a run is classified
 
@@ -95,4 +112,6 @@ Failed tests, benchmarks that throw and files that fail to load are always writt
 
 ## Options and data
 
-`vitestReport()` takes [`VitestReportOptions`](/reference/#vitestreportoptions), all optional. The page reads five JSON files next to it, `tests.json`, `benchmarks.json`, `sizes.json`, `profiles.json` and `meta.json`, whose types ([`TestsReport`](/reference/#testsreport), [`BenchmarksReport`](/reference/#benchmarksreport), [`SizesReport`](/reference/#sizesreport), [`ProfilesReport`](/reference/#profilesreport) and [`Meta`](/reference/#meta)) are exported from `@igan/vitest-report` and `@igan/vitest-report/schema`. Each has a `schema` name and a `version` (now `1`); the version changes only when a field is removed or changes meaning. The [API reference](/reference/) has every option and field.
+`vitestReport()` takes [`VitestReportOptions`](/reference/#vitestreportoptions), all optional. The page reads five JSON files beside it, `tests.json`, `benchmarks.json`, `sizes.json`, `profiles.json` and `meta.json`, whose types ([`TestsReport`](/reference/#testsreport), [`BenchmarksReport`](/reference/#benchmarksreport), [`SizesReport`](/reference/#sizesreport), [`ProfilesReport`](/reference/#profilesreport) and [`Meta`](/reference/#meta)) are exported from `@igan/vitest-report` and `@igan/vitest-report/schema`. Each has a `schema` name and a `version` (now `1`); the version changes only when a field is removed or changes meaning. The [API reference](/reference/) has every option and field.
+
+A browser blocks the page's script and data when `index.html` is opened from disk, so a report needs a web server: `npx vitest-report open` is one.

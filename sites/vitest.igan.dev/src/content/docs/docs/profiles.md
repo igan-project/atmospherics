@@ -3,9 +3,9 @@ title: Profiles
 description: CPU and allocation flame graphs of every benchmark, from a separate profiling pass.
 ---
 
-With a profiling pass, each benchmark row opens the CPU and memory flame graphs of its function:
+With a profiling pass, each library in an open benchmark result opens the CPU and memory flame graphs of its function:
 
-![A flame graph of yugajs's isSame by unit, with library, CPU and memory switches](../../../assets/flame-graph.png)
+![The flame graph of yugajs's isSame by unit: 426 ns of CPU time per call, with switches for the library and for CPU or memory, and one frame's share and time](../../../assets/flame-graph.png)
 
 Profiling is a separate, opt-in pass: the sampling profiler skews timings, so it runs instead of measuring, never during it. Set the profiler as the benchmark provider; it's off unless `VITEST_REPORT_PROFILE` is set, so Vitest measures with its own provider otherwise:
 
