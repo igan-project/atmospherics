@@ -5,6 +5,8 @@ description: Instances in the Hebrew, Islamic, Persian, Chinese, Japanese and ev
 
 Imported from `yugajs/addons`. Adds methods to dates. Puts an instance in another calendar, its chronology, with every method of an instance in that calendar's years, months and days. The tokens of Persian and Islamic calendar plugins (`jYYYY`, `iYYYY`) are the plain `YYYY` here. It installs the [`locales`](/reference/addons/locales/) and [`format`](/reference/addons/format/) addons too.
 
+With `temporal-polyfill`, calendars other than ISO and Gregorian need `import "temporal-polyfill/full/global"` in place of `temporal-polyfill/global`.
+
 ```ts
 import { yuga as base } from "yugajs";
 import { bounds, chronology, customParseFormat } from "yugajs/addons";
