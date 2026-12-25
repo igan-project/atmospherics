@@ -39,7 +39,7 @@ At most 512 tags are built from `Intl`, so a tag from user input can't grow the 
 
 ### `yuga.define({ locales })`
 
-Registers locales by name for every factory, and returns nothing. A full locale object adds one, a partial object is merged over the locale of that name. It's in core, and this addon reads its `locales` key. See [Your own locale](/guides/locales/#your-own-locale).
+Registers locales by name for every factory, and returns nothing. A full locale object adds one, a partial object is merged over the locale of that name. It's in core, and this addon reads its `locales` key, so call it on a factory that has `locales`: on one without it, `define` does nothing, and warns in development. See [Your own locale](/guides/locales/#your-own-locale).
 
 ### `yuga.locales`, `yuga.Ls` and `yuga.en`
 

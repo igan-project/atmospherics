@@ -64,6 +64,7 @@ These are the first versions that ship each API natively. CI tests the latest Ch
 ```ts nocheck
 // The entry of your app, before anything imports yugajs.
 import "temporal-polyfill/global"; // Defines `globalThis.Temporal` only when it's missing.
+// Other calendars than ISO and Gregorian (`chronology("hebrew")`) need "temporal-polyfill/full/global".
 import "@formatjs/intl-locale/polyfill.js"; // Installs itself only when `getWeekInfo` is missing.
 import { yuga } from "yugajs";
 ```
@@ -74,9 +75,12 @@ import { yuga } from "yugajs";
 
 ### Which polyfills you need
 
+- With `temporal-polyfill`, Node.js 20 is the oldest that works (Node.js 18 lacks methods yuga uses).
 - **`temporal-polyfill`** is needed in every browser before Temporal (Chrome below 144, Firefox below 139, Safari below 27.3) and in Node.js below 26. Safari 27.3 shipped on 2026-12-14, so for a public site it is effectively required today. The `/global` import defines `Temporal` only when it's missing, so it's safe to always include.
 - **`@formatjs/intl-locale`** is only needed for `Intl.Locale#getWeekInfo`, and only with locales built from a language tag. Of the engines with native `Temporal`, only Firefox 139 to 152 lacks it. Skip it if you use custom locales with `weekStart`, or don't support Firefox before 153.
 - **`@formatjs/intl-durationformat`** is optional. Every engine with native `Temporal` already has `Intl.DurationFormat`, so only old browsers running the `Temporal` polyfill lack it. There the `duration-format` addon's `toLocaleString()` falls back to `format()`. Add the polyfill only for exact localized output on those browsers.
+
+The types need TypeScript 6.0 or later (on 5.x, set `skipLibCheck` and import `temporal-polyfill/types/global`). On 6.0 or later, don't import `temporal-polyfill/types/global` or `temporal-spec/global`, which clash with them.
 
 ## Parsing formats
 

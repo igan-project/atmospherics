@@ -322,7 +322,8 @@ Rules expand in wall-clock time, the same as rrule.js, so a weekly 09:00 rule st
 - A start in a time the time zone skips moves forward, 02:30 to 03:30, and the whole series with it.
 - A start at the later of a repeated time keeps its offset. `toString`'s `DTSTART;TZID=` has no offset, so read back it's the earlier one.
 - `byPosition` picks among the times that exist.
-- A string in `dates`, `exclude` and `until` is read in the rule's time zone, the start's, as RFC 5545 reads `RDATE`, `EXDATE` and `UNTIL`, not in the system's. An instance, `Date`, number or string with an offset keeps its moment.
+- A date without an offset is read in the rule's time zone, the start's, not in the system's: in `dates`, `exclude` and `until`, as RFC 5545 reads `RDATE`, `EXDATE` and `UNTIL`, and in `contains`, `next`, `previous`, `between`, `iterate` and `intervals`. An instance, `Date`, number or string with an offset keeps its moment.
+- So for a 09:00 rule in Tokyo, on a computer in Paris, `contains("2024-01-03T09:00")` is `true`, and `next("2024-01-03T08:00")` is 09:00 on 3 January in Tokyo. In 0.4.0, which read the system's zone, `includes` was `false` and `next` was 4 January.
 - An all-day rule's dates are their start of day, later where the time zone skips midnight, and an all-day occurrence ends at the start of the next day, whatever the clocks did. RFC 5545 has no `TZID` on a date, so `toString` writes the time zone of the days as an `X-YUGA-TZID:` line, and `yuga.recurrence` reads it back. The earlier `DTSTART;VALUE=DATE;TZID=` is still read, but not with `strict`; with both, the `TZID` wins, and `strict` rejects the rule. On a rule that isn't all-day the `X-YUGA-TZID` line is left out, as other `X-` lines are. A floating all-day rule is the standard `DTSTART;VALUE=DATE:`.
 
 ```ts
@@ -340,7 +341,7 @@ A rule can have no end, or parts that never match, such as February 30th. Querie
 
 - `maximumIterations`: a search stops after this many periods in a row without an occurrence, 200,000 by default, and 10,000 in another calendar. A rule whose next date is further away than that reads as finished, and its `next()` is `null`.
 - `maximumCandidates`: the same, for the days and times a search checks in a row, 2,000,000 by default, and 1,000,000 in another calendar.
-- `maximumOccurrences`: `all()` and `count()` stop at this many occurrences, 100,000 by default.
+- `maximumOccurrences`: `all()`, `between()` and `count()` stop at this many occurrences, 100,000 by default. `next()` and `previous()` don't stop at it.
 
 `next`, `previous` and `between` tell a rule that ended from a search that stopped at a limit:
 

@@ -26,13 +26,11 @@ Every Day.js core API is implemented and tested against Day.js. Differences are 
 
 ## The codemod
 
-yuga's repository has a codemod that does the mechanical part: it rewrites the imports, the plugin setup and the types, and leaves a `// TODO(yuga): ...` comment where yuga behaves differently, for you to review. It isn't published yet: run it from a checkout of [the repository](https://github.com/igan-project/yuga).
+yuga's repository has a codemod that does the mechanical part: it rewrites the imports, the plugin setup and the types, and leaves a `// TODO(yuga): ...` comment where yuga behaves differently, for you to review. It is the `@yugajs/codemod` package:
 
 ```sh
-git clone https://github.com/igan-project/yuga && cd yuga
-pnpm install
-node codemod/src/cli.ts ../my-app/src --dry   # shows what would change, writes nothing
-node codemod/src/cli.ts ../my-app/src
+npx @yugajs/codemod ../my-app/src --dry   # shows what would change, writes nothing
+npx @yugajs/codemod ../my-app/src
 ```
 
 1. Commit your project first: files are rewritten in place. `--dry` writes nothing and shows the changes.
