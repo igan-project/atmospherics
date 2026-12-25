@@ -5,6 +5,7 @@
  * `--bar-ground` for another). The page needs ThemeScript.astro in its head. The docs draw the same
  * bar through Starlight.
  */
+import HeaderLink from "./HeaderLink.astro";
 import Logo from "./Logo.astro";
 import ThemeSwitch from "./ThemeSwitch.astro";
 import Wordmark from "./Wordmark.astro";
@@ -14,8 +15,8 @@ interface Props {
   name: string;
   /** What the links are, for screen readers. */
   label: string;
-  /** `current` marks the page. `wide` leaves on screens under 48rem, `wider` under 24rem. */
-  links: { label: string; href: string; current?: boolean; wide?: boolean; wider?: boolean }[];
+  /** `current` marks the page. `icon` draws a sign in place of the label. */
+  links: { label: string; href: string; icon?: "reports" | "github"; current?: boolean }[];
   /** Deprecated, for the old pages: hides the name on a phone. */
   compact?: boolean;
 }
@@ -28,17 +29,16 @@ const { name, label, links, compact = false } = Astro.props;
     {name === "igan" ? <Wordmark id="wm-bar" /> : <><Logo name={name} /><span class="name">{name}</span></>}
   </a>
   <slot />
-  <nav aria-label={label}>
-    <slot name="nav-start" />
-    {
-      links.map(({ label, href, current, wide, wider }) => (
-        <a href={href} class:list={{ wide, wider }} aria-current={current ? "page" : undefined}>
-          {label}
-        </a>
-      ))
-    }
-  </nav>
-  <ThemeSwitch />
+  {/* NOTE: One box, so that the switch never takes a line by itself. */}
+  <div class="end">
+    <nav aria-label={label}>
+      <slot name="nav-start" />
+      {
+        links.map(({ current, ...link }) => <HeaderLink {...link} current={current ? "page" : undefined} />)
+      }
+    </nav>
+    <ThemeSwitch />
+  </div>
 </header>
 
 <style>
@@ -83,40 +83,57 @@ const { name, label, links, compact = false } = Astro.props;
     height: min(1.75rem, 14vw);
   }
 
-  nav {
+  .end {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
     gap: var(--s5);
     margin-left: auto;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--s5);
     font: 500 var(--t-ui) / 1.6 var(--text);
   }
 
-  nav a {
+  nav :global(a) {
     padding-block: 0.5rem;
     color: var(--ink);
     text-decoration: none;
   }
 
-  nav a:hover,
-  nav a[aria-current] {
+  nav :global(a):hover,
+  nav :global(a)[aria-current] {
     text-decoration: underline 2px;
     text-underline-offset: 0.2em;
   }
 
-  nav a[aria-current] {
+  nav :global(a)[aria-current] {
     text-decoration-color: var(--voice-line);
   }
 
   @media (max-width: 47.99rem) {
     .igan-bar,
-    nav {
-      gap: 1rem;
+    .end {
+      gap: 0.5rem;
     }
 
-    nav a.wide {
-      display: none;
+    /* The icons and the switch bring their own room, so they stand against each other. */
+    nav {
+      gap: 0.25rem;
+    }
+
+    nav :global(a.icon + a.icon) {
+      margin-left: -0.25rem;
+    }
+
+    .end > :global(theme-switch) {
+      margin-left: -0.5rem;
     }
   }
 
@@ -126,16 +143,26 @@ const { name, label, links, compact = false } = Astro.props;
     }
   }
 
-  @media (max-width: 24rem) {
-    nav a.wider {
-      display: none;
+  /* On the narrowest phones a name with a hyphen takes two lines, so the bar keeps to one. */
+  @media (max-width: 22.5rem) {
+    .igan-bar,
+    .end {
+      gap: 0.375rem;
     }
-  }
 
-  /* Where large text is what leaves so little room, the bar has lines to spare: every link stays. */
-  @container (max-width: 12rem) {
-    nav a.wider {
-      display: inline;
+    .end > :global(theme-switch) {
+      margin-left: -0.375rem;
+    }
+
+    .brand {
+      gap: 0.4rem;
+    }
+
+    .brand .name {
+      width: min-content;
+      overflow-wrap: normal;
+      font-size: 0.9375em;
+      line-height: 1.05;
     }
   }
 </style>

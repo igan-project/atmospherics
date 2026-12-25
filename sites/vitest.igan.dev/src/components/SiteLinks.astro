@@ -2,12 +2,12 @@
 // NOTE: Replaces Starlight's social icons: the site's links (see `../links.ts`) on every docs page,
 // with the section the page is in marked.
 import Links from "@igan/theme/components/starlight/Links.astro";
-import { docsLinks } from "../links";
+import { pageLinks } from "../links";
 
-const marked = docsLinks.map(({ href, ...link }) => ({
+const marked = pageLinks.map(({ href, ...link }) => ({
   ...link,
   href,
-  current: href.startsWith("/") && Astro.url.pathname.startsWith(href),
+  current: (href === "/docs/" ? ["/docs/", "/reference/"] : [href]).some((start) => start.startsWith("/") && Astro.url.pathname.startsWith(start)),
 }));
 ---
 
