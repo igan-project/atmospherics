@@ -12,7 +12,7 @@ import Preload from "@igan/theme/components/Preload.astro";
 import ThemeScript from "@igan/theme/components/ThemeScript.astro";
 import "../bar.css";
 import Caliper from "../components/Caliper.astro";
-import { published } from "../data/published";
+import { published, yugaTop } from "../data/published";
 import { pageLinks } from "../links";
 
 // NOTE: Every package that publishes its reports here, at `/<package>/` (main's latest) and
@@ -25,17 +25,19 @@ const packages = await Promise.all(
       title: "yugajs",
       summary: "A modern date and time API on Temporal, run against Day.js, Moment.js, Luxon and date-fns.",
       size: "Core, brotlied",
-      blocks: true,
+      banner: true,
     },
     {
       name: "vitest-report",
       title: "vitest-report",
       summary: "The reporter behind these pages, reporting on its own tests.",
       size: "The reporter, brotlied",
-      blocks: false,
+      banner: false,
     },
   ].map(async (entry) => ({ ...entry, run: await published(entry.name) })),
 );
+
+const top = await yugaTop();
 
 const title = "vitest-report: tests, benchmarks and size of every commit";
 const description =
@@ -60,9 +62,9 @@ const structured = {
 };
 
 const panels = [
-  ["Tests", "One square per test, one strip per file. A folder with a failure is never collapsed."],
-  ["Benchmarks", "Your library against the others, with how much faster or slower it is than the fastest one."],
-  ["Bundle size", "Every byte, traced through the source map to the file and declaration that produced it."],
+  ["Tests", "Every folder, file and test, with how long it took. A folder with a failure starts open."],
+  ["Benchmarks", "Your library against an opponent you pick. A difference within the margins of error is too close to call."],
+  ["Bundle size", "Every byte of the bundle, traced through the source map to the file and declaration it came from."],
   ["Profiles", "A CPU and an allocation flame graph of each benchmark, to see why one library is slower."],
 ];
 
@@ -117,7 +119,7 @@ const run = (
       <section class="wrap read" aria-labelledby="read">
         <h2 id="read" class="h2">Read one</h2>
         {
-          packages.map(({ name, title, summary, size, blocks, run }) => (
+          packages.map(({ name, title, summary, size, banner, run }) => (
             <article class="rep">
               <div>
                 <h3>
@@ -126,28 +128,24 @@ const run = (
                 <p>{summary}</p>
               </div>
               <div>
-                {blocks && run.files && (
-                  <div
-                    class="files"
-                    role="img"
-                    aria-label={`${run.files.length} test files, one block each, as wide as its tests`}
-                  >
-                    {run.files.map(({ tests }) => (
-                      <i style={`flex:${tests} 1 ${((tests / run.files!.reduce((sum, file) => sum + file.tests, 0)) * 580).toFixed(2)}%`} />
-                    ))}
-                  </div>
+                {banner && (
+                  <a class="top" href={`/${name}/`}>
+                    <img src="/yuga-banner.svg" alt={top.alt} width="1430" height="548" loading="lazy" decoding="async" />
+                  </a>
                 )}
-                {(run.passed || run.size) && (
+                {(banner || (run.commit && run.when)) && (
                   <p class="cap">
-                    {blocks && run.files && (
+                    {banner && (
                       <>
-                        Its {run.files.length} test files, {run.failed ? `${run.failed} tests failing` : "none failing"}.
-                        More tests, wider block.{" "}
+                        The top of its report{top.own ? "." : `, from commit ${top.commit}, ${top.when} UTC.`}{" "}
+                        {top.alt.includes(": first in ") && (
+                          <>Green is the benchmarks it’s first in, black all it was compared in, and the caliper holds the size.</>
+                        )}{" "}
                       </>
                     )}
                     {run.commit && run.when && (
                       <>
-                        Commit {run.commit}, {run.when} UTC.
+                        {banner && !top.own ? "Its latest numbers, below, are from commit" : "Commit"} {run.commit}, {run.when} UTC.
                       </>
                     )}
                   </p>
@@ -275,16 +273,14 @@ npx vitest-report open</code></pre>
     font-size: var(--t-ui);
   }
 
-  .files {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
+  .top,
+  .top img {
+    display: block;
   }
 
-  .files i {
-    min-width: 3px;
-    height: 1.25rem;
-    background: var(--green);
+  .top img {
+    width: 100%;
+    height: auto;
   }
 
   .rep dl {
@@ -412,22 +408,10 @@ npx vitest-report open</code></pre>
     }
   }
 
-  @media (forced-colors: active) {
-    .files i {
-      forced-color-adjust: none;
-      background: CanvasText;
-    }
-  }
-
   @media print {
     .band {
       background: none;
       color: var(--ink);
-    }
-
-    .files i {
-      background: var(--ink);
-      print-color-adjust: exact;
     }
 
     /* A dark page's light code colours would print pale. */
