@@ -4,6 +4,7 @@ import NotFound from "@igan/theme/components/NotFound.astro";
 import "@igan/theme/voices/green.css";
 import caliper from "@igan/theme/img/caliper.png";
 import "../bar.css";
+import "../caliper-404.css";
 import { pageLinks } from "../links";
 ---
 
@@ -17,23 +18,4 @@ import { pageLinks } from "../links";
     { label: "Every package", href: "/" },
   ]}
   tool={{ src: caliper.src, width: caliper.width, height: caliper.height }}
->
-  <meta slot="head" name="robots" content="noindex" />
-</NotFound>
-
-<style is:global>
-  /* The caliper's place across the 0. */
-  .not-found .tool {
-    top: 14%;
-    left: 33%;
-    width: 38%;
-    rotate: -8deg;
-  }
-
-  @media (max-width: 47.99rem) {
-    .not-found .tool {
-      left: 26%;
-      width: 50%;
-    }
-  }
-</style>
+/>

@@ -23,10 +23,9 @@ interface Props {
   line: string;
   actions: { label: string; href: string }[];
   tool: { src: string; width: number; height: number; style?: string; narrowStyle?: string };
-  favicon?: string;
 }
 
-const { name, links, title = "No page here", line, actions, tool, favicon = "/favicon.svg" } = Astro.props;
+const { name, links, title = "No page here", line, actions, tool } = Astro.props;
 // NOTE: `tool.style` is inline, so what replaces it on a narrow screen has to be `!important`.
 const narrow = tool.narrowStyle?.split(";").filter((declaration) => declaration.trim()).map((declaration) => `${declaration} !important`).join(";");
 ---
@@ -39,7 +38,8 @@ const narrow = tool.narrowStyle?.split(";").filter((declaration) => declaration.
     <title>{title} | {name}</title>
     <meta name="description" content={line} />
     <meta name="theme-color" content="#f7f6f3" />
-    {name === "igan" ? <link rel="icon" type="image/svg+xml" href={favicon} /> : <Icons />}
+    <Icons />
+    <meta name="robots" content="noindex" />
     <ThemeScript />
     <Preload />
     <Prefetch />

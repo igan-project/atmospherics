@@ -1,7 +1,9 @@
 ---
 // NOTE: Starlight's head, the display type fetched with the page (see the theme's Preload.astro), and
-// a page loaded as soon as its link is touched or pressed (Prefetch.astro).
+// a page loaded as soon as its link is touched or pressed (Prefetch.astro),
+// and moving between docs pages without loading them in full (ClientNav.astro).
 import Default from "@astrojs/starlight/components/Head.astro";
+import ClientNav from "@igan/theme/components/ClientNav.astro";
 import Prefetch from "@igan/theme/components/Prefetch.astro";
 import Preload from "@igan/theme/components/Preload.astro";
 ---
@@ -9,6 +11,7 @@ import Preload from "@igan/theme/components/Preload.astro";
 <Default><slot /></Default>
 <Preload />
 <Prefetch />
+<ClientNav />
 
 <script>
   // NOTE: A table that scrolls sideways can be reached and scrolled with the keyboard. Expressive Code
@@ -20,5 +23,9 @@ import Preload from "@igan/theme/components/Preload.astro";
     }
   });
 
-  for (const table of document.querySelectorAll(".sl-markdown-content table")) observer.observe(table);
+  // Each page's tables: moving between docs pages brings new ones (ClientNav.astro).
+  document.addEventListener("astro:page-load", () => {
+    observer.disconnect();
+    for (const table of document.querySelectorAll(".sl-markdown-content table")) observer.observe(table);
+  });
 </script>

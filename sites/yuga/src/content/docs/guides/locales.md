@@ -39,7 +39,7 @@ Export the factory your app uses, the same as one made by `with`. A factory made
 
 ## Locale packs
 
-Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack makes its text the same in every browser, CLDR's. Without it the wording there differs, and nothing else changes.
+Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack makes its text the same in every browser, CLDR's. Without it everything works too, with the engine's own text.
 
 The app imports the packs it wants, one kind at a time, which is the smallest:
 
@@ -74,7 +74,7 @@ In development, `instance.locale(tag)` warns once when the language has packs an
 yugajs: this factory has no packs for "fr", its text is the engine's. Import the packs of yugajs/locale/fr and pass them to yuga.locale(pack).
 ```
 
-A region's tag, such as `de-LI`, doesn't use the language's pack by itself. Pass the pack with the tag:
+A pack also serves the regions that write what it does: `pt-PT`'s names are `pt-AO`'s, and `en-001`'s are `en-AU`'s. Some regions have packs of their own (`de-AT`). Any other, such as `de-LI`, doesn't use the language's pack by itself: pass the pack with the tag.
 
 ```ts
 import deRange from "yugajs/locale/range/de";

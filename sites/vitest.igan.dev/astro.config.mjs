@@ -33,7 +33,11 @@ export default defineConfig({
     fontLicences(),
     // NOTE: Starlight adds this integration itself unless one is already here: this one also lists the
     // reports.
-    sitemap({ customPages: reports.map((name) => `${site}/${name}/`) }),
+    sitemap({
+      customPages: reports.map((name) => `${site}/${name}/`),
+      // The 404 of the docs, which the Worker answers with (src/pages/docs/404.astro).
+      filter: (page) => page !== `${site}/docs/404/`,
+    }),
     // NOTE: vitest-report's docs, at `/docs/…` (src/content/docs/docs/). The Worker serves every other
     // path as a package's reports (`/<package>/…`), but static files are served before it runs, so
     // `/docs/` and `/reference/` are never a package's. The front page and 404 page are the site's own (src/pages/).

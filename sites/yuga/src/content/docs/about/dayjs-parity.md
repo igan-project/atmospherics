@@ -131,6 +131,8 @@ ISO 8601 strings in core, beyond Day.js (see the intentional differences 28 to 3
 - Ordinal dates (`2024-136`) are invalid; Day.js reads them as month 13, day 6 (`2025-01-06`).
 - RFC 2822 strings (`"Wed, 15 May 2024 10:20:00 GMT"`) are read by yugajs rather than `Date`, so they're the same in every engine: Safari's `Date` rejects the zone `Z`, and engines read two-digit years and wrong weekdays their own way. A weekday that isn't the date's is invalid.
 
+<a id="yugajsextensioniso"></a>
+
 ### `iso`
 
 `base.with(iso)` reads the ISO 8601 and RFC 9557 strings core doesn't, the same as Temporal (tested against it in `tests/unit/iso-extension.test.ts`). Day.js reads none of them.
@@ -165,6 +167,8 @@ Setting a time that a DST transition skips moves forward, the same as `Date` and
 
 yugajs also has `.week()` (the ISO week, in the `weeks` addon) and `.quarter()` (core, with `setters` for its setter), which Day.js only offers through the `isoWeek` and `quarterOfYear` plugins. Day.js's `weekOfYear` plugin's `week()` is the locale week; in yugajs that is the `w` format token of `weeks`. `quarter(n)` keeps the month within the quarter and clamps the date like `month(n)` (May 31 `quarter(1)` is Feb 29 in 2024), and a fractional `week(n)` rounds its days the same as `isoWeek(n)` (`week(1.5)` is 3.5 days, rounded to 4; Moment.js rounds negative halves away from zero).
 
+<a id="weeks-extension"></a>
+
 ### Weeks addon
 
 `base.with(weeks)` adds Day.js's `weekday`, `isoWeek` and `isoWeekYear`, `weekYear` and `isoWeeksInYear` plugins' methods, compared against Day.js for every day around New Year over 12 years in `en`, `en-gb`, `de`, `fr`, `ar` and `he` (`tests/unit/weeks.test.ts`).
@@ -186,6 +190,8 @@ It also adds the week format tokens of Day.js's `weekOfYear` and `isoWeek` plugi
 | `W` `WW` | The ISO week, `week()`                                                                        | Not parsed, it is literal text in formats                                                                                                                                |
 
 Without the addon they are literal text (`format("w")` is `"w"`), the same as Day.js without the plugins. Format parsing reads them through `yuga.$.parseTokens`, the hook for addons' parsing tokens.
+
+<a id="helper-extensions"></a>
 
 ### Helper addons
 
@@ -281,6 +287,8 @@ Day.js's `utc` and `timezone` plugins are in core, an instance's time zone is an
 
 yugajs also has `isSameOrBefore` and `isSameOrAfter` (plugins in Day.js), and accepts `quarter` and `isoWeek` as comparison units (compared against Moment.js).
 
+<a id="yugajsextensionis-between"></a>
+
 ### `isBetween`
 
 | Day.js (`isBetween` plugin)             | yugajs                                  | Status                                                       | Notes                                                                                                                                                  |
@@ -325,7 +333,11 @@ Tested over every month, the first week of each month, and 3 times of day (`test
 
 The same comparison against Moment.js's locale files is in the same test file.
 
+<a id="plugins"></a>
+
 ## Addons on `yuga`
+
+<a id="yugajspluginmin-max"></a>
 
 ### `minMax`
 
@@ -339,6 +351,8 @@ The same comparison against Moment.js's locale files is in the same test file.
 
 - Any invalid input makes the result invalid (the last invalid one, as in Day.js and Moment.js), and no input returns `null` (Day.js).
 - Any parsable is accepted and read with `yuga(…)` (`yuga.max("2024-01-01", new Date())`), Day.js throws on non-instances. `undefined` is now and `null` is invalid, Day.js's `minMax` drops falsy inputs instead.
+
+<a id="yugajspluginlocale-data"></a>
 
 ### `localeData`
 
@@ -356,6 +370,8 @@ The same comparison against Moment.js's locale files is in the same test file.
 - `longDateFormat` is `null` for tokens other than the localized ones (Day.js throws), and `l`, `ll`… give their short templates.
 - `meridiem` of `en` is `"AM"` / `"PM"` (Day.js's is `undefined`), and `ordinal` has no brackets (`"1st"`, Day.js's `en` gives `"[1st]"`, the brackets are removed when formatting).
 - `updateLocale` replaces the locale in `yuga.locales` with a new merged object (Day.js mutates it in place), so caches keyed by the locale start over; hold `yuga.locales[name]` again after an update. Locale names are lowercase (`updateLocale("EN-gb", …)` is `"en-gb"`; Day.js's are case-sensitive).
+
+<a id="yugajspluginduration"></a>
 
 ### `duration`
 
@@ -377,6 +393,8 @@ The same comparison against Moment.js's locale files is in the same test file.
 
 `humanize` reuses `relativeWords` of `relativeTime`, and `unitWords` for `round: false`.
 
+<a id="relative-time-extension"></a>
+
 ## Relative time addon
 
 `base.with(relativeTime, config)`, Day.js's `relativeTime` plugin.
@@ -392,6 +410,8 @@ The same comparison against Moment.js's locale files is in the same test file.
 
 `en` is Day.js's English ("a few seconds ago"), also in another calendar (`en-u-ca-hebrew`). Other locales use `Intl.RelativeTimeFormat` with `numeric: "always"` ("il y a 2 heures"), or `"auto"` when the `numeric` option asks for words ("hier"), and `withoutSuffix` uses `Intl.NumberFormat` long units ("2 heures"), since the relative format's parts can't drop the suffix. A custom locale `Intl` has no data for (`"custom"`, or a malformed `"x_y"`) uses the English strings, not the host's language. Differences from Day.js: invalid instances give the locale's `invalidDate` ("Invalid Date") rather than "NaN years ago", and Day.js's locales that ship their own `relativeTime` words (`en-gb`'s, "a few seconds ago") read from `Intl` here. `relativeWords(measure, locale, withoutSuffix?, config?)` is exported for reuse (a duration's `humanize`); a `config` field it leaves out is the installed one. `unitWords(key, count, isFuture, locale, withoutSuffix?, numeric?)` gives the words of an exact count without the thresholds.
 
+<a id="calendar-extension"></a>
+
 ## Calendar addon
 
 `base.with(calendar)`, Day.js's `calendar` plugin.
@@ -402,6 +422,8 @@ The same comparison against Moment.js's locale files is in the same test file.
 | Locale `calendar` object              | Locale `calendar` object              | <span class="igan-same" role="img" aria-label="Same"></span> | Wins over the words built from `Intl`; `formats` win over the locale's.                                                 |
 
 The bucket is the float day difference from the start of the reference's day, in the instance's time zone (below -6 `sameElse`, below -1 `lastWeek`, below 0 `lastDay`, below 1 `sameDay`, below 2 `nextDay`, below 7 `nextWeek`, otherwise `sameElse`). `en` uses Day.js's templates exactly. Other locales are built from `Intl`, which has no joining words: "today", "tomorrow" and "yesterday" from `Intl.RelativeTimeFormat` (`numeric: "auto"`, capitalized), the weekday name for the days around, each followed by the locale's `LT`, and `L` for anything farther ("Demain 14:05", "samedi 14:05"). They read less naturally than Day.js's hand-written locale files ("Last" and "at" don't exist in `Intl`), a locale's own `calendar` object fixes that. The buckets format with `localized-format`'s `LT` and `L` templates without installing it: `format("LT")` stays `"LT"` unless `localized-format` is installed. `en` in another calendar (`en-u-ca-hebrew`) keeps Day.js's English, and a locale `Intl` has no data for (a custom `"custom"`) is English rather than the host's language.
+
+<a id="array-and-object-support-extensions"></a>
 
 ## The inputs addon
 
@@ -419,6 +441,8 @@ The bucket is the float day difference from the start of the reference's day, in
 | `bigIntSupport`: `dayjs(1715767200000n)`           | `yuga(1715767200000n)`                           | <span class="igan-differs" role="img" aria-label="Differs"></span> | Epoch milliseconds, out of range is invalid. Without the addon a BigInt is invalid (Day.js throws). `yuga.unix(1715767200n)` works without it, in core. |
 
 "Now" in an object is read in the instance's time zone (Day.js reads the system's, or UTC for `dayjs.utc`).
+
+<a id="plugin-internals"></a>
 
 ## Addon internals
 
@@ -454,6 +478,8 @@ The string hooks chain: `yuga.$.hook(name, (previous) => handler)` adds a handle
 | `(yuga.$.parseTokens ??= {})[token] = [pattern, apply]`                 | `custom-parse-format` | The format parsing tokens of addons, unset until one adds a token. They apply to the formats compiled after, without replacing the built-in tokens; longer tokens match first, whatever order they're added in, and a name is matched as written, and `apply(wall, raw, locale, config, read)` changes the parsed wall-clock values once the date is known (before `A` / `a`), where `read` is the values the format itself read (`undefined` for a field it didn't), so a handler can tell a date that conflicts with its token. `weeks` uses it for `w` and `ww`: a date and a week that disagree make an invalid date. |
 
 A constructor has one handler, setting one replaces it. `yuga.$.epoch(parsable)` is the epoch milliseconds of a parsable without creating an instance, the way `isBefore` reads its argument: addons that compare with a parsable use it (`is-between`, `calendar`). `yuga.$.unit(name)` is the short unit of any spelling (`"Days"` is `"d"`). `yuga.$.intlName(name, constructor?)` is the name to give an `Intl` constructor (`Intl.DateTimeFormat` by default): the locale's name when that constructor has data for it, otherwise `"en"`, so a custom locale (`"custom"`) or a malformed name (`"x_y"`) is English in every addon rather than the host's language. `yuga.$.isoWallOf(instance)` is the wall clock with the ISO date, the same in any calendar: addons that work on ISO dates (`is-today`, `buddhist-era`, `advanced-format`'s `gggg` / `GGGG`) read it. Strings, numbers, dates, instances, `Temporal.ZonedDateTime`s and `Temporal.Instant`s never reach `handlers`, and numbers never reach `add`. A parsable that has no handler and that the `Date` constructor throws on (a `bigint`, a `Temporal.PlainDate`) is invalid.
+
+<a id="advanced-format-extension"></a>
 
 ## Advanced format addon
 

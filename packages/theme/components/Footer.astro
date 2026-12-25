@@ -6,6 +6,13 @@
  */
 import Wordmark from "./Wordmark.astro";
 
+interface Props {
+  /** It stands inside `<main>` (a Starlight page's), where it can't be the page's footer landmark. */
+  nested?: boolean;
+}
+
+const Tag = Astro.props.nested ? "div" : "footer";
+
 const columns = [
   {
     title: "Libraries",
@@ -39,7 +46,7 @@ const columns = [
 ];
 ---
 
-<footer class="igan-foot poster" role="contentinfo">
+<Tag class="igan-foot poster" role={Astro.props.nested ? undefined : "contentinfo"}>
   <div class="columns wrap">
     <div class="by">
       <a href="https://igan.dev"><Wordmark id="wm-foot" /></a>
@@ -61,7 +68,7 @@ const columns = [
     }
   </div>
   {Astro.slots.has("run") && <div class="run" aria-hidden="true"><slot name="run" /></div>}
-</footer>
+</Tag>
 
 <style>
   .igan-foot {

@@ -1,6 +1,7 @@
 # The libraries' logos
 
-One folder a library: yuga, pora, vitest-report, hidori. igan keeps its own mark (`../logo`).
+One folder a library: yuga, pora, vitest-report, hidori. igan keeps its own mark (`../logo`, with its
+`igan-favicon-48.png` and `igan-apple-touch-icon.png`).
 
 | File | Use |
 | --- | --- |

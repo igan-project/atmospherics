@@ -4,6 +4,7 @@ import { expressiveCode } from "@igan/theme/expressive-code.mjs";
 import { fontLicences } from "@igan/theme/licences.mjs";
 import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
+import { writeFileSync } from "node:fs";
 import starlightVersions from "starlight-versions";
 import versions from "./versions.json" with { type: "json" };
 
@@ -109,21 +110,42 @@ const renamed = Object.fromEntries([
   // NOTE: 0.4.0's `shift` plugin is the `periods` addon.
   ["/reference/plugins/shift", "/reference/addons/periods/"],
 ]);
+// NOTE: Pages that moved: the addons and the Day.js migration into Start, performance into About, and
+// the reference pages of the extensions and plugins (0.4.0) into `reference/addons`.
+const moved = {
+  "/extensions": "/start/addons/",
+  "/start/extensions": "/start/addons/",
+  "/migrate/from-dayjs": "/start/from-dayjs/",
+  "/performance": "/about/performance/",
+  ...renamed,
+};
 // NOTE: Older minors' docs (see README.md). Until there is one, the plugin is left out: it needs a version.
 const { archived, current } = versions;
 const older = archived.map((slug) => ({ slug }));
 
+// NOTE: Real 301s, which keep a link's #anchor: Cloudflare reads `_redirects` among the static files.
+// An archived version has no front page, so its address leads to its install page. `astro dev` has no
+// `_redirects`, so there Astro's own redirects stand in.
+const redirects = {
+  ...moved,
+  ...Object.fromEntries(versions.archived.map((minor) => [`/${minor}`, `/${minor}/start/install/`])),
+};
+const redirectFile = {
+  name: "redirects",
+  hooks: {
+    "astro:config:setup": ({ command, updateConfig }) => command === "dev" && updateConfig({ redirects }),
+    "astro:build:done": ({ dir }) =>
+      writeFileSync(
+        new URL("_redirects", dir),
+        Object.entries(redirects)
+          .flatMap(([from, to]) => [`${from} ${to} 301`, `${from}/ ${to} 301`])
+          .join("\n") + "\n",
+      ),
+  },
+};
+
 export default defineConfig({
   site: "https://yuga.igan.dev",
-  // NOTE: Pages that moved: the addons and the Day.js migration into Start, performance into About, and
-  // the reference pages of the extensions and plugins (0.4.0) into `reference/addons`.
-  redirects: {
-    "/extensions": "/start/addons/",
-    "/start/extensions": "/start/addons/",
-    "/migrate/from-dayjs": "/start/from-dayjs/",
-    "/performance": "/about/performance/",
-    ...renamed,
-  },
   // NOTE: A page starts loading when the pointer rests on its link or it's focused (and when it's touched
   // or pressed, see the theme's Prefetch.astro), so a click shows it at once. Docs pages aren't rendered
   // ahead: the router (the theme's ClientNav.astro) swaps their content and can't use a rendered page.
@@ -131,6 +153,7 @@ export default defineConfig({
   // NOTE: The playground's worker is a module: it awaits the Temporal polyfill at its top.
   vite: { worker: { format: "es" } },
   integrations: [
+    redirectFile,
     fontLicences(),
     // NOTE: Starlight's own sitemap would list the older versions' pages too.
     sitemap({ filter: (page) => !archived.some((minor) => new URL(page).pathname.startsWith(`/${minor}/`)) }),

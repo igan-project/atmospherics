@@ -106,6 +106,12 @@
   .yh .ans p { font-size: 1rem; line-height: 1.4; }
 }
 
+/* A small tablet: the code sample's column is narrower than its longest lines, so they wrap. The column
+   can't grow: the 02 stands beside it. */
+@media (min-width: 48rem) and (max-width: 55.99rem) {
+  .yh .proof pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
 @media (max-width: 47.99rem) {
   .yh .hero { --h: 43vw; --cl: 38%; --cr: 62%; padding-top: 0.75rem; }
   .yh .out { top: 88%; }

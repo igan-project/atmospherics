@@ -49,7 +49,7 @@ const commands = command ? [{ name: undefined, text: command }] : managers.map((
   <div class="box">
     {
       commands.map(({ name, text }) => (
-        <code data-manager={name} tabindex="0" role="region" aria-label="Install command">
+        <code data-manager={name} tabindex="0" role="region" aria-label={`Install command: ${pkg ?? command}`}>
           {text}
         </code>
       ))
