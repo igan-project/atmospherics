@@ -135,7 +135,7 @@ To keep calling `date.set()`, `date.month(3)` or `date.utcOffset(60)`, add [`set
 ## Other changes
 
 - `prevBusinessDay()` is `previousBusinessDay()`.
-- TypeScript 6.0 or later. On it, remove `import "temporal-polyfill/types/global"` (or `temporal-spec/global`), which now clashes with yuga's types, and keep the runtime `import "temporal-polyfill/global"`.
+- The types need TypeScript 6.0 or later. On 5.x, set `skipLibCheck` and import `temporal-polyfill/types/global`. On 6.0 or later, remove `import "temporal-polyfill/types/global"` (or `temporal-spec/global`), which now clashes with yuga's types, and keep the runtime `import "temporal-polyfill/global"`.
 - The system time zone is read once, on first use. Changing `process.env.TZ` at run time isn't supported: set it before the process starts, or use `.tz(zone)`.
 - `"islamic"` and `"islamic-rgsa"` are not chronology ids. No engine's `Temporal` reads them.
 
