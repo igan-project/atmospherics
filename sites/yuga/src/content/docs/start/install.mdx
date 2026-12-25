@@ -78,6 +78,8 @@ import { yuga } from "yugajs";
 - **`@formatjs/intl-locale`** is only needed for `Intl.Locale#getWeekInfo`, and only with locales built from a language tag. Of the engines with native `Temporal`, only Firefox 139 to 152 lacks it. Skip it if you use custom locales with `weekStart`, or don't support Firefox before 153.
 - **`@formatjs/intl-durationformat`** is optional. Every engine with native `Temporal` already has `Intl.DurationFormat`, so only old browsers running the `Temporal` polyfill lack it. There the `duration-format` addon's `toLocaleString()` falls back to `format()`. Add the polyfill only for exact localized output on those browsers.
 
+The types need TypeScript 6.0 or later, and come with yuga: don't import `temporal-polyfill/types/global` or `temporal-spec/global`, which clash with them.
+
 ## Parsing formats
 
 Core parses ISO 8601 strings, dates, numbers and Temporal values. A string in another shape, such as `2024/05/15`, is invalid unless you install [`lenientParse`](/reference/addons/lenient-parse/). Strings in your own format need the `custom-parse-format` addon, the same as Day.js's `customParseFormat` plugin:

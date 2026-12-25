@@ -115,6 +115,8 @@ Locales are the [`locales`](/reference/addons/locales/) addon (`format` installs
 yuga.define(definitions: { locales?: Record<string, Locale | Partial<Locale>>; calendars?: Record<string, CustomChronology> }): null
 ```
 
+Call it on a factory that has the addon which reads the key (`locales`, or `customChronology` for `calendars`): on a factory without it, `define` does nothing, and warns in development.
+
 Registers global data, for every factory: the one way to add a [locale](/guides/locales/#your-own-locale) or a [calendar](/reference/addons/custom-chronology/) of your own. A key whose addon the factory lacks is ignored. Define names before you first use the language with a [locale pack](/guides/locales/#locale-packs) ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
 
 <a id="extensions-and-plugins"></a>
