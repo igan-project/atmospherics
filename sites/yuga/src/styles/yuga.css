@@ -2,24 +2,6 @@
  * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`.
  */
 
-/* NOTE: Five links, the picker and the switch don't fit a docs bar here. API and Playground are in the sidebar. */
-@media (min-width: 50rem) and (max-width: 58rem) {
-  :root[data-has-sidebar] header .social-icons nav a:is([href$="/reference/"], [href="/playground/"]) {
-    display: none;
-  }
-
-  :root[data-has-sidebar] header .social-icons nav a:nth-last-child(-n + 2) {
-    display: block;
-  }
-}
-
-/* The pages without a sidebar have room for all five from a tablet up. */
-@media (min-width: 48rem) {
-  :root:not([data-has-sidebar]) header .social-icons nav a {
-    display: block;
-  }
-}
-
 @media (min-width: 50rem) {
   :root:not([data-has-sidebar]) header .title-wrapper {
     flex: 0 1 auto;
@@ -31,15 +13,6 @@
 :root:has(.yh, .y404) header.header {
   border-bottom: 0;
   background: var(--paper);
-}
-
-/* NOTE: A container query, so large text drops the name and leaves the room to the links. */
-@media (max-width: 49.99rem) {
-  @container bar (min-width: 20rem) {
-    :root:has(.yh, .y404):not([data-has-sidebar]) header .site-title .name {
-      display: inline;
-    }
-  }
 }
 
 /* NOTE: The parity page's tables are too wide for the column: they scroll in it, not the page. */

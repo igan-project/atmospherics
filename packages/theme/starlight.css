@@ -173,16 +173,6 @@ site-search > button[data-open-modal] > kbd kbd {
 }
 
 @media (max-width: 49.99rem) {
-  /* NOTE: Hidden from the eye only: the logo beside it is decoration, so the name is the link's. */
-  :root:not([data-has-sidebar]) header .site-title .name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   :root:not([data-has-sidebar]) header.header > .header {
     gap: 0.5rem;
   }
@@ -1782,4 +1772,33 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
 .sl-markdown-content .igan-legend td:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/*
+ * The narrowest phones: a page without a sidebar has the name, the search, the links and the switch in
+ * its header. The room comes from the gaps and the gutter; the icons keep their targets.
+ */
+@media (max-width: 22.5rem) {
+  :root:not([data-has-sidebar]) header.header {
+    padding-inline: 1rem;
+  }
+
+  :root:not([data-has-sidebar]) header.header > .header {
+    gap: 0.25rem;
+  }
+
+  :root:not([data-has-sidebar]) header .site-title {
+    gap: 0.35rem;
+    font-size: 1rem;
+  }
+
+  :root:not([data-has-sidebar]) header site-search > button[data-open-modal] {
+    width: 2rem;
+    min-width: 2rem;
+  }
+
+  :root:not([data-has-sidebar]) header .right-group,
+  :root:not([data-has-sidebar]) header .social-icons nav {
+    gap: 0;
+  }
 }
