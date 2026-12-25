@@ -1,0 +1,14 @@
+/* The caliper's place across the 0. */
+.not-found .tool {
+  top: 14%;
+  left: 33%;
+  width: 38%;
+  rotate: -8deg;
+}
+
+@media (max-width: 47.99rem) {
+  .not-found .tool {
+    left: 26%;
+    width: 50%;
+  }
+}

@@ -1,9 +1,87 @@
 /*
- * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`; this
- * is what only yuga's pages have: the 404 page.
+ * yuga's own docs styles. The look every igan docs site shares is `@igan/theme/starlight.css`.
  */
 
-/* The 404 page's title, in magenta as on vitest.igan.dev's. */
-:root:has(.not-found) h1#_top {
-  color: var(--igan-magenta);
+@media (min-width: 50rem) {
+  :root:not([data-has-sidebar]) header .title-wrapper {
+    flex: 0 1 auto;
+    min-width: max-content;
+  }
+}
+
+/* The front page and the 404: the bar on the poster's paper with no line, as on every igan home page. */
+:root:has(.yh, .y404) header.header {
+  border-bottom: 0;
+  background: var(--paper);
+}
+
+/* NOTE: The parity page's tables are too wide for the column: they scroll in it, not the page. */
+:root:has(link[rel="canonical"][href*="/about/dayjs-parity/"]) .sl-markdown-content table:not(.igan-legend) {
+  display: block;
+}
+
+/* NOTE: The changelog is rendered by its loader, without the heading wrappers: the section mark is here. */
+:root:has(link[rel="canonical"][href*="/about/changelog/"]) .sl-markdown-content > h2 {
+  position: relative;
+  margin-top: 3.75rem;
+  padding-top: 1.35rem;
+
+  /* A release is the changelog's section: its number is set large. */
+  &:not(:where(.not-content *)) {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  &::before {
+    right: 0;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  &::after {
+    width: 4rem;
+    height: 0.65rem;
+    background: var(--voice-line);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.4rem) 100%, 0 100%);
+  }
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+
+/* Forced colours: these posters keep their own paper, so their cut letters keep their ink. */
+@media (forced-colors: active) {
+  .yh .night .cut.magenta,
+  .y404 .art .cut.magenta {
+    fill: var(--magenta);
+  }
+}
+
+/* No rules between the reference's members. */
+:root:has(link[rel="canonical"][href*="/reference/"]) .sl-markdown-content .level-h3 {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Five links, the picker and the switch on a narrow bar: they stand closer. */
+header .right-group .social-icons nav {
+  column-gap: min(var(--s5), 2vw);
+}
+
+/* NOTE: Large text (`rem` here is the reader's default size): the upgrade table scrolls, not the page. */
+@media (max-width: 49.99rem) {
+  :root:has(link[rel="canonical"][href*="/start/upgrade/"]) .sl-markdown-content > table {
+    display: block;
+  }
 }

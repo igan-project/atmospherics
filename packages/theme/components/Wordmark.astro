@@ -1,0 +1,32 @@
+---
+/*
+ * The igan wordmark (today's letters, mark and arrangement), in the text's colour. 28px high in
+ * igan.dev's bar, 40px in every footer: set the height, the width follows. Give each one on a page its
+ * own `id`, its gradients are referred to by it.
+ */
+import wordmark from "../wordmark.svg?raw";
+
+interface Props {
+  id?: string;
+  class?: string;
+}
+
+const { id = "wm", class: className } = Astro.props;
+const svg = wordmark.replaceAll("WMID", id).replace("<svg ", `<svg class="${["wm", className].filter(Boolean).join(" ")}" `);
+---
+
+<Fragment set:html={svg} />
+
+<style is:global>
+  .wm {
+    display: block;
+    width: auto;
+    height: 2.5rem;
+    aspect-ratio: 617 / 159;
+  }
+
+  /* The shading, softer off the magenta plate (tokens.css). */
+  .wm [fill^="url"] {
+    opacity: var(--wm-shade);
+  }
+</style>

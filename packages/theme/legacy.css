@@ -1,0 +1,503 @@
+/*
+ * TEMPORARY. The look of the home pages and the playground that are not rebuilt yet: a dark island,
+ * the same in both themes. Delete an import as soon as its page is rebuilt, and this file and
+ * legacy-page.css with the last one.
+ */
+@import "./tokens.css";
+
+:root {
+  --igan-magenta: #de0055;
+  --igan-shadow: #b8004a;
+  --igan-black: #000;
+  --igan-white: #fff;
+  --igan-blush: #ffd3e2;
+  /* Magenta for text on black (links in the docs), and the magenta tints behind callouts. */
+  --igan-pink: #ff4d8d;
+  --igan-magenta-low: #3d0018;
+  --igan-magenta-dim: #1a0009;
+
+  /* Neutral greys, no tint against the magenta: text, then rules, then the code blocks' ground. */
+  --igan-gray-1: #ededed;
+  --igan-gray-2: #c9c9c9;
+  --igan-gray-3: #a3a3a3;
+  --igan-gray-4: #6b6b6b;
+  --igan-gray-5: #262626;
+  --igan-gray-6: #0d0d0d;
+
+  /* A test passing and failing, as vitest-report draws them. */
+  --igan-pass: #3ccf8e;
+  --igan-fail: #ff7a45;
+
+  --igan-display: var(--loud);
+  --igan-text: var(--text);
+  --igan-code: var(--code);
+
+  /* A modular scale of 1.333 (a fourth) from a 1.0625rem base. */
+  --igan-step-0: 1.0625rem;
+  --igan-step-1: 1.4167rem;
+  --igan-step-2: 1.8889rem;
+  --igan-step-3: 2.5185rem;
+  --igan-step-4: clamp(2rem, 8.6vw, 4.4771rem);
+  --igan-step-5: clamp(3.25rem, 12vw, 7.9594rem);
+
+  /* The page's side margin: the top bar, the hero, the sections and the footer line up on it. */
+  --igan-gutter: clamp(1.25rem, 5vw, 4rem);
+
+  /*
+   * Motion: quick out of the gate, settling hard, like a piece snapping into place. Every move is
+   * along the logo's 45° slash. All of it stops with reduced motion.
+   */
+  --igan-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --igan-fast: 120ms;
+  --igan-base: 180ms;
+  /* How far a card lifts off its shadow. */
+  --igan-lift: -0.6rem;
+
+  /* The logo's pieces: two rounded corners and two corners cut along its 45° slash. */
+  --igan-radius: 1.75rem;
+  --igan-cut: 2.25rem;
+  --igan-piece-clip: polygon(
+    0 0,
+    calc(100% - var(--igan-cut)) 0,
+    100% var(--igan-cut),
+    100% 100%,
+    var(--igan-cut) 100%,
+    0 calc(100% - var(--igan-cut))
+  );
+}
+
+/*
+ * The shape of a piece of the logo, for blocks that stand for something (a library, a callout).
+ * Rounded top left and bottom right, cut at 45° top right and bottom left.
+ */
+.igan-piece {
+  border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
+  clip-path: var(--igan-piece-clip);
+}
+
+.igan-mark {
+  display: block;
+  aspect-ratio: 1;
+}
+
+/* A link in running text on black: underlined in magenta. */
+.igan-link {
+  font-weight: 600;
+  text-decoration-color: var(--igan-magenta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* A section's title on black: the logo's type in magenta. */
+.igan-section-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--igan-display);
+  font-weight: 700;
+  font-size: var(--igan-step-3);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--igan-magenta);
+}
+
+/* An animatable stop for a hero's long shadow (igan.dev scrolls it). */
+@property --shadow-at {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 55%;
+}
+
+/*
+ * A front page's content, everything above its footer: at least a screen tall under the top bar
+ * (Bar.astro's 4rem), so the footer always waits below the fold.
+ */
+.igan-fold {
+  min-height: calc(100svh - 4rem);
+}
+
+/*
+ * A hero is the logo's ground: magenta with its long shadow at 135°, black type, cut at the bottom by
+ * the slash (Slash.astro). Its padding is the page's own.
+ */
+.igan-hero {
+  position: relative;
+  overflow: hidden;
+  padding-inline: var(--igan-gutter);
+  background: linear-gradient(
+    135deg,
+    var(--igan-magenta) calc(var(--shadow-at) - 0.5px),
+    var(--igan-shadow) calc(var(--shadow-at) + 0.5px)
+  );
+  color: var(--igan-black);
+}
+
+/*
+ * On load the long shadow falls across the hero, from its corner to its place. Scrolling away then
+ * stretches it on, tied to the scroll position.
+ */
+@keyframes igan-fall {
+  from {
+    --shadow-at: 100%;
+  }
+}
+
+@keyframes igan-stretch {
+  to {
+    --shadow-at: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-hero {
+    animation: igan-fall 600ms var(--igan-ease) both;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .igan-hero {
+      animation:
+        igan-fall 600ms var(--igan-ease) both,
+        igan-stretch linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 90vh;
+    }
+  }
+}
+
+/*
+ * A card is a piece of the logo that lifts along the slash when pointed at, leaving its long shadow
+ * behind: `<li class="igan-lift"><div class="igan-piece igan-card">…</div></li>`.
+ */
+.igan-lift {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.igan-lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--igan-shadow);
+  border-radius: var(--igan-radius) 0 var(--igan-radius) 0;
+  clip-path: var(--igan-piece-clip);
+}
+
+.igan-lift > * {
+  position: relative;
+  /* NOTE: A grid item is as wide as its widest line otherwise, a long command widens the page. */
+  min-width: 0;
+}
+
+/* NOTE: Hover only where there's a pointer, a tap on a phone would leave the card lifted. */
+@media (hover: hover) {
+  .igan-lift:hover > * {
+    translate: var(--igan-lift) var(--igan-lift);
+  }
+}
+
+.igan-lift:focus-within > * {
+  translate: var(--igan-lift) var(--igan-lift);
+}
+
+/* Pressing it pushes it back onto its shadow. */
+.igan-lift:active > * {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-lift > * {
+    transition: translate var(--igan-base) var(--igan-ease);
+  }
+
+  .igan-lift:active > * {
+    transition-duration: 60ms;
+  }
+}
+
+/* The links sit at the bottom, so they line up across cards of different heights. */
+.igan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 2.25rem 2.25rem;
+  background: var(--igan-magenta);
+  color: var(--igan-black);
+}
+
+.igan-card h3 {
+  margin: 0;
+  font-family: var(--igan-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 7vw, var(--igan-step-3));
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.igan-card p {
+  max-width: 38rem;
+  margin: 0 0 1.25rem;
+  color: var(--igan-white);
+}
+
+.igan-card .igan-card-id {
+  margin: 0.25rem 0 1rem;
+  font: 0.9375rem var(--igan-code);
+}
+
+.igan-card nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: auto;
+}
+
+/* White, underlined in black: black text this small on the magenta is under 4.5:1. */
+.igan-card nav a {
+  color: var(--igan-white);
+  font-weight: 600;
+  text-decoration-color: var(--igan-black);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.igan-card nav a:is(:hover, :focus-visible) {
+  text-decoration-color: var(--igan-white);
+}
+
+/* A code block on black, as the docs' are: a magenta edge, the top right corner cut. */
+.igan-code-block {
+  max-width: 46rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  border-left: 3px solid var(--igan-magenta);
+  background: var(--igan-gray-6);
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+  font: 0.9375rem / 1.7 var(--igan-code);
+}
+
+/*
+ * Pointing at a link thickens its underline to the weight that marks the current page (yuga's
+ * header), so it reads as "this is where you go".
+ */
+.igan-link:is(:hover, :focus-visible),
+.igan-card nav a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-link,
+  .igan-card nav a {
+    transition:
+      text-decoration-thickness var(--igan-fast) var(--igan-ease),
+      text-decoration-color var(--igan-fast) var(--igan-ease);
+  }
+}
+
+/*
+ * The mark's three pieces (Mark.astro). In a link marked `.igan-split`, pointing at it parts them a
+ * little along the slash: igan.dev's hero takes the mark apart the same way when it scrolls.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .igan-split .igan-mark path {
+    transition: translate var(--igan-base) var(--igan-ease);
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(1) {
+    translate: -80px -80px;
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(2) {
+    translate: 30px 30px;
+  }
+
+  .igan-split:is(:hover, :focus-visible) .igan-mark path:nth-child(3) {
+    translate: 160px 160px;
+  }
+}
+
+/* A character of a ticking clock that changed (tick.ts): it drops in along the slash. */
+.igan-tick {
+  display: inline-block;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-tick {
+    animation: igan-tick 140ms var(--igan-ease);
+  }
+}
+
+@keyframes igan-tick {
+  from {
+    opacity: 0;
+    translate: 0.12em -0.12em;
+  }
+}
+
+/*
+ * A docs site's front page (yuga.igan.dev's, vitest.igan.dev's): a Starlight splash page whose content
+ * is `<div class="igan-home not-content">`, with igan.dev's hero. It runs edge to edge under the top
+ * bar: the splash template's content panel keeps its padding and width for the docs.
+ */
+.content-panel:has(.igan-home) {
+  padding: 0;
+}
+
+/* Starlight's page footer (edit link, prev and next) is empty here: the page has its own. */
+main:has(.igan-home) .content-panel:has(.igan-home) ~ footer,
+.content-panel:has(.igan-home) > .sl-container > footer {
+  display: none;
+}
+
+main[data-pagefind-body]:has(.igan-home) {
+  padding-bottom: 0;
+}
+
+.content-panel:has(.igan-home) > .sl-container {
+  max-width: none;
+}
+
+/* The splash template's title panel: the hero carries the name. */
+main:has(.igan-home) .content-panel:not(:has(.igan-home)) {
+  display: none;
+}
+
+/* Under Starlight's top bar, which is its own height. */
+.igan-home .igan-fold {
+  min-height: calc(100svh - var(--sl-nav-height));
+}
+
+.igan-home {
+  color: var(--igan-white);
+  font-family: var(--igan-text);
+  font-size: var(--igan-step-0);
+  line-height: 1.55;
+}
+
+.igan-home a {
+  color: inherit;
+}
+
+/* The hero (`.igan-hero`): the copy, and a piece showing the library at work beside it. */
+.igan-home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  gap: 3rem;
+  padding-block: clamp(2.5rem, 7vw, 5rem) clamp(6rem, 13vw, 10rem);
+}
+
+.igan-home-hero > :is(.hero-copy, figure) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The name is the hero, in the logo's type, tight and black on magenta. Each page sets its size. */
+.igan-home-hero h1 {
+  margin: 0;
+  font-family: var(--igan-display);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.igan-home-hero .lede {
+  max-width: 32rem;
+  margin: 2.5rem 0 2rem;
+  color: var(--igan-white);
+  font-size: var(--igan-step-1);
+  line-height: 1.35;
+}
+
+.igan-home-hero .install {
+  max-width: 24rem;
+}
+
+.igan-home-hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin: 2rem 0 0;
+}
+
+/* Get started: a small piece that lifts off its shadow, as the cards do. */
+.igan-home-hero .start {
+  --igan-radius: 0.75rem;
+  --igan-cut: 0.9rem;
+  --igan-lift: -0.3rem;
+}
+
+.igan-home .primary {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  background: var(--igan-black);
+  color: var(--igan-white);
+  font-family: var(--igan-display);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The piece's clip-path cuts an outline outside it, so the ring is drawn inside. */
+.igan-home .primary:focus-visible {
+  outline-offset: -6px;
+}
+
+.igan-home .primary:hover {
+  color: var(--igan-magenta);
+}
+
+.igan-home .secondary {
+  color: var(--igan-white);
+  font-weight: 600;
+  text-decoration-color: var(--igan-black);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.igan-home .secondary:hover {
+  text-decoration-color: var(--igan-white);
+}
+
+/* The piece beside the copy: black on the magenta, landing with the hero's falling shadow. */
+.igan-home-hero figure {
+  margin: 0;
+  padding: 1.75rem 2rem 2rem;
+  background: var(--igan-black);
+  color: var(--igan-white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .igan-home-hero figure {
+    animation: igan-land 600ms var(--igan-ease) both;
+  }
+}
+
+@keyframes igan-land {
+  from {
+    translate: var(--igan-lift) var(--igan-lift);
+  }
+}
+
+/* The sections under the hero. */
+.igan-home-section {
+  padding: clamp(1.5rem, 5vw, 3rem) var(--igan-gutter);
+}
+
+@media (max-width: 52rem) {
+  .igan-home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.content-panel:has(.igan-home) { background: var(--igan-black); }
+/* The splash template hides the docs' title strip: the hero carries the name. */
+main:has(.igan-home) .content-panel:not(:has(.igan-home)) { display: none; }
+
+/* The old islands are black in both themes, so what stands on them takes the dark values. */
+.igan-home, .igan-fold {
+  color-scheme: dark;
+  --paper: #1e1b1e; --sheet: #141214; --well: #1e1b1e; --ink: #eceae5; --ink-2: #b9b5b3; --ink-3: #969190;
+  --rule: #343034; --pass: #54d49a; --fail: #ff9a66; --voice: #de0055; --on-voice: #fff; --focus: #fff;
+}

@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "pnpm test && astro check",
+    "test": "node src/demo/solve.test.js",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

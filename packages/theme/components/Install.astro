@@ -6,19 +6,25 @@
  * terminal would.
  */
 interface Props {
-  pkg: string;
+  /** The package, for a command in each package manager. */
+  pkg?: string;
   /** A tool installed as a dev dependency. */
   dev?: boolean;
+  /** Or one command as it is, without the package managers. */
+  command?: string;
 }
 
-const { pkg, dev = false } = Astro.props;
+const { pkg, dev = false, command } = Astro.props;
 
-const managers = [
-  { name: "pnpm", add: dev ? "pnpm add -D" : "pnpm add" },
-  { name: "npm", add: dev ? "npm install -D" : "npm install" },
-  { name: "yarn", add: dev ? "yarn add -D" : "yarn add" },
-  { name: "bun", add: dev ? "bun add -d" : "bun add" },
-];
+const managers = command
+  ? []
+  : [
+      { name: "pnpm", add: dev ? "pnpm add -D" : "pnpm add" },
+      { name: "npm", add: dev ? "npm install -D" : "npm install" },
+      { name: "yarn", add: dev ? "yarn add -D" : "yarn add" },
+      { name: "bun", add: dev ? "bun add -d" : "bun add" },
+    ];
+const commands = command ? [{ name: undefined, text: command }] : managers.map(({ name, add }) => ({ name, text: `${add} ${pkg}` }));
 ---
 
 <script is:inline>
@@ -29,34 +35,53 @@ const managers = [
 </script>
 
 <div class="igan-install">
-  <div class="managers" role="group" aria-label="Package manager">
+  {
+    managers.length > 0 && (
+      <div class="managers" role="group" aria-label="Package manager">
+        {managers.map(({ name }) => (
+          <button type="button" data-manager={name}>
+            {name}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class="box">
     {
-      managers.map(({ name }) => (
-        <button type="button" data-manager={name}>
-          {name}
-        </button>
+      commands.map(({ name, text }) => (
+        <code data-manager={name} tabindex="0" role="region" aria-label={`Install command: ${pkg ?? command}`}>
+          {text}
+        </code>
       ))
     }
+    <button type="button" class="copy">Copy</button>
   </div>
-  {
-    managers.map(({ name, add }) => (
-      <pre data-manager={name} tabindex="0"><code>{`${add} ${pkg}`}</code></pre>
-    ))
-  }
 </div>
 
 <script>
   const root = document.documentElement;
   const select = (manager: string) => {
     root.dataset.manager = manager;
-    for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button")) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button[data-manager]")) {
       button.setAttribute("aria-pressed", String(button.dataset.manager === manager));
     }
   };
 
   select(root.dataset.manager ?? "pnpm");
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button")) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install .copy")) {
+    let timer: ReturnType<typeof setTimeout>;
+
+    button.addEventListener("click", () => {
+      const shown = [...button.parentElement!.querySelectorAll("code")].find((code) => code.offsetParent !== null);
+      void navigator.clipboard?.writeText(shown?.textContent?.trim() ?? "");
+      button.textContent = "Copied";
+      clearTimeout(timer);
+      timer = setTimeout(() => (button.textContent = "Copy"), 1400);
+    });
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".igan-install button[data-manager]")) {
     button.addEventListener("click", () => {
       // NOTE: Only a pick types the command out (see the CSS), not the page loading.
       root.dataset.picked = "";
@@ -69,77 +94,123 @@ const managers = [
 </script>
 
 <style>
-  .managers {
-    display: flex;
-    gap: 0.25rem;
+  .igan-install {
+    max-width: 100%;
+    color: var(--ink);
+    text-align: left;
   }
 
-  /* White, not black: text this small needs 4.5:1, which black on the magenta misses. */
+  .managers {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   .managers button {
-    padding: 0.3rem 0.75rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
     border: 0;
-    border-radius: 0.5rem 0 0 0;
-    background: transparent;
-    color: var(--igan-white);
-    opacity: 0.75;
-    font: 600 0.875rem var(--igan-code);
+    background: none;
+    color: var(--ink);
+    font: 600 var(--t-small) / 1 var(--text);
     cursor: pointer;
   }
 
-  .managers button:is(:hover, :focus-visible) {
-    opacity: 1;
+  .managers button:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.3em;
   }
 
-  /* The picked one joins the command below it, like a tab. */
   .managers button[aria-pressed="true"] {
-    opacity: 1;
-    background: var(--igan-black);
+    background: var(--ink);
+    color: var(--sheet);
+    clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 100%, 0 100%);
   }
 
-  pre {
-    margin: 0;
-    padding: 0.85rem 1rem;
+  .managers button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .managers button[aria-pressed="true"]:focus-visible {
+    outline-color: var(--sheet);
+  }
+
+  .box {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 2.75rem;
+    border: 2px solid var(--ink);
+    background: var(--sheet);
+  }
+
+  code {
+    flex: 1;
+    align-self: center;
+    min-width: 0;
+    padding: 0 1rem;
     overflow-x: auto;
-    border-radius: 0 0 0.6rem 0;
-    background: var(--igan-black);
-    color: var(--igan-white);
-    font: 0.9375rem var(--igan-code);
+    background: none;
+    font: 0.9375rem / 2.5rem var(--code);
+    white-space: nowrap;
   }
 
-  pre:not([data-manager="pnpm"]),
-  :global(html[data-manager]) pre[data-manager="pnpm"] {
+  code:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .copy {
+    flex: none;
+    min-width: 5.2rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-left: 2px solid var(--ink);
+    background: none;
+    color: var(--ink);
+    font: 600 var(--t-ui) / 1 var(--text);
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+
+  .copy:active,
+  .copy:hover:active {
+    background: var(--voice);
+    color: var(--on-voice);
+  }
+
+  .copy:focus-visible {
+    outline-offset: -5px;
+    outline-color: currentColor;
+  }
+
+  code[data-manager]:not([data-manager="pnpm"]),
+  :global(html[data-manager]) code[data-manager="pnpm"] {
     display: none;
   }
 
-  :global(html[data-manager="pnpm"]) pre[data-manager="pnpm"],
-  :global(html[data-manager="npm"]) pre[data-manager="npm"],
-  :global(html[data-manager="yarn"]) pre[data-manager="yarn"],
-  :global(html[data-manager="bun"]) pre[data-manager="bun"] {
+  :global(html[data-manager="pnpm"]) code[data-manager="pnpm"],
+  :global(html[data-manager="npm"]) code[data-manager="npm"],
+  :global(html[data-manager="yarn"]) code[data-manager="yarn"],
+  :global(html[data-manager="bun"]) code[data-manager="bun"] {
     display: block;
   }
 
-  pre code {
-    display: inline-block;
-  }
-
-  /*
-   * NOTE: A command shown again (from `display: none`) starts its animation over, so each pick plays
-   * it: the text uncovered from the left a character at a time. Only the text: clipping the `pre`
-   * would hide its black box for a frame, a flash of the magenta behind it.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-picked]) pre code {
-      animation: type 200ms steps(14) both;
-    }
-
-    .managers button {
-      transition: opacity var(--igan-fast) var(--igan-ease);
+  @media (scripting: none) {
+    .copy,
+    .managers {
+      display: none;
     }
   }
 
-  @keyframes type {
-    from {
-      clip-path: inset(0 100% 0 0);
+  @media (forced-colors: active) {
+    .managers button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
     }
   }
 </style>

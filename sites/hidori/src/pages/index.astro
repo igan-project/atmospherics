@@ -1,0 +1,274 @@
+---
+// NOTE: The home page. The hero is a day as a table, worked out by a small search of its own
+// (src/demo/): at build for the first day, in the browser after a box is pressed. The page's text is
+// also in src/content/docs/index.md, for llms.txt: change both.
+import Bar from "@igan/theme/components/Bar.astro";
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import Footer from "@igan/theme/components/Footer.astro";
+import Icons from "@igan/theme/components/Icons.astro";
+import Poster from "@igan/theme/components/Poster.astro";
+import Prefetch from "@igan/theme/components/Prefetch.astro";
+import Preload from "@igan/theme/components/Preload.astro";
+import ThemeScript from "@igan/theme/components/ThemeScript.astro";
+import { cut } from "@igan/theme/cut.ts";
+import "@igan/theme/page.css";
+import "@igan/theme/voices/yellow.css";
+import "../styles/home.css";
+import hand from "@igan/theme/img/hand.webp";
+import sew from "../demo/hidori-sew.js?raw";
+import still from "../demo/hidori-still.html?raw";
+import { DAYS, EVENTS, line, show, why } from "../demo/hidori-demo.js";
+
+const first = show(0);
+// NOTE: Every day's result, unseen, gives the result its room.
+const rooms = DAYS.map((day: any) => ({ line: line(day), why: why(day) }));
+const title = "hidori: a scheduling solver in the making";
+const description =
+  "A scheduling solver in the making: it assigns events to times, rooms and people, and explains what it couldn't place.";
+const url = new URL("/", Astro.site).href;
+const image = new URL("/og.png", Astro.site).href;
+const imageAlt = "hidori: Everything gets a place, or a reason. A scheduling solver, still being planned.";
+
+// NOTE: The events' numbers as cut letters, one symbol each, used by the cards.
+const symbols = EVENTS.map((_, index) => {
+  const digits = [...String(index + 1)];
+  const width = digits.length > 1 ? 72 : 80;
+  const d = digits
+    .map((digit, i) => {
+      const x = 2 + i * (width + 3);
+      return cut(
+        digit,
+        i % 2
+          ? [[x, 4], [x + width, 1], [x + width - 2, 97], [x, 100]]
+          : [[x, 1], [x + width, 4], [x + width, 99], [x + 1, 97]]
+      );
+    })
+    .join("");
+
+  return { id: `n${index + 1}`, viewBox: `0 0 ${digits.length > 1 ? 150 : 84} 100`, d };
+});
+
+const boxes = [
+  ["dana", "Dana stays till 12"],
+  ["studio", "Studio shut at 10"],
+  ["hall", "Hall shut at 9"],
+];
+
+const uses = [
+  ["Assigning events", "Interviews, classes, shifts and appointments: who, where and when, all at once."],
+  ["Rules that hold", "No double bookings, rooms that are big enough, people only when they’re free. A plan never breaks a rule to look better."],
+  ["Reasons", "When something doesn’t fit, it says which rules were in the way."],
+  ["Changing plans", "When someone is ill, it repairs the plan and moves as little as it can."],
+];
+
+const order = [
+  ["Test", "50 events, 10 rooms and a few rules, solved by a small search of our own and by existing solvers."],
+  ["Decide", "If an existing solver does the job, hidori becomes a scheduling API on top of it and not a new solver."],
+  ["Core", "Assignments, rules, preferences and reasons."],
+  ["Node package", "The TypeScript API, with binaries for the common platforms. The first experimental release."],
+  ["Replanning", "Pins, and as few moves as possible."],
+  ["pora connection", "Slots from pora, and a plan saved through its previews."],
+  ["Learned preferences", "They rank plans that are already valid. They never bend a rule."],
+  ["Rust crate", "If the solver is our own."],
+];
+// NOTE: Structured data for search engines (https://schema.org): the library this site is about.
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: "hidori",
+  url: "https://hidori.igan.dev/",
+  image: "https://hidori.igan.dev/logo-512.png",
+  author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
+
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Icons />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structured)} />
+    <meta name="theme-color" content="#f7f6f3" />
+    <meta property="og:title" content="hidori" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="en" />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="hidori" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ThemeScript />
+    <Preload />
+    <Prefetch />
+    <noscript><style>.home .change { display: none; }</style></noscript>
+  </head>
+  <body class="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <Bar
+      name="hidori"
+      label="hidori"
+      links={[
+        { label: "Docs", href: "/plan/" },
+        { label: "GitHub", href: "https://github.com/igan-project/hidori", icon: "github" },
+      ]}
+    />
+    <main id="main" data-pagefind-body data-pagefind-meta="title:hidori">
+      <Poster as="section" ground="yellow" class="top">
+        <svg class="defs" aria-hidden="true" data-pagefind-ignore>
+          {symbols.map(({ id, viewBox, d }) => (
+            <symbol id={id} viewBox={viewBox}><path fill-rule="evenodd" d={d} /></symbol>
+          ))}
+        </svg>
+        <div class="wrap site">
+          <h1 id="_top" class="loud1">Everything gets a place, or a reason</h1>
+          <div class="left">
+            <p class="lead">Give it your events, rooms, people and rules. Get back a plan that keeps every rule. hidori is a scheduling solver, and it’s still being planned.</p>
+            <div class="day" role="group" aria-label="The day’s plan" data-pagefind-ignore>
+              <table role="table" aria-describedby="rules">
+                <caption>One day, three rooms, eleven events</caption>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <td role="cell"></td>
+                    {[9, 10, 11, 12].map((hour) => <th scope="col" role="columnheader">{hour}:00</th>)}
+                  </tr>
+                </thead>
+                <tbody role="rowgroup" id="plan-body" set:html={first.body} />
+              </table>
+              <div class="change" role="group" aria-labelledby="change">
+                <b id="change">Change the day</b>
+                {boxes.map(([id, label]) => (
+                  <label><input type="checkbox" id={id} /><span>{label}</span></label>
+                ))}
+              </div>
+              <p class="rules" id="rules">One event a room. Nobody in two places. Enough seats. All hands starts by 10. Dana leaves at <span id="leaves">{first.leaves}</span>.</p>
+              <div class="say">
+                <div aria-live="polite">
+                  <h2 id="line">{first.line}</h2>
+                  <div id="why" set:html={first.why} />
+                </div>
+                {rooms.map((day) => (
+                  <div class="z" aria-hidden="true">
+                    <p class="line">{day.line}</p>
+                    <Fragment set:html={day.why} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div class="man">
+            <span class="card">
+              <svg viewBox="0 0 200 190" aria-hidden="true"><path d="M8 14L190 6L196 178L4 184Z" fill="#fbfaf7" stroke="#141214" stroke-width="3" /><use fill="#141214" href="#n11" x="22" y="42" width="156" height="104" /></svg>
+            </span>
+            {/* NOTE: data-x and data-y are the needle's eye, as fractions of the picture. */}
+            <img class="hand" src={hand.src} width={hand.width} height={hand.height} data-x="0.3480" data-y="0.6527" alt="A hand with a threaded needle" />
+            <noscript set:html={still} />
+          </div>
+          <div class="after">
+            <p>The plan above is worked out on this page, by a small search of its own. It’s a picture of the job, not hidori running.</p>
+            <p class="go">
+              <a class="btn" href="/plan/">See the plan</a>
+              <a class="btn line" href="/glossary/">Read the glossary</a>
+            </p>
+          </div>
+        </div>
+      </Poster>
+      {/* NOTE: Here, after the table, so that the picture does not stand finished before it is sewn. */}
+      <script is:inline set:html={sew} />
+
+      <section class="wrap part three" aria-labelledby="what-its-for">
+        <div>
+          <h2 id="what-its-for" class="h2">What it’s for</h2>
+          <p><i>Hidori</i> (<span lang="ja">日取り</span>) is Japanese for choosing the date of an event. This one also picks the room and the people.</p>
+        </div>
+        <dl>
+          {uses.map(([term, text]) => <div><dt>{term}</dt>{" "}<dd>{text}</dd></div>)}
+        </dl>
+      </section>
+
+      <section class="nope band">
+        <div class="wrap">
+          <p class="loud2">There is nothing to use yet</p>
+          <p class="lead">The npm package is an empty placeholder. The words and the design come before the code.</p>
+        </div>
+      </section>
+
+      <section class="wrap part order" aria-labelledby="order">
+        <div>
+          <h2 id="order" class="h2">The order it gets built in</h2>
+          <p>It is planned in Rust, with a TypeScript API for Node and other server runtimes. It should work on its own, or with <a href="https://pora.igan.dev">pora</a>, which knows which times are free.</p>
+        </div>
+        <ol>
+          {order.map(([name, text]) => <li><h3>{name}</h3>{" "}<p>{text}</p></li>)}
+        </ol>
+      </section>
+
+      <section class="wrap part wont" aria-labelledby="wont">
+        <h2 id="wont" class="h2">What it won’t be</h2>
+        <ul>
+          <li><b>A general optimization library.</b> Routes, packing and budgets have good solvers already.</li>
+          <li><b>A calendar.</b> It has no dates, time zones or repeats of its own.</li>
+          <li><b>A decision maker.</b> It proposes a plan, and your app decides what to do with it.</li>
+        </ul>
+      </section>
+    </main>
+    <Footer>
+      hidori is an <a href="https://igan.dev">igan</a> library in the making. Nothing here is released, and any of it can change.
+      <CutLetters
+        slot="run"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        letters={[
+          { glyph: "H", quad: [[38, 26], [276, 8], [268, 420], [38, 420]], ink: "ink" },
+          { glyph: "I", quad: [[290, 8], [424, 20], [416, 420], [282, 420]], ink: "ink" },
+          { glyph: "D", quad: [[438, 20], [690, 6], [694, 420], [430, 420]], ink: "ink" },
+          { glyph: "O", quad: [[704, 6], [962, 24], [966, 420], [708, 420]], ink: "ink" },
+          { glyph: "R", quad: [[976, 24], [1236, 8], [1244, 420], [980, 420]], ink: "ink" },
+          { glyph: "I", quad: [[1250, 8], [1402, 22], [1402, 420], [1258, 420]], ink: "ink" },
+        ]}
+      />
+    </Footer>
+  </body>
+</html>
+
+<script>
+  import { show } from "../demo/hidori-demo.js";
+
+  const byId = (id: string) => document.getElementById(id)!;
+  const boxes = ["dana", "studio", "hall"].map((id) => byId(id) as HTMLInputElement);
+  const change = () => {
+    const day = show(boxes.reduce((mask, box, bit) => mask | (Number(box.checked) << bit), 0));
+    const body = byId("plan-body");
+    body.innerHTML = day.body;
+    byId("line").textContent = day.line;
+    byId("why").innerHTML = day.why;
+    byId("leaves").textContent = String(day.leaves);
+  };
+
+  for (const box of boxes) box.onchange = change;
+  // NOTE: A browser may bring back a ticked box when the reader returns to the page. Nothing is rewritten
+  // otherwise: the result is a live region, and would be announced.
+  const restore = () => boxes.some((box) => box.checked) && change();
+  restore();
+
+  // NOTE: With enlarged text the table scrolls in its box, which the keyboard then has to reach (Safari
+  // doesn't focus a scrolling box by itself).
+  const scroller = document.querySelector<HTMLElement>(".day")!;
+  const reach = () => {
+    if (scroller.scrollWidth > scroller.clientWidth) scroller.tabIndex = 0;
+    else scroller.removeAttribute("tabindex");
+  };
+  addEventListener("resize", reach);
+  addEventListener("pageshow", () => {
+    restore();
+    reach();
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+// NOTE: The one place a library's docs say they're igan's: a line at the foot of a page.
+import Mark from "./Mark.astro";
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<p class="by">
+  <Mark class="by-mark" />
+  <span>{name} is an <a href="https://igan.dev">igan</a> library.</span>
+</p>
+
+<style>
+  .by {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.5rem 0 0;
+    font-size: var(--t-ui);
+  }
+
+  .by :global(.by-mark) {
+    flex: none;
+    width: 1rem;
+  }
+
+  @media print {
+    .by {
+      display: none;
+    }
+  }
+</style>

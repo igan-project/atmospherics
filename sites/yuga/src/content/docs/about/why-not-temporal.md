@@ -60,12 +60,13 @@ yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.517…
 
 ### Calendars
 
-Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` extension gives an instance in any of them the whole yuga API, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
+Temporal has the calendars, Hebrew, Islamic, Persian, Chinese, Japanese and the rest, but only as fields: a month number, a `monthCode`, `with({ day: 1 })`. The `chronology` addon gives an instance in any of them the same methods, so `format`, `startOf`, `add`, `diff` and parsing work in that calendar's years, months and days:
 
 ```ts
-import { chronology } from "yugajs/extension/chronology";
+import { yuga as base } from "yugajs";
+import { bounds, chronology, diff } from "yugajs/addons";
 
-yuga.extend(chronology);
+const yuga = base.with(bounds, chronology, diff);
 
 const day = yuga.tz("2024-05-15 10:20", "Asia/Jerusalem").chronology("hebrew");
 
@@ -82,13 +83,10 @@ Most calendars are computed by yuga itself instead of building a `Temporal` date
 Temporal's `Duration` holds parts, but with calendar units it can't do much without a date to measure against: it can't total them or add two together. yuga's durations work on their own, and come with the formatting and the differences around them:
 
 ```ts
-import { duration } from "yugajs/plugin/duration";
-import { durationFormat } from "yugajs/plugin/duration-format";
-import { preciseDiff } from "yugajs/extension/precise-diff";
+import { yuga as base } from "yugajs";
+import { duration, durationFormat, preciseDiff } from "yugajs/addons";
 
-yuga.plug(duration);
-yuga.plug(durationFormat);
-yuga.extend(preciseDiff);
+const yuga = base.with(duration, durationFormat, preciseDiff);
 
 Temporal.Duration.from({ months: 1 }).total({ unit: "days" }); // RangeError
 yuga.duration({ months: 1 }).asDays(); // 30.416…
@@ -101,11 +99,11 @@ yuga.duration(3661, "seconds").format("h [hrs], m [min]"); // "1 hr, 1 min"
 yuga.preciseDiff(yuga("2024-01-01"), yuga("2025-03-04")); // "1 year 2 months 3 days"
 ```
 
-See the [`duration`](/reference/plugins/duration/) plugin.
+See the [`duration`](/reference/addons/duration/) addon.
 
 ### Moving from Day.js
 
-Moving from Day.js or Moment.js takes some work, but far less than moving to Temporal. You swap the import and the `dayjs` calls, delete the locale imports, and install the extension that replaces each plugin. Your own Day.js plugins need porting, and a few edge cases behave differently on purpose. The methods, format tokens and units stay the same, so past the rename most call sites are left as they are. Moving to Temporal means rewriting every one of them. See [Migrate from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
+Moving from Day.js or Moment.js takes some work, but far less than moving to Temporal. You swap the import and the `dayjs` calls, delete the locale imports, and install the addon that replaces each plugin. Your own Day.js plugins need porting, and a few edge cases behave differently on purpose. The methods, format tokens and units stay the same, so past the rename most call sites are left as they are. Moving to Temporal means rewriting every one of them. See [Migrate from Day.js](/start/from-dayjs/) and [Day.js parity](/about/dayjs-parity/).
 
 ### Speed on the common paths
 

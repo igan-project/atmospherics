@@ -41,14 +41,14 @@ All options are optional.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `outDir` | `string` | `"vitest-report"` | The folder the page and its data files are written to, relative to the Vitest root. |
-| `title` | `string` | package.json `name`, or `"Vitest report"` | The page title, big in the header. |
-| `subject` | `string \| false` | package.json `name` | The `bench()` name to compare against the others. Its rows are highlighted and every scenario says how much faster or slower it is than the fastest other one. `false` compares nothing. |
-| `floor` | `string` | off | The `bench()` name of the task that measures the harness's own cost, e.g. `"baseline"` for `bench("baseline", () => {})`. A scenario with a task of that name is compared by net time per operation, with the floor's time taken off. Needs 0.3.0. See [Benchmark floor](/docs/#benchmark-floor). |
-| `theme` | [`ThemeOptions`](#themeoptions) | [`IGAN_THEME`](#igan_theme) | The page's colors. Light and dark mode both follow them. |
+| `title` | `string` | package.json `name`, or `"Vitest report"` | The page title, in the bar at the top. |
+| `subject` | `string \| false` | package.json `name` | The `bench()` name to compare against the others. Its rows are highlighted and every scenario says how much faster or slower it is than the fastest other one. `"<subject> (…)"` is the subject in another setting, never an opponent. `false` compares nothing. See [How benchmarks are compared](/docs/#how-benchmarks-are-compared). |
+| `floor` | `string` | off | The `bench()` name of the task that measures the harness's own cost, e.g. `"baseline"` for `bench("baseline", () => {})`. A scenario with a task of that name is compared by net time per operation, with the floor's time taken off. See [Benchmark floor](/docs/#benchmark-floor). |
+| `theme` | [`ThemeOptions`](#themeoptions) | [`IGAN_THEME`](#igan_theme) | The subject's colors. Light and dark mode both follow them. |
 | `logo` | `string \| false` | the igan banner | An image for the footer, relative to the Vitest root. `false` for none. |
 | `logoHref` | `string` | igan's GitHub for the banner, none for your own logo | Where the logo links to. |
 | `logoAlt` | `string` | `"igan"` for the banner, otherwise the title | The logo's alternative text. |
-| `links` | [`ReportLink[]`](#reportlink) | `[]` | Extra links under the header, after the built-in ones. |
+| `links` | [`ReportLink[]`](#reportlink) | `[]` | Extra links at the foot of the page. |
 | `repository` | `string` | package.json `repository`, or GitHub Actions' environment | The repository's web URL, for commit links and the footer's source link. |
 | `footer` | `string` | `"<title> test, benchmark and size report."` | The footer text. |
 | `sizes` | `string \| false` | keep a `sizes.json` already in `outDir` | A `sizes.json` from [`vitest-report size`](/docs/cli/), relative to the Vitest root, copied in on every run. If it's missing, the reporter warns and keeps the one in `outDir`. `false` removes the size section. |
@@ -61,11 +61,11 @@ Any CSS color. A color you leave out keeps igan's.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `accent` | `"#dd0055"` | The header band, the treemap and the benchmark bars. |
-| `accentShade` | `"#c2004a"` | The darker cut across the header band. |
-| `highlight` | `"#c2004a"` | Links and the subject's rows in light mode. |
-| `highlightDark` | `"#ff3d85"` | Links and the subject's rows in dark mode. |
-| `bandText` | `"#000000"` | Text on the header band. |
+| `accent` | `"#dd0055"` | The subject and its bundle size, in the top, the chart, the bars and the treemap. A color too light or too dark to see on the page is shown darker or lighter. |
+| `accentShade` | `"#c2004a"` | A darker accent for small text: the default for `highlight` when `accent` is set too. |
+| `highlight` | `"#c2004a"` | The subject's name in tables and lists in light mode. |
+| `highlightDark` | `"#ff3d85"` | The accent and the subject's name in dark mode. |
+| `bandText` | `"#000000"` | No effect: the page has no text on the accent. Kept so configurations stay valid. |
 
 ### ReportLink
 
@@ -122,7 +122,7 @@ Each option can also be set through its environment variable.
 
 ## Data files
 
-The page reads five JSON files next to it. Their types are exported from `@igan/vitest-report` and `@igan/vitest-report/schema`:
+The page reads five JSON files beside it. Their types are exported from `@igan/vitest-report` and `@igan/vitest-report/schema`:
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -294,5 +294,6 @@ interface Meta {
   runs: { tests?: string; benchmarks?: string; profiles?: string }; // ISO 8601, when each kind of run last wrote its file
   node: string; // process.version, e.g. "v26.13.0"
   vitest: string;
+  summary?: string; // the report's top in one sentence, the alternative text for banner.svg
 }
 ```

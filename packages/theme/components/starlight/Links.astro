@@ -4,9 +4,11 @@
  * sites' bars (Bar.astro), with the section the page is in marked. Each site passes its own from its
  * SiteLinks.astro override. A `wide` link leaves the header on a phone (it's in the docs menu).
  */
+import HeaderLink from "../HeaderLink.astro";
+
 interface Props {
   label: string;
-  links: { label: string; href: string; current?: boolean; wide?: boolean }[];
+  links: { label: string; href: string; icon?: "reports" | "github"; current?: boolean }[];
 }
 
 const { label, links } = Astro.props;
@@ -14,58 +16,44 @@ const { label, links } = Astro.props;
 
 <nav aria-label={label}>
   {
-    links.map(({ label, href, current, wide }) => (
-      <a href={href} class:list={{ wide }} aria-current={current ? "true" : undefined}>
-        {label}
-      </a>
-    ))
+    links.map(({ current, ...link }) => <HeaderLink {...link} current={current ? "true" : undefined} />)
   }
 </nav>
 
 <style>
   nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s5);
+    font: 500 var(--t-ui) / 1.6 var(--text);
   }
 
-  a {
-    color: var(--sl-color-white);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: underline;
-    text-decoration-color: var(--igan-magenta);
-    text-decoration-thickness: 2px;
+  nav :global(a) {
+    padding-block: 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
     text-underline-offset: 0.2em;
   }
 
-  a[aria-current] {
-    text-decoration-thickness: 5px;
+  nav :global(a:not(.icon):hover),
+  nav :global(a:not(.icon)[aria-current]) {
+    text-decoration: underline 2px;
   }
 
-  /* Pointing at a link thickens its underline to the current section's weight. */
-  a:is(:hover, :focus-visible) {
-    color: var(--igan-magenta);
-    text-decoration-thickness: 5px;
+  nav :global(a[aria-current]) {
+    text-decoration-color: var(--voice-line);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    a {
-      transition: text-decoration-thickness var(--igan-fast) var(--igan-ease);
-    }
-  }
-
-  /* NOTE: On a phone the header holds the mark, search and three links: the `wide` ones stay in the docs menu. */
-  @media (max-width: 30rem) {
+  @media (min-width: 50rem) and (max-width: 82rem) {
     nav {
-      gap: 0.9rem;
+      gap: 1rem;
     }
+  }
 
-    a {
-      font-size: 0.85rem;
-    }
-
-    :global(header) .wide {
-      display: none;
+  @media (max-width: 49.99rem) {
+    nav {
+      gap: 0 1rem;
     }
   }
 </style>

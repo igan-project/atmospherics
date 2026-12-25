@@ -31,6 +31,8 @@ const types: Record<string, string> = {
   css: "text/css; charset=utf-8",
   png: "image/png",
   svg: "image/svg+xml",
+  woff2: "font/woff2",
+  txt: "text/plain; charset=utf-8",
 };
 
 const latest = async (env: Env, name: string) => (await env.REPORTS.get(`${name}/latest`))?.text();
@@ -70,8 +72,10 @@ const serve = async (
   return new Response(request.method === "HEAD" ? null : object.body, { headers });
 };
 
+// NOTE: An unknown page of the docs is no missing report: it has the other sites' 404 (src/pages/docs/).
 const notFound = async (request: Request, env: Env) => {
-  const page = await env.ASSETS.fetch(new URL("/404.html", request.url));
+  const docs = new URL(request.url).pathname.startsWith("/docs/");
+  const page = await env.ASSETS.fetch(new URL(docs ? "/docs/404/" : "/404.html", request.url));
 
   return new Response(page.ok ? page.body : "Not found", {
     status: 404,

@@ -189,17 +189,7 @@ importers:
 
   .: {}
 
-  packages/theme:
-    dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/jetbrains-mono':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/unbounded':
-        specifier: 5.3.0
-        version: 5.3.0
+  packages/theme: {}
 
   sites/hidori:
     dependencies:
@@ -237,12 +227,6 @@ importers:
       astro:
         specifier: 7.4.14
         version: 7.4.14(patch_hash=d7bfca5b74fe28f1b2b9bb9694086558f42843005a108b18bd0a6339ee3a32ad)(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
-      temporal-polyfill:
-        specifier: 1.0.9
-        version: 1.0.9
-      yugajs:
-        specifier: 0.4.0
-        version: 0.4.0
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -334,8 +318,8 @@ importers:
         specifier: 1.0.9
         version: 1.0.9
       yugajs:
-        specifier: 0.4.0
-        version: 0.4.0
+        specifier: 0.5.0
+        version: 0.5.0
     devDependencies:
       '@astrojs/check':
         specifier: 0.9.12
@@ -346,6 +330,9 @@ importers:
       wrangler:
         specifier: 4.170.0
         version: 4.170.0(@cloudflare/workers-types@5.20261201.1)(@types/node@26.6.11)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+      yugajs-0.4:
+        specifier: npm:yugajs@0.4.0
+        version: yugajs@0.4.0
 
 packages:
 
@@ -895,15 +882,6 @@ packages:
 
   '@expressive-code/plugin-text-markers@0.44.4':
     resolution: {integrity: sha512-cfjqsNh4oYikxFeylXKhZ0BxvrwIIztu+g5JFFObYMO3YTmHwv66DrHCh91wTgTGz0q4+Tj/iTIYkngqCpX0Cg==}
-
-  '@fontsource-variable/archivo@5.3.0':
-    resolution: {integrity: sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g==}
-
-  '@fontsource-variable/jetbrains-mono@5.3.0':
-    resolution: {integrity: sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==}
-
-  '@fontsource-variable/unbounded@5.3.0':
-    resolution: {integrity: sha512-ea565Ncn4r7gPdBEHcmaF31V11hDfkL7b/JCklLobQbMfbu2ZZQrVWNgdeEFWFLqNh36yhieZWOgxdAnMTzrLg==}
 
   '@igan/vitest-report@0.2.0':
     resolution: {integrity: sha512-/LHxi2zzFVjtgMPJT0Uo7nZ6Wc0EA+lMUSb2jFvkZdyOe+xfse5HoBHP3hd4tKqAO5XUjwlZoKfSMkwZc32+aQ==}
@@ -3233,6 +3211,9 @@ packages:
   yugajs@0.4.0:
     resolution: {integrity: sha512-8RaCTYO9MCQBUf8KnCc/rBf+qLCRXD6pjltEU9Cqz9/wfhVFU3g+kmTaewIsA6usTIf2wstzhV513qWUEIxs/A==}
 
+  yugajs@0.5.0:
+    resolution: {integrity: sha512-WecCcfbMoCPd/0hFTluGmrNUHRke+idxaoUzdQfdyHpGh9FloS7H6ncw4AoJSIAIj1qIvCeIJ8pcENOpaYDWBw==}
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -3722,12 +3703,6 @@ snapshots:
   '@expressive-code/plugin-text-markers@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
-
-  '@fontsource-variable/archivo@5.3.0': {}
-
-  '@fontsource-variable/jetbrains-mono@5.3.0': {}
-
-  '@fontsource-variable/unbounded@5.3.0': {}
 
   '@igan/vitest-report@0.2.0(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))':
     dependencies:
@@ -6378,6 +6353,8 @@ snapshots:
       youch-core: 0.3.3
 
   yugajs@0.4.0: {}
+
+  yugajs@0.5.0: {}
 
   zod@4.6.7: {}
 

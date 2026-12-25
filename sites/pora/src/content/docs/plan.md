@@ -1,6 +1,7 @@
 ---
 title: Plan
 description: What pora will be, how it is layered, the order it will be built in, and what it won't do.
+next: false
 ---
 
 :::note

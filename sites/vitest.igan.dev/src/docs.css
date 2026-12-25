@@ -1,0 +1,6 @@
+/* NOTE: The profiles table's long code wraps, so the table that spans the column is never wider than it. */
+@media (min-width: 40rem) {
+  :root:has(link[rel="canonical"][href*="/docs/profiles/"]) .sl-markdown-content table code {
+    overflow-wrap: anywhere;
+  }
+}

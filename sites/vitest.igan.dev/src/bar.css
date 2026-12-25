@@ -1,0 +1,9 @@
+/* NOTE: "vitest-report" is a long name for the theme's bar on a phone (see Bar.astro). The classes are
+   doubled to win over its scoped rules. */
+@media (max-width: 30rem) {
+  .igan-bar.igan-bar .brand { font-size: 1.0625rem; }
+}
+
+@media (max-width: 22rem) {
+  .igan-bar.igan-bar .brand { font-size: 1rem; gap: 0.5rem; }
+}

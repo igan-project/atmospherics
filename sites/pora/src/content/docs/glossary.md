@@ -16,6 +16,11 @@ When an entry happens. A yuga recurrence rule and a single date are built in, an
 ### Series
 An entry that repeats.
 
+<figure class="series">
+<div role="img" aria-label="A weekly series on Wednesdays, 6 to 27 January. The 20th is cancelled, the 27th is moved to Thursday the 28th."><span>6</span><span>13</span><span class="cancelled">20</span><span class="moved">28</span></div>
+<figcaption>One series, four occurrences. The 20th is cancelled, and the last is an exception, moved to the 28th.</figcaption>
+</figure>
+
 ### Occurrence
 One time that an entry happens. A weekly meeting is one entry with many occurrences. Its id is made from the entry and its **original** local time, so it stays the same when the occurrence is moved.
 
@@ -53,7 +58,7 @@ Return an exception to its series. Offered when the edit covers everything that 
 Apply an edit to an exception and keep its other differences. Offered when more than the edited fields differ: a moved meeting takes the series' new title and stays where it was moved.
 
 ### Cancel
-Take one occurrence off the schedule. The series remembers it, so later edits don't bring it back.
+Take one occurrence off the schedule. The series remembers it, so later edits don't bring it back. An edit that moves the series moves the cancelled date with it.
 
 ### Restore
 Undo a cancel, or return a moved occurrence to its original time.

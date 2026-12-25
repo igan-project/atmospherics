@@ -1,0 +1,144 @@
+@import "./splash.css";
+
+.yh code, .yh pre, .yh output { font-family: var(--code); }
+.yh code { font-size: 0.9375em; }
+.yh pre { box-sizing: border-box; background: var(--well); padding: 1.1rem 1.25rem; overflow-x: auto; font-size: 0.9375rem; line-height: 1.65; tab-size: 2; }
+.yh pre code { font-size: 1em; }
+.yh .keyword, .yh .operator { color: var(--magenta-text); }
+.yh .string { color: var(--blue); }
+.yh .comment { color: var(--ink-3); }
+.yh ul { padding: 0; list-style: none; }
+.yh li { margin: 0; }
+
+/* The hero. Everything in the picture hangs off two lengths: --h, the strip's height, and --k, how far the cut leans over that height. */
+.yh .hero { --h: max(11rem, min(28.5vw, 27rem, 100svh - 31.5rem)); --k: calc(var(--h) * 0.1477); --cl: 39.6%; --cr: 60.4%; padding-block: 1rem var(--s7); }
+.yh .night { position: relative; height: var(--h); max-width: var(--page); margin-inline: auto; }
+.yh .night > * { position: absolute; }
+.yh .night svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.yh .st { top: 0; height: 100%; background: var(--strip); }
+.yh .st.l { left: -100vw; right: calc(100% - var(--cl)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--k)) 100%, 0 100%); }
+.yh .st.r { left: var(--cr); right: -100vw; clip-path: polygon(var(--k) 0, 100% 0, 100% 100%, 0 100%); }
+.yh .night .n01, .yh .night .n03 { top: 5%; height: 90%; }
+.yh .night .n01 { left: var(--gutter); width: calc(var(--cl) - var(--gutter) - var(--k) - var(--h) * 0.06); }
+.yh .night .n03 { z-index: 1; right: var(--gutter); width: calc(100% - var(--cr) - var(--gutter) - var(--k) * 0.75); }
+/* Two halves in one place (../home/cut.js moves them): the lower, then the upper with the screw.
+   The cut runs at 98.4deg. Turned 78.2deg, the lower blade's edge lies on it, and the pivot is on the line. */
+.yh .snip { left: calc(var(--cl) - var(--k) * 0.47); top: 47%; width: 0; height: 0; }
+.yh .snip img { position: absolute; margin: 0; max-width: none; width: calc(var(--h) * 1.02); height: auto; left: calc(var(--h) * -0.5094); top: calc(var(--h) * -0.3165); transform-origin: 49.94% 46.12%; rotate: 78.2deg; pointer-events: none; }
+/* What the mouse can touch: the scissors' halves move, so a box of their size stands still. */
+.yh .snip::after { content: ""; position: absolute; width: calc(var(--h) * 0.42); height: var(--h); left: calc(var(--h) * -0.17); top: calc(var(--h) * -0.47); }
+/* The hour hangs from the corner of the strip it was cut from. */
+.yh .out { --w: calc(var(--h) * 0.66); width: var(--w); height: calc(var(--h) * 0.84); left: calc(var(--cr) - var(--w) + var(--h) * 0.02); top: 96%; transform-origin: 100% 0; rotate: -7deg; background: var(--strip); clip-path: polygon(18.8% 0, 100% 0, 81.2% 100%, 0 100%); }
+.yh .out svg { transform: scale(0.94); }
+.yh .under { position: relative; display: grid; grid-template-columns: minmax(min-content, 5fr) minmax(0, 3.1fr) minmax(0, 5fr); column-gap: var(--s5); margin-top: var(--s5); }
+.yh .under h1 { font-size: min(clamp(2rem, min(4.6vw - 0.2rem, 7.4svh), 4rem), max(1.125rem, 6vw)); }
+.yh .copy { min-width: 0; }
+.yh .under h1 { overflow-wrap: break-word; }
+.yh .copy .lead { margin-top: var(--s4); max-width: 33rem; font-size: clamp(1.0625rem, 0.55rem + 1vw, var(--t-lead)); }
+.yh .go { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+
+/* The demo. */
+.yh .proof { grid-column: 3; min-width: 0; }
+.yh .proof pre { background: var(--sheet); margin-block: var(--s3); padding: 0.7rem 1rem; font-size: 0.8125rem; line-height: 1.55; }
+.yh #at { width: 5ch; box-sizing: content-box; margin: 0; padding: 0 1px; border: 0; border-bottom: 2px solid var(--magenta); border-radius: 0; background: none; color: inherit; font: inherit; }
+.yh #at:hover { background: var(--paper); }
+.yh .proof:not([data-live]) #at:hover { background: none; }
+.yh #at[aria-invalid="true"] { border-bottom-style: dashed; }
+.yh fieldset { display: flex; min-width: 0; padding: 0; border: 2px solid var(--ink); }
+.yh fieldset label { flex: 1; position: relative; margin: 0; text-align: center; cursor: pointer; }
+.yh fieldset label + label { border-left: 2px solid var(--ink); }
+.yh fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.yh fieldset span { display: grid; place-items: center; min-height: 2.5rem; height: 100%; padding: 0 0.4rem; font-weight: 600; font-size: var(--t-ui); line-height: 1.15; }
+.yh fieldset label:hover span { background: var(--sheet); }
+.yh fieldset input:checked + span { background: var(--ink); color: var(--sheet); }
+.yh fieldset input:focus-visible + span { position: relative; z-index: 1; outline: 3px solid var(--focus); outline-offset: 2px; }
+.yh .ans { display: grid; margin-top: var(--s4); }
+.yh .ans > div { grid-area: 1 / 1; visibility: hidden; min-width: 0; margin: 0; }
+.yh .proof:has([value="h"]:checked) .a-h, .yh .proof:has([value="d"]:checked) .a-d, .yh .proof:has([value="x"]:checked) .a-x { visibility: visible; }
+.yh .ans code { display: block; overflow-x: auto; white-space: nowrap; font-size: 0.875rem; color: var(--ink-2); }
+.yh .ans output { display: block; min-height: 1.6em; margin: 0.2rem 0 0.3rem; font-size: clamp(1rem, 1.55vw, 1.4rem); overflow-wrap: anywhere; }
+/* Every sentence shares one cell, so a shorter one keeps the room of the longest. */
+.yh .ans p { display: grid; }
+.yh .ans p > span { grid-area: 1 / 1; }
+.yh .ans .room { visibility: hidden; }
+
+/* Below the poster. */
+.yh section.wrap { padding-block: var(--s8); }
+.yh section.wrap + section.wrap { padding-top: var(--s5); }
+.yh .same { margin: var(--s3) 0 var(--s6); color: var(--ink-2); }
+.yh .cases article { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s5); margin: 0; padding-block: var(--s5); border-top: 2px solid var(--ink); }
+.yh .cases article > * { min-width: 0; margin-top: 0; }
+.yh h3 { font: 650 var(--t-h3)/1.3 var(--text); }
+.yh .cases h3 + p { margin-top: var(--s2); max-width: 24rem; color: var(--ink-2); }
+.yh .tongues { background: var(--plate-blue); color: #f7f6f3; padding-block: var(--s8); }
+.yh .tongues .wrap { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s5); }
+.yh .tongues .wrap > * { min-width: 0; margin-top: 0; }
+.yh .tongues h2 { font: var(--t-h2)/1.1 var(--loud); margin-bottom: var(--s3); }
+.yh .tongues p { max-width: 22rem; }
+.yh .tongues .call { margin-top: var(--s5); }
+.yh .langs { display: grid; }
+.yh .langs li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0; }
+.yh .langs span { min-width: 0; overflow-wrap: anywhere; font: clamp(1.45rem, 4.35vw, 4.1rem)/1.16 var(--loud); letter-spacing: -0.025em; }
+.yh .langs code { font-size: 1rem; }
+.yh .langs :is([lang="el"], [lang="uk"], [lang="hi"]) span { font-family: "Arial Black", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", "Noto Sans", sans-serif; font-weight: 900; font-size: clamp(1.4rem, 4.1vw, 3.85rem); line-height: 1.23; }
+.yh .tongues ::selection { background: #f7f6f3; color: var(--plate-blue); }
+.yh .from, .yh .fast { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6); align-items: start; }
+.yh :is(.from, .fast) > * { min-width: 0; margin-top: 0; }
+.yh :is(.from, .fast) p { margin-top: var(--s4); max-width: 34rem; }
+.yh .fast div p:first-child { margin-top: 0; }
+.yh .diff code { display: block; min-width: max-content; }
+.yh .diff span:not(.vh) { display: block; position: relative; padding: 0.05rem 0.6rem 0.05rem 1.6rem; }
+.yh .diff span:not(.vh)::before { position: absolute; left: 0.4rem; }
+.yh .diff .del { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.yh .diff .del::before { content: "−"; }
+.yh .diff .ins { background: var(--sheet); }
+.yh .diff .ins::before { content: "+"; }
+.yh .know dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s5) var(--s7); margin-top: var(--s5); }
+.yh .know dl > div { margin: 0; }
+.yh .know dt { font: 650 var(--t-h3)/1.3 var(--text); }
+.yh .know dd { margin-top: 0.25rem; max-width: 34rem; padding: 0; color: var(--ink-2); }
+
+@media (max-width: 64rem) {
+  .yh .under { column-gap: var(--s4); }
+  .yh .copy .lead { line-height: 1.4; }
+  .yh .proof pre { font-size: 0.75rem; padding: 0.6rem 0.75rem; }
+  .yh .proof > p { line-height: 1.45; font-size: 1rem; }
+  .yh .ans p { font-size: 1rem; line-height: 1.4; }
+}
+
+/* A small tablet: the code sample's column is narrower than its longest lines, so they wrap. The column
+   can't grow: the 02 stands beside it. */
+@media (min-width: 48rem) and (max-width: 55.99rem) {
+  .yh .proof pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 47.99rem) {
+  .yh .hero { --h: 43vw; --cl: 38%; --cr: 62%; padding-top: 0.75rem; }
+  .yh .out { top: 88%; }
+  .yh .under { grid-template-columns: minmax(0, 1fr); margin-top: 37vw; row-gap: var(--s6); }
+  .yh .under h1 { font-size: min(clamp(2rem, 1.2rem + 3.2vw, 4rem), max(1.125rem, 12vw)); }
+  .yh .proof { grid-column: 1; }
+  .yh pre, .yh .proof pre { font-size: 0.8125rem; }
+  .yh pre { padding: 0.9rem 1rem; }
+  .yh .go .igan-install { flex: 1 1 100%; }
+  .yh .go .igan-install .box { width: auto; }
+  .yh .go .btn { flex: 1; }
+}
+
+/* NOTE: The sections stack a pixel later than the hero, so a 768 tablet has them in one column. */
+@media (max-width: 48rem) {
+  .yh section.wrap { padding-block: var(--s7); }
+  .yh :is(.cases article, .tongues .wrap, .from, .fast, .know dl) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (forced-colors: active) {
+  .yh .night { forced-color-adjust: none; background: #e4e2dc; }
+  /* The theme paints cut letters CanvasText, which is white in a dark scheme: on this paper they stay magenta. */
+  .yh .night .cut:not(.blue) { fill: var(--magenta); }
+}
+
+@media print {
+  .yh .night { display: none; }
+  .yh .tongues { background: none; color: #000; }
+  .yh #at { border-bottom: 0; }
+}

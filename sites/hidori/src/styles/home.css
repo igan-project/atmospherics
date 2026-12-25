@@ -1,0 +1,179 @@
+/* hidori's home page. The cards and sentences are drawn by src/demo/, so none of this is scoped. */
+.home a:hover { color: var(--yellow-text); }
+.home .igan-bar a:hover { color: var(--ink); }
+.home ::selection { background: var(--plate-yellow); color: var(--on-yellow); }
+.home .top .btn:hover { background: var(--strip); border-color: var(--ink); color: var(--ink); }
+.home .top .btn.line:hover { background: var(--ink); color: var(--strip); }
+
+/* The hero: a day as a table, a hand that sews it together beside it, with what is left over. Yellow in light and dark. */
+.defs { position: absolute; width: 0; height: 0; }
+.site { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5.4fr); grid-template-areas: "h h" "left man" "left after"; grid-template-rows: auto auto 1fr; column-gap: var(--s6); padding-block: 2rem var(--s5); }
+.site h1 { grid-area: h; font-size: min(max(4.15vw, 1.99rem), 3.75rem); }
+.site .lead { grid-area: lead; max-width: 42rem; margin-top: var(--s3); font-size: clamp(1.0625rem, .55rem + 1vw, 1.25rem); }
+.left { grid-area: left; }
+.day { grid-area: day; margin-top: var(--s5); }
+.after { grid-area: after; padding-top: var(--s4); }
+.man { grid-area: man; align-self: start; margin-top: var(--s4); border-bottom: 2px solid var(--ink); }
+
+/* The hand that sews the day together: src/demo/hidori-sew.js draws the thread and the stitches. */
+.man { --hh: min(33rem, 40vw); position: relative; display: grid; grid-template-columns: 100%; align-items: end; justify-items: end; min-height: 38rem; }
+.man > * { display: block; max-width: none; }
+.man .hand { position: relative; z-index: 4; width: auto; height: var(--hh); margin: 0 -6.5% -2px 0; pointer-events: none; transform-origin: 34.80% 65.27%; }
+.man .card { position: absolute; z-index: 1; bottom: .6rem; left: 0; width: 9.6rem; }
+.man .card svg { display: block; width: 100%; }
+.man .card[hidden] { display: none; }
+.man .card.two { bottom: .3rem; left: 9.7rem; width: 8.4rem; rotate: 3deg; }
+.man .card:not(.two) { rotate: -5deg; }
+.thr { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.thr path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thr .o { stroke: #141214; stroke-width: 12.5; }
+.thr .c { stroke: #de0055; stroke-width: 8.5; }
+
+/* NOTE: With enlarged text the four hours keep the width their words need (in rem, so never at the usual
+   size) and the table scrolls in its own box, not the page. */
+.day { overflow-x: auto; }
+.day table { width: 100%; min-width: 28rem; margin-inline: -4px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.day caption { padding: 0 4px .3rem; text-align: left; font: 1rem/1.3 var(--loud); }
+.day thead td { width: 5.6rem; }
+.day thead th { padding: 0 0 .1rem .1rem; text-align: left; font: 600 var(--t-ui)/1.2 var(--text); }
+.day tbody th { padding-top: .3rem; border-top: 2px solid var(--ink); text-align: left; vertical-align: top; font-weight: 400; font-size: var(--t-ui); line-height: 1.3; }
+.day tbody th b { display: block; font: 1.125rem/1.2 var(--loud); }
+/* NOTE: Pressing a box never moves the page: what a card or the result says on other days is laid in
+   the same grid cell, unseen. */
+.z { visibility: hidden; }
+.st, .say { display: grid; }
+.st > *, .say > * { grid-area: 1 / 1; min-width: 0; }
+.st { min-height: 5.35rem; align-items: start; overflow-wrap: anywhere; }
+.day tbody td { padding: .5rem .6rem .45rem; background: var(--ink); color: var(--strip); vertical-align: top; font-weight: 600; font-size: var(--t-ui); line-height: 1.2; }
+.day tbody td svg { width: auto; max-width: 100%; height: 2.65rem; margin-bottom: .35rem; fill: var(--plate-yellow); }
+.day tbody td :is(span, small) { display: block; font-size: inherit; }
+.day tbody td small { font-weight: 400; }
+.day tbody td i { font-style: normal; }
+.day td:is(.free, .shut) span { width: fit-content; }
+.day td.moved { background: var(--strip); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.day td.moved svg { fill: var(--ink); }
+.day td.free { background: none; color: var(--ink); outline: 2px dashed var(--ink); outline-offset: -2px; }
+.day td.shut { background: repeating-linear-gradient(115deg, var(--ink) 0 2px, transparent 2px 10px); color: var(--ink); }
+.day .st .w { margin-left: -.35rem; padding: .1rem .35rem; }
+.day td.shut .w { background: var(--plate-yellow); }
+/* NOTE: The stitches go in at the sides of the events. */
+.day tbody td { position: relative; padding-left: min(1.5rem, 24px); }
+.day tbody td:where(.free, .shut) { padding-left: .6rem; }
+
+.say { margin-top: var(--s4); }
+.say :is(h2, .line) { margin: 0; font: min(1.625rem, 11vw)/1.15 var(--loud); letter-spacing: -.02em; text-wrap: balance; }
+.say p:not(.line) { margin-top: .3rem; line-height: 1.45; }
+
+.change { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; margin-top: var(--s3); }
+.change b { margin-right: .5rem; font-weight: 650; }
+.change label { position: relative; cursor: pointer; }
+.change input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.change span { display: flex; align-items: center; min-height: 2.75rem; padding: .3rem .9rem .3rem .7rem; border: 2px solid var(--ink); font-weight: 600; line-height: 1.15; }
+.change span::before { content: ""; flex: none; width: 1rem; height: 1rem; margin-right: .6rem; border: 2px solid currentColor; }
+.change label:hover span { background: var(--strip); }
+.change input:checked + span { background: var(--ink); color: var(--strip); }
+.change input:checked + span::before { border-color: var(--plate-yellow); background: var(--plate-yellow); clip-path: polygon(0 45%, 22% 30%, 40% 58%, 80% 4%, 100% 20%, 44% 100%); }
+.change input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rules { margin-top: var(--s3); font-size: var(--t-ui); }
+.after p { max-width: 36rem; font-size: var(--t-ui); line-height: 1.45; }
+.after .go { display: flex; flex-wrap: wrap; gap: var(--s3); max-width: none; margin-top: var(--s4); }
+
+/* The footer's cut name is ink on light paper and yellow on dark, as --voice-line is. */
+.home .igan-foot .cut.ink { fill: var(--voice-line); }
+
+/* Below the poster. */
+.part { padding-block: var(--s8) 0; overflow-wrap: anywhere; }
+.three, .order { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6); }
+.three > div p { max-width: 28rem; margin-top: var(--s4); }
+.three dl { border-top: 2px solid var(--ink); }
+.three dl > div { display: grid; grid-template-columns: minmax(0, min(11rem, 45%)) minmax(0, 1fr); gap: var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--rule); }
+.home :is(dt, h3) { font: 650 var(--t-h3)/1.3 var(--text); }
+.home :is(dd, .order li p) { max-width: 32rem; color: var(--ink-2); }
+.home .three dd { margin: 0; }
+.nope { margin-top: var(--s8); padding-block: var(--s7); background: #141214; color: var(--plate-yellow); }
+:root[data-theme="dark"] .nope { background: var(--plate-yellow); color: var(--on-yellow); }
+/* NOTE: The window caps here and on the h1 only bite with enlarged text, where a word would not fit. */
+.nope .loud2 { max-width: 14ch; font-size: min(var(--t-loud-2), 14vw); }
+.nope .lead { max-width: 34rem; margin-top: var(--s4); }
+.order > div p { max-width: 30rem; margin-top: var(--s4); }
+.order ol { padding: 0; list-style: none; counter-reset: n; }
+.order li { display: grid; grid-template-columns: minmax(0, 3.5rem) minmax(0, 1fr); padding-block: var(--s3); border-top: 1px solid var(--rule); counter-increment: n; }
+.order li:first-child { border-top: 2px solid var(--ink); }
+.order li::before { content: counter(n); grid-row: 1 / 3; font: 1.6rem/1.2 var(--loud); }
+.order li p { max-width: 36rem; margin-top: .1rem; }
+/* NOTE: With enlarged text on a phone the number stands above, so the words keep the column. */
+.order ol { container-type: inline-size; }
+@container (max-width: 15rem) {
+  .order li { display: block; }
+  .order li::before { display: block; }
+}
+.wont { padding-bottom: var(--s9); }
+.wont ul { display: grid; gap: .4rem; margin-top: var(--s5); padding: 0; list-style: none; font-size: var(--t-lead); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* NOTE: The docs opt in to a crossfade between pages; without this, arriving from them logs an error. */
+  @view-transition { navigation: auto; }
+}
+
+@media (max-width: 63.99rem) {
+  .site { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "h h" "lead man" "day day" "after after"; grid-template-rows: none; }
+  .left { display: contents; }
+  .site .lead { grid-area: lead; align-self: center; }
+  .man { min-height: 0; margin: 0; }
+  .man .hand { width: min(100%, 19rem); height: auto; margin: 0; }
+  .man .card { left: 0; width: 5rem; }
+  .man .card.two { bottom: .3rem; left: 5.3rem; width: 4.3rem; }
+  .day { margin-top: 0; padding-top: var(--s3); }
+  .after { margin-top: var(--s4); border-top: 2px solid var(--ink); }
+}
+
+@media (max-width: 47.99rem) {
+  .site { display: flex; flex-direction: column; padding-block: var(--s5) var(--s6); }
+  .site h1 { font-size: clamp(min(1.75rem, 12vw), 9vw, 3rem); }
+  .man { order: 1; margin: var(--s4) 0 0; border: 0; }
+  .man .hand { width: 15rem; margin: 0 5.2rem 0 0; }
+  .man .card:not(.two) { right: 0; bottom: 10.6rem; left: auto; }
+  .man .card.two { right: .2rem; bottom: 5.2rem; left: auto; width: 5rem; }
+  .thr .o { stroke-width: 8.5; }
+  .thr .c { stroke-width: 5.5; }
+  .day { order: 2; padding-top: 0; border: 0; }
+  .site .lead { order: 3; margin: var(--s4) 0 var(--s5); }
+  .after { order: 4; margin: 0; }
+  .day caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .day :is(table, tbody, thead) { display: block; min-width: 0; margin: 0; }
+  .day tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; min-width: calc(18rem - 8px); }
+  .day thead td { display: none; }
+  .day thead th { padding: .1rem 0 .1rem .2rem; }
+  .day tbody th { grid-column: 1 / -1; display: flex; align-items: baseline; gap: .5rem; margin-top: .35rem; padding: .25rem 0 0; }
+  .day thead { position: relative; padding-top: .35rem; border-top: 2px solid var(--ink); background: var(--plate-yellow); }
+  .day tbody tr:first-child th { margin: 0; padding-top: 0; border: 0; }
+  .day tbody td { padding: .4rem .1rem .4rem min(.7rem, 11.2px); font-size: var(--t-small); }
+  .day tbody td:where(.free, .shut) { padding-left: .35rem; }
+  .st { min-height: 4.8rem; }
+  .day tbody td svg { height: 2.3rem; }
+  .day tbody td i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .change { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .part { padding-top: var(--s7); }
+  .three, .order { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .three dl > div { grid-template-columns: 1fr; gap: .2rem; }
+}
+
+@media (max-width: 24rem) {
+  .day tbody td { padding-inline: .25rem 0; }
+  .day tbody td span { letter-spacing: -.02em; }
+}
+
+@media (forced-colors: active) {
+  .day tbody td, .change span { border: 1px solid CanvasText; }
+  .day :is(td, td.moved) svg { fill: CanvasText; }
+  .home .igan-foot .cut.ink { fill: CanvasText; }
+  /* NOTE: A chosen box is on Highlight (the theme's base.css): its tick takes the text's colour. */
+  .change input:checked + span::before { border-color: HighlightText; background: HighlightText; }
+}
+
+@media print {
+  .home .poster.top { background: none; }
+  .home .change, .thr { display: none; }
+  .day tbody td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nope, :root[data-theme="dark"] .nope { background: none; color: #000; }
+}

@@ -5,9 +5,8 @@ import Links from "@igan/theme/components/starlight/Links.astro";
 
 const path = Astro.url.pathname;
 const links = [
-  { label: "GLOSSARY", href: "/glossary/", current: path.startsWith("/glossary/") },
-  { label: "PLAN", href: "/plan/", current: path.startsWith("/plan/") },
-  { label: "PORA", href: "https://pora.igan.dev", wide: true },
+  { label: "Docs", href: "/plan/", current: path.startsWith("/glossary/") || path.startsWith("/plan/") },
+  { label: "GitHub", href: "https://github.com/igan-project/hidori", icon: "github" as const },
 ];
 ---
 

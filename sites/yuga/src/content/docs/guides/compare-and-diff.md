@@ -3,6 +3,15 @@ title: Compare and diff
 description: Order instances, compare them by a unit, and measure the time between them.
 ---
 
+Comparing by a unit is the [`bounds`](/reference/addons/bounds/) addon, and `diff` is the [`diff`](/reference/addons/diff/) addon. The `exact` option of `diff` is in [`preciseDiff`](/reference/addons/precise-diff/), added to the factory below. Core has neither: compare with `valueOf()`.
+
+```ts
+import { yuga as base } from "yugajs";
+import { bounds, diff, preciseDiff } from "yugajs/addons";
+
+const yuga = base.with(bounds, diff, preciseDiff);
+```
+
 ## Compare
 
 ```ts
@@ -21,7 +30,7 @@ The second argument compares by a unit: two instances are the same month when th
 yuga("2024-05-13").isSame("2024-05-12", "week"); // true in en, the week starts on Sunday
 ```
 
-`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of core in yuga. `isBetween` and `isToday` are extensions: see [Extensions and plugins](/start/extensions/).
+`isSameOrBefore` and `isSameOrAfter` are plugins in Day.js and part of `bounds` in yuga. `isBetween` and `isToday` are addons of their own: see [Addons](/start/addons/).
 
 ## Diff
 
@@ -34,7 +43,7 @@ yuga("2024-05-15").diff("2024-01-31", "month"); // 3
 yuga("2024-05-15").diff("2024-01-31", "month", true); // 3.48…, the same fraction as Day.js
 ```
 
-Months and years are counted on the calendar, the same as Day.js and Moment.js. With `{ exact: true }` they are Temporal's calendar arithmetic instead:
+Months and years are counted on the calendar, the same as Day.js and Moment.js. With `{ exact: true }` they are Temporal's calendar arithmetic instead. It needs the [`preciseDiff`](/reference/addons/precise-diff/) addon, which installs `diff`. Without it `exact` is ignored:
 
 ```ts
 yuga("2024-05-15").diff("2024-01-31", "month", { exact: true });

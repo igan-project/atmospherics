@@ -6,15 +6,13 @@ import Links from "@igan/theme/components/starlight/Links.astro";
 import { current, split } from "../versions";
 
 const path = Astro.url.pathname;
-// NOTE: On an older version's pages, DOCS and API stay in that version.
+// NOTE: On an older version's pages, Docs and API stay in that version.
 const { version, page } = split(path.replace(/^\/|\/$/g, ""));
 const base = version === current ? "" : `/${version}`;
-const api = `${page}/`.startsWith("reference/");
 const links = [
-  { label: "DOCS", href: `${base}/start/install/`, current: path !== "/" && !api },
-  { label: "API", href: `${base}/reference/`, current: api },
-  { label: "METRICS", href: "https://vitest.igan.dev/yuga/", wide: true },
-  { label: "GITHUB", href: "https://github.com/igan-project/yuga" },
+  { label: "Docs", href: `${base}/start/install/`, current: path !== "/" && path !== "/playground/" && !path.startsWith("/404") },
+  { label: "Reports", href: "https://vitest.igan.dev/yuga/", icon: "reports" as const },
+  { label: "GitHub", href: "https://github.com/igan-project/yuga", icon: "github" as const },
 ];
 ---
 

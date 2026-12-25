@@ -1,0 +1,30 @@
+---
+/*
+ * Cut letters as one SVG, drawn at build. Decoration: it's hidden from screen readers unless it has a
+ * `label`, so say the words in a real heading beside it.
+ */
+import { cut, type Quad } from "../cut";
+
+interface Props {
+  /** A glyph (`Y`, `2`, `×`, see cut.ts) and the four corners it fills, in the viewBox's units. */
+  letters: { glyph: string; quad: Quad; ink?: "voice" | "magenta" | "blue" | "green" | "yellow" | "ink" }[];
+  viewBox: string;
+  /** `none` stretches the letters to the box. */
+  preserveAspectRatio?: string;
+  class?: string;
+  label?: string;
+}
+
+const { letters, viewBox, preserveAspectRatio, class: className, label } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox={viewBox}
+  preserveAspectRatio={preserveAspectRatio}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  {letters.map(({ glyph, quad, ink = "voice" }) => <path class={`cut ${ink}`} fill-rule="evenodd" d={cut(glyph, quad)} />)}
+</svg>

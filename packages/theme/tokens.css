@@ -1,0 +1,99 @@
+/*
+ * igan design tokens, light and dark. Self-hosted fonts, all SIL OFL 1.1 (their licences are in
+ * fonts/licences):
+ *   Special Gothic, Special Gothic Expanded One   github.com/AlistairMcCready/Special-Gothic
+ *   Commit Mono                                   github.com/eigilnikolajsen/commit-mono
+ * Subset to Latin (see SYSTEM.md): 21 + 16 + 7 kB.
+ */
+@font-face { font-family: "Special Gothic"; src: url("fonts/special-gothic.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Special Gothic Expanded One"; src: url("fonts/special-gothic-expanded-one.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url("fonts/commit-mono.woff2") format("woff2"); font-display: swap; }
+/* Fallbacks with the web fonts' own widths and heights, so the swap moves nothing. */
+@font-face { font-family: "Text fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 94.5%; ascent-override: 106.3%; descent-override: 31.2%; line-gap-override: 0%; }
+@font-face { font-family: "Loud fallback"; src: local("Arial Black"), local("Arial Bold"); size-adjust: 105.6%; ascent-override: 95.1%; descent-override: 27.9%; line-gap-override: 0%; }
+@font-face { font-family: "Code fallback"; src: local("Menlo"), local("DejaVu Sans Mono"), local("Consolas"); size-adjust: 99.7%; ascent-override: 90.3%; descent-override: 20.1%; line-gap-override: 0%; }
+
+/* Light: paper. `.paper` keeps a poster on paper when the page around it is dark. */
+:root, .paper {
+  color-scheme: light;
+
+  /* Stock: what things are printed on. */
+  --paper: #e4e2dc;        /* newsprint: posters, bars, footers */
+  --sheet: #f7f6f3;        /* reading ground: text, tables, docs */
+  --well: #ecebe6;         /* code blocks, inputs, hovered rows */
+
+  /* Plates: what things are printed with. */
+  --ink: #141214;          /* 17.3:1 on sheet, 14.4 on paper */
+  --ink-2: #4a474a;        /* 8.5, 7.1: secondary text */
+  --ink-3: #5f5b5e;        /* 6.2, 5.2: comments, captions */
+  --magenta: #de0055;      /* 4.6, 3.8: shapes and type over 24px only */
+  --magenta-text: #b00046; /* 6.6, 5.5: links, small text */
+  --blue: #2233d0;         /* 7.9, 6.6: second plate, focus */
+  --green: #007a48;        /* 5.0, 4.2: third plate, vitest-report */
+  --yellow-text: #7a5600;  /* 6.2, 5.1: hidori's small text and hovers. Yellow itself is only a ground on light */
+  --pass: #0b6b45;         /* 6.1, 5.1 */
+  --fail: #a63c00;         /* 6.0, 5.0 */
+  --rule: #cfccc4;         /* hairlines inside tables and docs */
+  --rule-strong: #141214;
+  --strip: #fbfaf7;        /* a cut strip of white paper: hero, docs titles */
+  --on-strip: #141214;
+  --wm-shade: .75;         /* the shade in igan's wordmark, of the original: black letters. White ones below. banners/wordmark.mjs reads both */
+  --focus: var(--blue);
+}
+
+:root {
+  /* Plates: solid bands and pictures. The same in light and dark. */
+  --plate-magenta: #de0055; --plate-blue: #2233d0; --plate-green: #007a48; --plate-yellow: #ffc400;
+  --on-plate: #ffffff;     /* 5.0 on magenta, 8.6 on blue, 5.4 on green */
+  --on-yellow: #141214;    /* 11.7 on yellow. White on yellow is 1.6: never */
+
+  --loud: "Special Gothic Expanded One", "Loud fallback", sans-serif;
+  --text: "Special Gothic", "Text fallback", system-ui, sans-serif;
+  --code: "Commit Mono", "Code fallback", ui-monospace, monospace;
+
+  /* Type: 17px base. Reading sizes are fixed, the loud ones scale with the screen. */
+  --t-small: 0.875rem;     /* 14 */
+  --t-ui: 0.9375rem;       /* 15 */
+  --t-body: 1.0625rem;     /* 17 */
+  --t-lead: 1.3125rem;     /* 21 */
+  --t-h3: 1.25rem;         /* 20 */
+  --t-h2: 1.75rem;         /* 28 */
+  --t-h1: 2.5rem;          /* 40 */
+  --t-loud-1: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+  --t-loud-2: clamp(2.5rem, 0.9rem + 6.6vw, 7.5rem);
+
+  /* Space: 4px steps. */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem;
+  --s6: 2rem; --s7: 3rem; --s8: 4.5rem; --s9: 7rem;
+
+  --gutter: clamp(1.25rem, 2.6vw, 2.5rem);
+  --page: 90rem;           /* 1440 */
+  --measure: 44rem;        /* reading column, about 75 characters */
+  --bar: 3.5rem;
+  --control: 2.5rem;       /* 40px: every button, input, picker */
+
+  --quick: 110ms;
+  --drop: 620ms;
+  --snap: cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+/* Dark follows the system until the switch sets data-theme. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --paper: #1e1b1e; --sheet: #141214; --well: #1e1b1e;
+  --ink: #eceae5; --ink-2: #b9b5b3; --ink-3: #969190;
+  --magenta: #ff3d7f; --magenta-text: #ff6a9b; --blue: #93a0ff;
+  --green: #54d49a; --yellow-text: #ffc400; --pass: #54d49a; --fail: #ff9a66; --rule: #343034; --rule-strong: #eceae5;
+  --strip: #eceae5; --on-strip: #141214; --wm-shade: .35;
+} }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1e1b1e; --sheet: #141214; --well: #1e1b1e;
+  --ink: #eceae5; --ink-2: #b9b5b3; --ink-3: #969190;
+  --magenta: #ff3d7f; --magenta-text: #ff6a9b; --blue: #93a0ff;
+  --green: #54d49a; --yellow-text: #ffc400; --pass: #54d49a; --fail: #ff9a66; --rule: #343034; --rule-strong: #eceae5;
+  --strip: #eceae5; --on-strip: #141214; --wm-shade: .35;
+}
+
+/* The voice until a site's voices/*.css sets its own. */
+:where(:root, .paper) { --voice: var(--magenta); --on-voice: #fff; --voice-text: var(--magenta-text); --voice-line: var(--magenta); }

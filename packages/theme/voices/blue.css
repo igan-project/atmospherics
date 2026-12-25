@@ -1,0 +1,7 @@
+/* A site's voice: pora's blue (see voices/magenta.css for what each token is). */
+:root, .paper { --voice: var(--blue); --on-voice: #f7f6f3; --voice-text: var(--blue); --voice-line: var(--voice); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --on-voice: #141214; } }
+:root[data-theme="dark"] { --on-voice: #141214; }
+
+/* The tool in a docs title block (starlight.css). */
+:root { --tool: url("../img/clock.png"); --tool-width: 15.5rem; --tool-ratio: 425/562; --tool-right: 3rem; --tool-top: 1rem; --tool-rotate: 6deg; }

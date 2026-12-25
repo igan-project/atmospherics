@@ -1,26 +1,25 @@
 ---
-// NOTE: Starlight's page title and, on an older version's pages, a notice that says so.
-import Default from "@astrojs/starlight/components/PageTitle.astro";
+// NOTE: The theme's title block and, on an older version's pages, a notice that says so.
+import Default from "@igan/theme/components/starlight/PageTitle.astro";
 import { current, sameOrStart, split } from "../versions";
 
 const { id } = Astro.locals.starlightRoute;
 const { version } = split(id);
 const latest = version === current ? null : await sameOrStart(id, current);
+// NOTE: The front page and the 404 draw their own title.
+const own = ["/", "/404/", "/404"].includes(Astro.url.pathname);
 ---
 
-<Default><slot /></Default>
 {
-  latest && (
-    <p class="old-version">
-      These are the docs for yuga {version}. <a href={latest}>Read the docs for the latest version, {current}</a>.
-    </p>
+  !own && (
+    <Default>
+  {
+    latest && (
+      <p class="old-version">
+        These are the docs for yuga {version}. <a href={latest}>Read the docs for the latest version, {current}</a>.
+      </p>
+    )
+  }
+</Default>
   )
 }
-
-<style>
-  .old-version {
-    border: 1px solid var(--igan-magenta);
-    font-size: var(--sl-text-sm);
-    padding: 0.75em 1em;
-  }
-</style>

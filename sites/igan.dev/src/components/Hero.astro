@@ -1,0 +1,200 @@
+---
+/*
+ * igan.dev's poster: the big cut IGAN with a hand between the A and the N, sewing
+ * the letters, the headline,
+ * and every project.
+ */
+import CutLetters from "@igan/theme/components/CutLetters.astro";
+import Poster from "@igan/theme/components/Poster.astro";
+import hand from "@igan/theme/img/hand-edge.webp";
+import { hero } from "../data/letters";
+import { projects } from "../data/projects";
+---
+
+<Poster as="section">
+  <div class="name" aria-hidden="true">
+    <CutLetters class="letters" viewBox="0 0 1440 560" preserveAspectRatio="none" letters={hero} />
+    {/* NOTE: The hand and what it has sewn, on the letters' own box. Still: nothing here moves. */}
+    <svg class="sew " viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M206 112L258 78M203.8 217L255.8 183M201.6 322L253.6 288M199.4 427L251.4 393M564 112L616 78M561.8 217L613.8 183M559.6 322L611.6 288M557.4 427L609.4 393" stroke="#141214" stroke-width="17"/><path d="M206 112L258 78M203.8 217L255.8 183M201.6 322L253.6 288M199.4 427L251.4 393M564 112L616 78M561.8 217L613.8 183M559.6 322L611.6 288M557.4 427L609.4 393" stroke="#ffc400" stroke-width="11.5"/></svg>
+    <svg class="sew lo" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M838 75L902 40M846 150L960 105C1010 88 735.4304 398.3495314390748 815.4304 412.3495314390748S905.4304 408.3495314390748 925.4304 378.3495314390748" stroke="#141214" stroke-width="17"/><path d="M838 75L902 40M846 150L960 105C1010 88 735.4304 398.3495314390748 815.4304 412.3495314390748S905.4304 408.3495314390748 925.4304 378.3495314390748" stroke="#ffc400" stroke-width="11.5"/></svg>
+    <img class="ht hand" src={hand.src} width={hand.width} height={hand.height} alt="" fetchpriority="high" />
+    <svg class="sew lo tip" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true"><path d="M922.4304 387.3495314390748L928.4304 372.3495314390748" stroke="#141214" stroke-width="17"/><path d="M922.4304 387.3495314390748L928.4304 372.3495314390748" stroke="#ffc400" stroke-width="11.5"/></svg>
+  </div>
+  <div class="wrap intro">
+    <h1 class="loud1">Libraries for dates, times and the schedules built on them</h1>
+    <div>
+      <p class="lead">
+        igan grows out of years of building calendar and scheduling systems, and of reaching for date libraries that are
+        unmaintained or missing the hard parts. These are the libraries that work needs.
+      </p>
+      <ul class="index">
+        {
+          projects.map(({ name, href, line, plate }) => (
+            <li>
+              <a class={plate} href={href}>
+                <b>{name}</b>
+                <span>{line}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Poster>
+
+<style>
+  .name {
+    position: relative;
+    max-width: var(--page);
+    margin-inline: auto;
+  }
+
+  .name :global(.letters) {
+    display: block;
+    width: 100%;
+    height: min(33vw, 32rem);
+  }
+
+  /* The thread, in the letters' box (their viewBox), so it stays on them as the box changes shape. */
+  .sew {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .sew path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hand {
+    position: absolute;
+    left: 54%;
+    bottom: -3.5%;
+    width: 29.5%;
+    height: auto;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 7fr 6fr;
+    gap: var(--s6);
+    align-items: start;
+    padding-block: 1.75rem var(--s8);
+  }
+
+  .intro > * {
+    min-width: 0;
+  }
+
+  .index {
+    margin-top: var(--s5);
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 0.1rem var(--s4);
+    align-items: baseline;
+    padding: 0.55rem 2rem 0.65rem 0;
+    border-top: 2px solid var(--ink);
+    text-decoration: none;
+  }
+
+  li:last-child a {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  b {
+    font: 1.375rem / 1.15 var(--loud);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .index a:is(:hover, :focus-visible) {
+    --focus: var(--on-plate);
+    outline-offset: -5px;
+    padding-left: 1rem;
+    background: var(--plate-magenta);
+    color: var(--on-plate);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 0 100%);
+  }
+
+  .index a.green:is(:hover, :focus-visible) {
+    background: var(--plate-green);
+  }
+
+  .index a.blue:is(:hover, :focus-visible) {
+    background: var(--plate-blue);
+  }
+
+  .index a.yellow:is(:hover, :focus-visible) {
+    --focus: var(--on-yellow);
+    background: var(--plate-yellow);
+    color: var(--on-yellow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .index a {
+      transition: padding-left var(--quick);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .name :global(.letters) {
+      height: 46vw;
+    }
+
+    .hand {
+      left: 44.6%;
+      bottom: -9%;
+      width: 43%;
+    }
+
+    /* The loose thread has no room on a phone: the seams stand on their own. */
+    .sew.lo {
+      display: none;
+    }
+
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s5);
+    }
+
+    .index a {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* A name wraps only when the text is so large that it would not fit. */
+  @media (max-width: 24rem) {
+    b {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .index a:is(:hover, :focus-visible) {
+      outline: 3px solid Highlight;
+      clip-path: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* NOTE: Large text: the headline keeps its longest word whole and stays larger than at 100%. */
+  .intro h1.loud1 {
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 48rem) {
+    .wrap.intro {
+      grid-template-columns: minmax(min-content, 7fr) minmax(0, 6fr);
+    }
+  }
+</style>
