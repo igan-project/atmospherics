@@ -4,9 +4,11 @@
  * sites' bars (Bar.astro), with the section the page is in marked. Each site passes its own from its
  * SiteLinks.astro override. A `wide` link leaves the header on a phone (it's in the docs menu).
  */
+import HeaderLink from "../HeaderLink.astro";
+
 interface Props {
   label: string;
-  links: { label: string; href: string; current?: boolean; wide?: boolean }[];
+  links: { label: string; href: string; icon?: "reports" | "github"; current?: boolean }[];
 }
 
 const { label, links } = Astro.props;
@@ -14,11 +16,7 @@ const { label, links } = Astro.props;
 
 <nav aria-label={label}>
   {
-    links.map(({ label, href, current, wide }) => (
-      <a href={href} class:list={{ wide }} aria-current={current ? "true" : undefined}>
-        {label}
-      </a>
-    ))
+    links.map(({ current, ...link }) => <HeaderLink {...link} current={current ? "true" : undefined} />)
   }
 </nav>
 
@@ -26,23 +24,24 @@ const { label, links } = Astro.props;
   nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--s5);
     font: 500 var(--t-ui) / 1.6 var(--text);
   }
 
-  a {
+  nav :global(a) {
     padding-block: 0.5rem;
     color: var(--ink);
     text-decoration: none;
     text-underline-offset: 0.2em;
   }
 
-  a:hover,
-  a[aria-current] {
+  nav :global(a:not(.icon):hover),
+  nav :global(a:not(.icon)[aria-current]) {
     text-decoration: underline 2px;
   }
 
-  a[aria-current] {
+  nav :global(a[aria-current]) {
     text-decoration-color: var(--voice-line);
   }
 
@@ -52,20 +51,9 @@ const { label, links } = Astro.props;
     }
   }
 
-  @media (min-width: 50rem) and (max-width: 58rem) {
-    :global(header) a:nth-last-child(-n + 2) {
-      display: none;
-    }
-  }
-
-  /* In the menu's foot, where the group is narrow. */
   @media (max-width: 49.99rem) {
     nav {
       gap: 0 1rem;
-    }
-
-    :global(header) .wide {
-      display: none;
     }
   }
 </style>
