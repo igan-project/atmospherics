@@ -50,7 +50,7 @@ import frRecurrence from "yugajs/locale/recurrence/fr"; // rule descriptions, `r
 const french = yuga.locale("fr", [frRange, frRecurrence]);
 ```
 
-The kinds are `words` (names, formats and relative words), `duration`, `range` and `recurrence`. A language has a pack of a kind only where there is something to add, so French has no `words` pack and German has its own set. A pack for an addon the factory doesn't have is ignored.
+The kinds are `words` (names, formats and relative words), `duration`, `range` and `recurrence`. A language has a pack of a kind only where there is something to add, so neither French (`fr`) nor German (`de`) has a `words` pack. A pack for an addon the factory doesn't have is ignored.
 
 `yugajs/locale/<tag>` holds every kind of a language:
 

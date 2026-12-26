@@ -58,7 +58,7 @@ In production there is no warning.
 
 ## Errors reach you
 
-A function that throws is your own code, so its error reaches the caller of `augment`, unchanged.
+A function that throws is your own code, so its error reaches the caller of `augment`, unchanged. The function stays registered, so the same error is thrown again by every later `with` that makes a new factory.
 
 ## Typing what you add
 

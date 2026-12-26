@@ -97,7 +97,7 @@ Don't make the ids the type parameter, as in `<Ids extends string>(factory: base
 ## `with`
 
 - **Several at once, or chained.** `base.with(a, b, c)` is the same as `base.with(a).with(b).with(c)`.
-- **A config** goes in a tuple with its addon: `base.with([relativeTime, { rounding: Math.floor }], format)`. Tuples and bare addons mix in one call, with any number of entries, and the type of the result has every addon exactly. A bare addon has its default config. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at runtime.
+- **A config** goes in a tuple with its addon: `base.with([relativeTime, { rounding: Math.floor }], format)`. Tuples and bare addons mix in one call, with any number of entries, and the type of the result has every addon exactly. A bare addon has its default config. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and throws a `TypeError`.
 - **An explicit config wins in any order.** A tuple's config is used wherever the tuple is in the call, before or after an addon that depends on it. A dependency never replaces it with the default.
 - **The same addon again** returns the same factory when its config is the same object (`===`). A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, the new factory has the new one and the factory you called `with` on keeps its own.
 - **A factory is an entry too.** `a.with(b)` combines two factories, see [Combine factories](#combine-factories).

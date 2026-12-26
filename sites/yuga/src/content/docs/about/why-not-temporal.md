@@ -21,25 +21,30 @@ yuga(day).locale("fr").format("dddd D MMMM, HH:mm");
 // "mercredi 15 mai, 10:20"
 ```
 
-With yuga you choose the layout, and the names still come from `Intl`. See [Format](/guides/format/).
+With yuga you choose the layout, and the names still come from `Intl`. `format` is an addon. See [Format](/guides/format/).
 
 ### Forgiving parsing
 
-Temporal parses strict ISO 8601 and throws on anything else. yuga reads Day.js's loose strings too, and something it can't read gives an invalid instance, not an exception:
+Temporal parses strict ISO 8601 and throws on anything else. With the `lenientParse` addon, yuga reads Day.js's loose strings too. With or without it, something yuga can't read gives an invalid instance, not an exception:
 
 ```ts
+import { yuga as base } from "yugajs";
+import { format, lenientParse } from "yugajs/addons";
+
+const loose = base.with(format, lenientParse);
+
 Temporal.PlainDate.from("2024-5-15"); // RangeError
-yuga("2024-5-15").format("YYYY-MM-DD"); // "2024-05-15"
+loose("2024-5-15").format("YYYY-MM-DD"); // "2024-05-15"
 
 Temporal.PlainDate.from("nope"); // RangeError
-yuga("nope").isValid(); // false
+loose("nope").isValid(); // false
 ```
 
 See [Parsing](/guides/parsing/).
 
 ### Start and end of a unit
 
-Temporal has `startOfDay()`, and `round()` down to the hour. yuga has `startOf` and `endOf` for every unit, from the year down to the second:
+Temporal has `startOfDay()`, and `round()` down to the hour. yuga has `startOf` and `endOf` for every unit, from the year down to the second, in the `bounds` addon:
 
 ```ts
 yuga.tz("2024-05-15 10:20", "Asia/Tokyo").startOf("month").format();
@@ -48,7 +53,7 @@ yuga.tz("2024-05-15 10:20", "Asia/Tokyo").startOf("month").format();
 
 ### Differences as numbers
 
-Temporal's `until` and `since` give a `Temporal.Duration`. yuga's `diff` gives a number in the unit you ask for, rounded down or exact:
+Temporal's `until` and `since` give a `Temporal.Duration`. yuga's `diff` addon gives a number in the unit you ask for, rounded towards zero, or with the fraction if you pass `true`:
 
 ```ts
 Temporal.PlainDate.from("2024-01-15").until("2024-03-01", { largestUnit: "months" }).toString();

@@ -1,6 +1,6 @@
 ---
 title: yuga vs Luxon
-description: yuga vs Luxon compared with real output. Both are immutable and handle time zones across daylight saving changes. yuga is a modern API on Temporal drawing on Day.js, Luxon and date-fns, and is about half the size of Luxon for a zoned add and format.
+description: yuga vs Luxon compared with real output. Both are immutable and handle time zones across daylight saving changes. yuga is a modern API on Temporal drawing on Day.js, Luxon and date-fns, and is about 60% of Luxon's size for a zoned add and format.
 ---
 
 Luxon and yuga both get time zones right: add a day across a daylight saving change in either and you land on the same wall-clock time. They differ in the API. Luxon has its own, with objects (`plus({ days: 1 })`), its own format tokens (`yyyy-MM-dd`) and `Duration` results. yuga's calls and tokens are ones Day.js users know (`add(1, "day")`, `YYYY-MM-DD`), and its [`interval`](/reference/addons/interval/), [`duration`](/reference/addons/duration/) and [`recurrence`](/reference/addons/recurrence/) addons add intervals, durations and repeating events. Luxon is built on `Date` and `Intl`. yuga is built on [`Temporal`](https://tc39.es/proposal-temporal/), so it needs a polyfill where `Temporal` isn't native yet.
@@ -13,13 +13,13 @@ Luxon and yuga both get time zones right: add a day across a daylight saving cha
 | Mutability       | Immutable                                         | Immutable                                |
 | Time zones       | Built in                                          | Built in, over `Intl`                    |
 | Locales          | Every `Intl` locale, optional packs               | Every `Intl` locale                      |
-| Size (brotli)    | 9.6 kB                                            | 19.4 kB (`DateTime`)                     |
+| Size (brotli)    | 11.8 kB                                           | 19.7 kB (`DateTime`)                     |
 | Temporal-based   | Yes                                               | No                                       |
 | Recurrence rules | RFC 5545, with the [`recurrence`](/reference/addons/recurrence/) addon | Not built in |
 | Live clocks      | [`yuga.every`](/reference/addons/observable/)     | Not built in                             |
 | Custom calendars | The [`custom-chronology`](/reference/addons/custom-chronology/) addon | Not built in. Output in `Intl`'s calendars |
 
-Sizes are minified and brotlied, measured on 2026-12-24 by bundling a zoned `add` and `format`, with yuga 0.5.0's build, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has every `Intl` locale, and no `Temporal` polyfill. The others are English only. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
+Sizes are in kB (1,000 bytes), measured on 2026-12-26. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.0, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
 
 ## The same task in both
 
@@ -76,7 +76,7 @@ yuga("2024-03-01").diff("2024-01-15", "month"); // 1
 yuga("2024-03-01").diff("2024-01-15", "month", true); // 1.5172413793103448
 ```
 
-Luxon's `diff` returns a `Duration`, and you read the unit from it. yuga's returns a number, rounded down unless you pass `true`. For months and days together, yuga has the [`precise-diff`](/reference/addons/precise-diff/) addon.
+Luxon's `diff` returns a `Duration`, and you read the unit from it. yuga's returns a number, rounded towards zero unless you pass `true`. For months and days together, yuga has the [`precise-diff`](/reference/addons/precise-diff/) addon.
 
 ### Start of a unit
 

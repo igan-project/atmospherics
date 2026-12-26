@@ -108,7 +108,7 @@ export const yuga = base.with(
 export type Yuga = ReturnType<typeof yuga>;
 ```
 
-- Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `format`, `get`, `lenientParse`, `rfc2822`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
+- Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `format`, `get`, `lenientParse`, `rfc2822`, `conversions`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
 - The `extend` calls of every file become the module after them, in order, with each addon once. Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins are one addon, `inputs`. The `extend` calls are removed.
 - Every `dayjs` import and `require` in every file is rewritten to import `yuga` from the module, with the right relative path for each file. Types still come from `yugajs`.
 - An `extend` in a block (a condition, a function), after a braceless `if`, in a loop or a `case` becomes unconditional in the module, with a warning and a TODO where it was.
