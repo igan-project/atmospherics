@@ -50,7 +50,7 @@ yuga.tz("2024-05-15 10:20", "Asia/Tokyo").startOf("month").format();
 
 ### Differences as numbers
 
-Temporal's `until` and `since` give a `Temporal.Duration`. yuga's `diff` gives a number in the unit you ask for, rounded down or exact:
+Temporal's `until` and `since` give a `Temporal.Duration`. yuga's `diff` gives a number in the unit you ask for, rounded towards zero, or with the fraction if you pass `true`:
 
 ```ts
 Temporal.PlainDate.from("2024-01-15").until("2024-03-01", { largestUnit: "months" }).toString();

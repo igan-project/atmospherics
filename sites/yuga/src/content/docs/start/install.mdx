@@ -69,7 +69,7 @@ import "@formatjs/intl-locale/polyfill.js"; // Installs itself only when `getWee
 import { yuga } from "yugajs";
 ```
 
-- **`Temporal`** is needed by parsing strings, time zones and anything that reads an instance's `Temporal` value. Without it, importing yugajs works and `yuga()` still makes an instance, but those throw a `ReferenceError`.
+- **`Temporal`** is needed by parsing strings, `yuga.tz`, arithmetic, `format` and reading most fields. Without it, importing yugajs works and `yuga()` still makes an instance, but those throw a `ReferenceError`, and `.tz()` on an instance returns an invalid instance.
 - **`Intl.Locale#getWeekInfo`** is only needed by the [`locales`](/reference/addons/locales/) addon for locales built from a language tag (`yuga().locale("fr")`), which read the first day of the week from it. A [custom locale](/guides/locales/#your-own-locale) with its own `weekStart` doesn't need it.
 - **`Intl.DurationFormat`** is only needed by the [`duration-format`](/reference/addons/duration-format/) addon's `toLocaleString()`.
 

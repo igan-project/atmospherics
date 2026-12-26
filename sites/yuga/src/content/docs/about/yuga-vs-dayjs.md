@@ -47,12 +47,12 @@ yuga.tz("2018-11-04 12:00", "America/Sao_Paulo").startOf("day").format(f); // "2
 | Features         | Addons, `yuga.with(...)`                          | Plugins, `dayjs.extend(...)`              |
 | Time zones       | Built in                                          | `utc` and `timezone` plugins, over `Intl` |
 | Locales          | Every `Intl` locale, optional packs               | A file per locale (`dayjs/locale/fr`)     |
-| Size (brotli)    | 9.6 kB                                            | 4.4 kB with `utc` and `timezone`, core 3.1 kB |
+| Size (brotli)    | 11.8 kB                                           | 4.6 kB with `utc` and `timezone`, core 3.1 kB |
 | Temporal-based   | Yes                                               | No                                        |
 
 yuga also has [recurrence rules](/reference/addons/recurrence/) (RFC 5545), [conflicts between them](/reference/addons/recurrence-conflicts/), live clocks with [`yuga.every`](/reference/addons/observable/), and [custom calendars](/reference/addons/custom-chronology/).
 
-Sizes are minified and brotlied, measured on 2026-12-24 by bundling a zoned `add` and `format`, with yuga 0.5.0's build, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has every `Intl` locale, and no `Temporal` polyfill. The others are English only. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
+Sizes are in kB (1,000 bytes), measured on 2026-12-26. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.0, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
 
 ## The same task in both
 
@@ -112,7 +112,7 @@ Many call sites stay as they are once the addons they use are installed. A codem
 
 ## When to choose Day.js
 
-- **Size matters most.** For a zoned `add` and `format`, Day.js is 4.4 kB with `utc` and `timezone`, against yuga's 9.6 kB.
+- **Size matters most.** For a zoned `add` and `format`, Day.js is 4.6 kB with `utc` and `timezone`, against yuga's 11.8 kB.
 - **You can't rely on `Temporal`.** Day.js needs no `Temporal`. yuga needs native `Temporal` (Node.js 26+, Chrome 144, Firefox 139, Safari 27.3) or a polyfill. See [Requirements](/start/install/#requirements).
 - **You use Day.js plugins you don't want to port**, or code that reaches into Day.js's internals.
 - **You never do arithmetic across a daylight saving change in a time zone**, so the bugs above can't reach you.
