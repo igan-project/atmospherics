@@ -1,0 +1,11 @@
+{/* The margin's moving print (print.ts): fetched only by a window that shows it and wants motion. */}
+<script>
+  const wide = matchMedia("screen and (min-width: 120rem)");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const load = () => {
+    if (wide.matches && !still.matches) void import("../../print.ts");
+  };
+  load();
+  wide.addEventListener("change", load);
+  still.addEventListener("change", load);
+</script>
