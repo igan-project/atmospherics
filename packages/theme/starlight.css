@@ -1802,3 +1802,133 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     gap: 0;
   }
 }
+
+
+/*
+ * Wide windows. The text and the contents are one group, centred in the room beside the sidebar, and the
+ * column grows to 62rem for tables and code while prose keeps 46rem. Every docs page sits in the same
+ * place, with contents or without. `--toc` is the contents column, `--spare` the room on each side.
+ */
+@media screen and (min-width: 72rem) {
+  :root[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --toc: min(calc(13rem + var(--gutter) * 2), 24vw);
+    --column: clamp(var(--sl-content-width), 100vw - var(--sl-sidebar-width) - var(--sl-content-pad-x) * 2 - var(--toc), 62rem);
+    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--column) - var(--sl-content-pad-x) * 2 - var(--toc)) / 2);
+    --docs-pad: calc(var(--sl-content-pad-x) + var(--spare));
+
+    & .content-panel + .content-panel > .sl-container {
+      max-width: var(--column);
+      margin-inline-start: var(--spare);
+    }
+
+    & .sl-markdown-content > :is(p, ul, ol, dl, blockquote, aside, details) {
+      max-width: var(--sl-content-width);
+    }
+
+    & .right-sidebar-container {
+      margin-inline-end: var(--spare);
+    }
+
+    /* The search starts where the text starts, once there's room to move. */
+    & header .title-wrapper {
+      margin-inline-end: calc(var(--spare) + min(var(--spare), var(--sl-content-pad-x) + 0.5rem));
+    }
+
+    & header.header > .header {
+      padding-inline-end: var(--spare);
+    }
+
+    & .title-block::after {
+      right: calc(var(--tool-right, 0px) + var(--spare));
+    }
+
+    /* The title's text is padded in with the column, so its limits count from the column too. Narrow
+       titles keep the container query above. */
+    @container title (min-width: 40.01rem) {
+      .title-block h1 {
+        max-width: calc(min(50rem, 100% + var(--spare) - 19rem) + var(--spare));
+      }
+
+      .title-block .title-lead {
+        max-width: min(40rem, 100% + var(--spare) - 17rem);
+      }
+    }
+  }
+}
+
+/*
+ * The margin's print, from 120rem (1920px), where the room is wide enough to look meant: a sheet of the
+ * bar's paper beside the sidebar, cut on a slant, under a ragged halftone like the one on the sites' art.
+ * The still print is a mask made by scripts/dots.py; print.ts redraws it as the page scrolls. Fixed
+ * behind the page, so the title's band covers it. Left-to-right only: the cut isn't mirrored.
+ */
+@media screen and (min-width: 120rem) {
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset-block: var(--sl-nav-height) 0;
+    --sheet-width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
+    /* The cut leans 0.08 of its height (4.57deg). */
+    --lean: calc((100vh - var(--sl-nav-height)) * 0.08);
+    pointer-events: none;
+  }
+
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    inset-inline-start: var(--sl-sidebar-width);
+    width: calc(var(--sheet-width) - max(0px, 4.5rem - var(--lean)));
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+  }
+
+  :root[data-theme="dark"][data-has-sidebar] .main-frame::before {
+    background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  }
+
+  /* The dots are skewed to the cut's lean, so their fall ends along its edge at any height. */
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    --dots: url("./img/dots-narrow.png");
+    --dots-width: max(176px, var(--sheet-width));
+    --hidden: calc(var(--dots-width) - var(--sheet-width));
+    /* The second mask undoes the skew, so the print starts softly straight down the sidebar. */
+    --masks: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
+    inset-inline-start: calc(var(--sl-sidebar-width) + var(--sheet-width) - max(0px, 4.5rem - var(--lean)) - var(--dots-width));
+    width: var(--dots-width);
+    background: var(--ink-3);
+    opacity: 0.26;
+    -webkit-mask: var(--masks);
+    -webkit-mask-composite: source-in;
+    mask: var(--masks);
+    mask-composite: intersect;
+    transform: skewX(-4.57deg);
+    transform-origin: 0 0;
+  }
+
+  /* print.ts's canvas, over the sheet. Once it has drawn, the still print goes. */
+  .margin-print {
+    position: fixed;
+    z-index: -1;
+    inset-block-start: var(--sl-nav-height);
+    inset-inline-start: var(--sl-sidebar-width);
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  :root[data-margin-print][data-has-sidebar] .main-frame::after {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 140rem) {
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    --dots: url("./img/dots-wide.png");
+    --dots-width: max(320px, var(--sheet-width));
+  }
+}
+
+@media print, screen and (max-width: 119.99rem) {
+  .margin-print {
+    display: none;
+  }
+}
