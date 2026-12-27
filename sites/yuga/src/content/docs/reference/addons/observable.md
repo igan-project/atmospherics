@@ -34,7 +34,7 @@ A source of the instants a unit starts at, as instances.
 - Boundaries are wall clock: `"day"` is local midnight, on 23 and 25 hour days too.
 - No drift: each timer is set for the next boundary from the current time. After a sleep or a clock change the next emission realigns, and missed boundaries aren't replayed.
 - A delay longer than `setTimeout` allows (a month, a year) is re-armed until the boundary.
-- Any other unit, or an unknown `zone`, makes a source that ends at once.
+- Any other unit, or an unknown `zone`, makes a source that ends at once. With an unknown `zone` its `current` is invalid.
 
 The options:
 

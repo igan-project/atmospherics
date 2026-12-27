@@ -172,7 +172,7 @@ For addons that wrap a method. It gives a holder, `{ f }`, of the method this fa
 yuga.augment(fns: Record<string, (Class: YugaClass, factory: Factory) => void>, options?: { quiet?: boolean | string[] }): void
 ```
 
-From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
+From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`, and the function isn't kept, so its key can be used again. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
 
 <a id="defineextension-and-defineplugin"></a>
 

@@ -57,6 +57,8 @@ import frRecurrence from "yugajs/locale/recurrence/fr"; // rule descriptions, `r
 const french = yuga.locale("fr", [frRange, frRecurrence]);
 ```
 
+All the packs of a language add about 1.5 kB (brotli) to the bundle, from 0.2 kB to 2.8 kB for Arabic. One kind is less.
+
 esbuild writes non-Latin text as escapes by default, which makes a pack bigger: set `charset: "utf8"`.
 
 The kinds are `words` (names, formats and relative words), `duration`, `range` and `recurrence`. A language has a pack of a kind only where there is something to add, so neither French (`fr`) nor German (`de`) has a `words` pack. A pack for an addon the factory doesn't have is ignored.
@@ -120,6 +122,8 @@ yuga("2024-05-15").locale("en-gb").startOf("week").format("dddd"); // "Sunday"
 ```
 
 Define your names before you first use the language with a pack: a factory that has read a name keeps what it read ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
+
+A partial object under a name of your own (`"en-work"`), which `Intl` has no data for, is merged over English.
 
 `date.locale()` takes a name only, not an object.
 

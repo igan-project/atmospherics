@@ -13,17 +13,17 @@ date-fns and yuga take opposite shapes. date-fns is a set of functions on native
 | Mutability       | Immutable                                         | Functions return new `Date`s              |
 | Time zones       | Built in                                          | Add-on `@date-fns/tz` (`TZDate`)          |
 | Locales          | Every `Intl` locale, optional packs               | A file per locale (`date-fns/locale`)     |
-| Size (brotli)    | 11.8 kB                                           | 5.1 kB, 6.6 kB with `@date-fns/tz`        |
+| Size (brotli)    | 12.2 kB                                           | 5.1 kB, 6.6 kB with `@date-fns/tz`        |
 | Temporal-based   | Yes                                               | No                                        |
 | Recurrence rules | RFC 5545, with the [`recurrence`](/reference/addons/recurrence/) addon | Not built in         |
 | Live clocks      | [`yuga.every`](/reference/addons/observable/)     | Not built in                              |
 | Custom calendars | The [`custom-chronology`](/reference/addons/custom-chronology/) addon | Not built in         |
 
-Sizes are in kB (1,000 bytes), measured on 2026-12-26. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.0, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
+Sizes are in kB (1,000 bytes), measured on 2026-12-27. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.1, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
 
 ## The same task in both
 
-These run on date-fns 4.4.0, `@date-fns/tz` 1.5.0 and yuga 0.5.0 in `TZ=UTC`. Where the result depends on the system's time zone, the example says so.
+These run on date-fns 4.4.0, `@date-fns/tz` 1.5.0 and yuga 0.5.1 in `TZ=UTC`. Where the result depends on the system's time zone, the example says so.
 
 ### Add a day across a DST change
 
@@ -100,7 +100,7 @@ yuga.tz("2024-05-15 10:20", "Asia/Tokyo").startOf("month").format(); // "2024-05
 
 ## When to choose date-fns
 
-- **You want the smallest bundle for a few operations.** Each function is its own import, so an app that calls `format` and `addDays` ships 5.1 kB brotli (6.6 kB with `@date-fns/tz`), against yuga's 11.8 kB. yuga is one core, with the API on the instance.
+- **You want the smallest bundle for a few operations.** Each function is its own import, so an app that calls `format` and `addDays` ships 5.1 kB brotli (6.6 kB with `@date-fns/tz`), against yuga's 12.2 kB. yuga is one core, with the API on the instance.
 - **You don't want a `Temporal` polyfill.** date-fns runs on any runtime that has `Date`. yuga needs native `Temporal` (Node.js 26+, Chrome 144, Firefox 139, Safari 27.3) or `temporal-polyfill`. See [Requirements](/start/install/#requirements).
 - **You prefer functions on plain `Date`s**, passed straight to and from other code, without wrapping them in an instance.
 - **You work in the system's time zone only**, where plain `Date`s are enough.
