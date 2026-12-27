@@ -1803,44 +1803,30 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
   }
 }
 
+
 /*
- * PROPOSAL (branch design/docs-width, not for merging as is): three ways to use a wide window on a docs
- * page (not the playground). Pick one with `?layout=a`, `b` or `c`; keep the winner and drop the rest and the script in
- * ThemeProvider.astro. All three start at the width where the contents column appears.
- * `--toc` is the contents column, `--spare` what's left over on each side.
+ * Wide windows. The text and the contents are one group, centred in the room beside the sidebar, and the
+ * column grows to 62rem for tables and code while prose keeps 46rem. Every docs page sits in the same
+ * place, with contents or without. `--toc` is the contents column, `--spare` the room on each side.
  */
 @media screen and (min-width: 72rem) {
-  :root[data-layout][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+  :root[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
     --toc: min(calc(13rem + var(--gutter) * 2), 24vw);
-    --column: var(--sl-content-width);
-    --group: calc(var(--column) + var(--sl-content-pad-x) * 2 + var(--toc));
-    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 2);
-  }
-
-  /* C: the column is wider (up to 62rem); prose keeps 46rem, tables and code take it all. */
-  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
     --column: clamp(var(--sl-content-width), 100vw - var(--sl-sidebar-width) - var(--sl-content-pad-x) * 2 - var(--toc), 62rem);
-  }
-
-  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"]))[data-has-toc] .content-panel + .content-panel > .sl-container,
-  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .content-panel + .content-panel > .sl-container {
-    max-width: var(--column);
-  }
-
-  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .sl-markdown-content > :is(p, ul, ol, dl, blockquote, aside, details) {
-    max-width: var(--sl-content-width);
-  }
-
-  /* A and C: the text and the contents are one group, centred in the room beside the sidebar. */
-  :root:is([data-layout="a"], [data-layout^="c"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--column) - var(--sl-content-pad-x) * 2 - var(--toc)) / 2);
     --docs-pad: calc(var(--sl-content-pad-x) + var(--spare));
 
     & .content-panel + .content-panel > .sl-container {
+      max-width: var(--column);
       margin-inline-start: var(--spare);
     }
 
+    & .sl-markdown-content > :is(p, ul, ol, dl, blockquote, aside, details) {
+      max-width: var(--sl-content-width);
+    }
+
     & .right-sidebar-container {
-      margin-inline-end: var(--spare-end, var(--spare));
+      margin-inline-end: var(--spare);
     }
 
     /* The search starts where the text starts, once there's room to move. */
@@ -1849,7 +1835,7 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     }
 
     & header.header > .header {
-      padding-inline-end: var(--spare-end, var(--spare));
+      padding-inline-end: var(--spare);
     }
 
     & .title-block::after {
@@ -1857,7 +1843,7 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     }
 
     /* The title's text is padded in with the column, so its limits count from the column too. Narrow
-       titles keep the theme's own container query. */
+       titles keep the container query above. */
     @container title (min-width: 40.01rem) {
       .title-block h1 {
         max-width: calc(min(50rem, 100% + var(--spare) - 19rem) + var(--spare));
@@ -1868,126 +1854,81 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
       }
     }
   }
-
-  /* B: the whole page (header, sidebar, text, contents) has a widest size and is centred. */
-  :root[data-layout="b"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
-    --out: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 2);
-
-    & header.header {
-      padding-inline: calc(var(--sl-nav-pad-x) + var(--out));
-    }
-
-    & .sidebar-pane {
-      inset-inline-start: var(--out);
-      border-inline-start: 1px solid var(--sl-color-hairline-shade);
-    }
-
-    & .main-frame {
-      padding-inline: calc(var(--sl-content-inline-start) + var(--out)) var(--out);
-    }
-
-    /* The title's band still runs to the window's edge: cut off at the frame, it reads as a box. */
-    & .content-panel:has(.title-block),
-    & .old-version {
-      margin-inline-end: calc(var(--out) * -1);
-    }
-
-    & .title-block::after {
-      right: calc(var(--tool-right, 0px) + var(--out));
-    }
-  }
 }
 
-/* PROPOSAL, on top of C (`?layout=c1|c2|c3`). */
-/* c3: decoration in the strip beside the text, only from 120rem (1920px), where it's wide enough
-   to look meant. Fixed behind the page, so the title's band covers it and nothing moves. */
+/*
+ * The margin's print, from 120rem (1920px), where the room is wide enough to look meant: a sheet of the
+ * bar's paper beside the sidebar, cut on a slant, under a ragged halftone like the one on the sites' art.
+ * The still print is a mask made by scripts/dots.py; print.ts redraws it as the page scrolls. Fixed
+ * behind the page, so the title's band covers it. Left-to-right only: the cut isn't mirrored.
+ */
 @media screen and (min-width: 120rem) {
-  :root[data-layout="c3"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    inset-block: var(--sl-nav-height) 0;
-    inset-inline-start: var(--sl-sidebar-width);
-    width: calc(var(--spare) + var(--sl-content-pad-x) - 2rem);
-    pointer-events: none;
-  }
-
-  /* c3: one flat sheet of the bar's paper beside the sidebar, its edge cut on the site's slant. */
-  :root[data-layout="c3"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
-    background: var(--paper) url("./img/grain.png");
-    width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
-  }
-}
-
-/* c6: c5's sheet, never wider than c3's, under the ragged print of the site's art (scripts/dots.py).
-   The dots are skewed to the sheet's lean, so their fall ends along its edge at any height. */
-@media screen and (min-width: 120rem) {
-  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
-  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     content: "";
     position: fixed;
     z-index: -1;
     inset-block: var(--sl-nav-height) 0;
     --sheet-width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
+    /* The cut leans 0.08 of its height (4.57deg). */
+    --lean: calc((100vh - var(--sl-nav-height)) * 0.08);
     pointer-events: none;
   }
 
-  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
     inset-inline-start: var(--sl-sidebar-width);
-    width: calc(var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08));
+    width: calc(var(--sheet-width) - max(0px, 4.5rem - var(--lean)));
     background: var(--paper);
-    clip-path: polygon(0 0, 100% 0, calc(100% - (100vh - var(--sl-nav-height)) * 0.08) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
   }
 
-  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root[data-theme="dark"][data-has-sidebar] .main-frame::before {
+    background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  }
+
+  /* The dots are skewed to the cut's lean, so their fall ends along its edge at any height. */
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     --dots: url("./img/dots-narrow.png");
     --dots-width: max(176px, var(--sheet-width));
-    inset-inline-start: calc(var(--sl-sidebar-width) + var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08) - var(--dots-width));
+    --hidden: calc(var(--dots-width) - var(--sheet-width));
+    /* The second mask undoes the skew, so the print starts softly straight down the sidebar. */
+    --masks: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
+    inset-inline-start: calc(var(--sl-sidebar-width) + var(--sheet-width) - max(0px, 4.5rem - var(--lean)) - var(--dots-width));
     width: var(--dots-width);
     background: var(--ink-3);
     opacity: 0.26;
-    -webkit-mask: var(--dots) 0 0 / 100% 512px repeat-y;
-    mask: var(--dots) 0 0 / 100% 512px repeat-y;
+    -webkit-mask: var(--masks);
+    -webkit-mask-composite: source-in;
+    mask: var(--masks);
+    mask-composite: intersect;
     transform: skewX(-4.57deg);
     transform-origin: 0 0;
-    /* The print starts softly at the sidebar (the fade undoes the skew, so it runs straight down). */
-    --hidden: calc(var(--dots-width) - var(--sheet-width));
-    -webkit-mask: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
-    -webkit-mask-composite: source-in;
-    mask: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
-    mask-composite: intersect;
   }
 
-  :root[data-theme="dark"]:is([data-layout="c6"], [data-layout="c7"]) .main-frame::before {
-    background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  /* print.ts's canvas, over the sheet. Once it has drawn, the still print goes. */
+  .margin-print {
+    position: fixed;
+    z-index: -1;
+    inset-block-start: var(--sl-nav-height);
+    inset-inline-start: var(--sl-sidebar-width);
+    opacity: 0.26;
+    pointer-events: none;
+  }
+
+  :root[data-margin-print][data-has-sidebar] .main-frame::after {
+    display: none;
   }
 }
 
 @media screen and (min-width: 140rem) {
-  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root[dir="ltr"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     --dots: url("./img/dots-wide.png");
     --dots-width: max(320px, var(--sheet-width));
   }
 }
 
-/* c7: c6 with the tone moving under the dot screen as the page scrolls (PrintScript.astro draws it).
-   Without the script's canvas, c6's still print stays. */
-.print-live {
-  position: fixed;
-  z-index: -1;
-  inset-block-start: var(--sl-nav-height);
-  inset-inline-start: var(--sl-sidebar-width);
-  opacity: 0.26;
-  pointer-events: none;
-}
-
-:root[data-print-live][data-layout="c7"][data-has-sidebar] .main-frame::after {
-  display: none;
-}
-
-@media print {
-  .print-live {
+@media print, screen and (max-width: 119.99rem) {
+  .margin-print {
     display: none;
   }
 }

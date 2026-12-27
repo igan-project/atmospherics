@@ -1,6 +1,7 @@
-"""The ragged halftone beside the docs text (img/dots-*.png): a 45deg dot screen over a falling,
+"""The shipped still print beside the docs text (img/dots-*.png, see starlight.css): a 45deg dot screen over a falling,
 clumpy tone, cut to one bit with a rough edge and a few stray specks, like the print on the art.
 Each file is a mask, 2 pixels per CSS px, repeating down. Run: python3 scripts/dots.py"""
+# cspell:words IHDR IIBBBBB PLTE tRNS IDAT IEND
 import math, random, struct, zlib
 
 SCALE, HEIGHT, CELL = 2, 512, 4  # CSS px; the screen repeats every 2 * CELL, so HEIGHT divides by it

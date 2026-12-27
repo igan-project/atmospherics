@@ -3,23 +3,9 @@
 // the saved pick, or the system's, before the first paint.
 import Names from "../Names.astro";
 import ThemeScript from "../ThemeScript.astro";
-import PrintScript from "./PrintScript.astro";
+import PrintLoader from "./PrintLoader.astro";
 ---
 
 <ThemeScript />
 <Names />
-<PrintScript />
-{/* PROPOSAL only (design/docs-width): `?layout=c3|c6|c7` (or a, b) picks a layout for this tab; `?layout=` clears it. */}
-<script is:inline>
-  {
-    const apply = () => {
-      const asked = new URLSearchParams(location.search).get("layout");
-      if (asked !== null) sessionStorage.setItem("layout", asked);
-      const layout = sessionStorage.getItem("layout");
-      if (["a", "b", "c3", "c6", "c7"].includes(layout)) document.documentElement.dataset.layout = layout;
-      else delete document.documentElement.dataset.layout;
-    };
-    apply();
-    document.addEventListener("astro:after-swap", apply);
-  }
-</script>
+<PrintLoader />
