@@ -1899,18 +1899,10 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
 }
 
 /* PROPOSAL, on top of C (`?layout=c1|c2|c3`). */
-/* c2: no decoration, less strip: a third of the free room on the left, two thirds on the right. */
-@media screen and (min-width: 72rem) {
-  :root[data-layout="c2"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
-    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 3);
-    --spare-end: calc(var(--spare) * 2);
-  }
-}
-
-/* c1 and c3: decoration in the strip beside the text, only from 120rem (1920px), where it's wide enough
+/* c3: decoration in the strip beside the text, only from 120rem (1920px), where it's wide enough
    to look meant. Fixed behind the page, so the title's band covers it and nothing moves. */
 @media screen and (min-width: 120rem) {
-  :root:is([data-layout="c1"], [data-layout="c3"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+  :root[data-layout="c3"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
     content: "";
     position: fixed;
     z-index: -1;
@@ -1920,51 +1912,11 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     pointer-events: none;
   }
 
-  /* c1: the halftone of the scissors art, very quiet, cut on the slant and thinning towards the text. */
-  :root[data-layout="c1"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
-    background: radial-gradient(circle, var(--ink-3) 1.1px, transparent 1.6px) 0 0 / 8px 8px;
-    opacity: 0.55;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
-    -webkit-mask: linear-gradient(90deg, #000 10%, transparent);
-    mask: linear-gradient(90deg, #000 10%, transparent);
-  }
-
   /* c3: one flat sheet of the bar's paper beside the sidebar, its edge cut on the site's slant. */
   :root[data-layout="c3"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
     background: var(--paper) url("./img/grain.png");
     width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
     clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
-  }
-}
-
-/* c4: c3's sheet with c1's dots printed on it, quieter, gone before the cut edge. */
-@media screen and (min-width: 120rem) {
-  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
-  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    inset-block: var(--sl-nav-height) 0;
-    inset-inline-start: var(--sl-sidebar-width);
-    width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
-    pointer-events: none;
-  }
-
-  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
-    background: var(--paper) url("./img/grain.png");
-    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
-  }
-
-  /* NOTE: A soft-edged dot: a hard one beats against the screen's pixels when zoomed. */
-  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
-    background: radial-gradient(circle, var(--ink-3) 0.75px, transparent 1.75px) 0 0 / 8px 8px;
-    opacity: 0.45;
-    -webkit-mask: linear-gradient(90deg, #000 40%, transparent calc(100% - 4.5rem));
-    mask: linear-gradient(90deg, #000 40%, transparent calc(100% - 4.5rem));
-  }
-
-  :root[data-theme="dark"][data-layout="c4"] .main-frame::before {
-    background-color: color-mix(in srgb, var(--paper), #fff 3%);
   }
 }
 
@@ -2000,5 +1952,50 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
 
   :root[data-theme="dark"][data-layout="c5"] .main-frame::before {
     background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  }
+}
+
+/* c6: c5's sheet, never wider than c3's, under the ragged print of the site's art (scripts/dots.py).
+   The dots are skewed to the sheet's lean, so their fall ends along its edge at any height. */
+@media screen and (min-width: 120rem) {
+  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
+  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset-block: var(--sl-nav-height) 0;
+    --sheet-width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
+    pointer-events: none;
+  }
+
+  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    inset-inline-start: var(--sl-sidebar-width);
+    width: calc(var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08));
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 0, calc(100% - (100vh - var(--sl-nav-height)) * 0.08) 100%, 0 100%);
+  }
+
+  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    --dots: url("./img/dots-narrow.png");
+    --dots-width: max(176px, var(--sheet-width));
+    inset-inline-start: calc(var(--sl-sidebar-width) + var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08) - var(--dots-width));
+    width: var(--dots-width);
+    background: var(--ink-3);
+    opacity: 0.26;
+    -webkit-mask: var(--dots) 0 0 / 100% 512px repeat-y;
+    mask: var(--dots) 0 0 / 100% 512px repeat-y;
+    transform: skewX(-4.57deg);
+    transform-origin: 0 0;
+  }
+
+  :root[data-theme="dark"][data-layout="c6"] .main-frame::before {
+    background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  }
+}
+
+@media screen and (min-width: 140rem) {
+  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    --dots: url("./img/dots-wide.png");
+    --dots-width: max(320px, var(--sheet-width));
   }
 }
