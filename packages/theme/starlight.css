@@ -1920,46 +1920,11 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
   }
 }
 
-/* c5: a plain sheet (no grain) under dots that thin out on the cut's own slant. */
-@media screen and (min-width: 120rem) {
-  :root[data-layout="c5"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
-  :root[data-layout="c5"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    inset-block: var(--sl-nav-height) 0;
-    inset-inline-start: var(--sl-sidebar-width);
-    width: calc(var(--spare) + var(--sl-content-pad-x) - 1.25rem);
-    pointer-events: none;
-  }
-
-  /* NOTE: The edge leans 0.08 of its height (4.57deg), so the fade can lean the same: 90 + 4.57. */
-  :root[data-layout="c5"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
-    background: var(--paper);
-    clip-path: polygon(0 0, 100% 0, calc(100% - (100vh - var(--sl-nav-height)) * 0.08) 100%, 0 100%);
-  }
-
-  :root[data-layout="c5"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
-    --end: calc(100% - (100vh - var(--sl-nav-height)) * 0.08 - 0.75rem);
-    --fade: linear-gradient(94.57deg, #000, rgb(0 0 0 / 0.6) 40%, transparent var(--end)), linear-gradient(90deg, transparent, #000 3rem);
-    background: radial-gradient(circle, var(--ink-3) 0.75px, transparent 1.75px) 0 0 / 8px 8px;
-    opacity: 0.42;
-    -webkit-mask: var(--fade);
-    -webkit-mask-composite: source-in;
-    mask: var(--fade);
-    mask-composite: intersect;
-  }
-
-  :root[data-theme="dark"][data-layout="c5"] .main-frame::before {
-    background-color: color-mix(in srgb, var(--paper), #fff 3%);
-  }
-}
-
 /* c6: c5's sheet, never wider than c3's, under the ragged print of the site's art (scripts/dots.py).
    The dots are skewed to the sheet's lean, so their fall ends along its edge at any height. */
 @media screen and (min-width: 120rem) {
-  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
-  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
+  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     content: "";
     position: fixed;
     z-index: -1;
@@ -1968,14 +1933,14 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     pointer-events: none;
   }
 
-  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
     inset-inline-start: var(--sl-sidebar-width);
     width: calc(var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08));
     background: var(--paper);
     clip-path: polygon(0 0, 100% 0, calc(100% - (100vh - var(--sl-nav-height)) * 0.08) 100%, 0 100%);
   }
 
-  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     --dots: url("./img/dots-narrow.png");
     --dots-width: max(176px, var(--sheet-width));
     inset-inline-start: calc(var(--sl-sidebar-width) + var(--sheet-width) - max(0px, 4.5rem - (100vh - var(--sl-nav-height)) * 0.08) - var(--dots-width));
@@ -1986,16 +1951,43 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     mask: var(--dots) 0 0 / 100% 512px repeat-y;
     transform: skewX(-4.57deg);
     transform-origin: 0 0;
+    /* The print starts softly at the sidebar (the fade undoes the skew, so it runs straight down). */
+    --hidden: calc(var(--dots-width) - var(--sheet-width));
+    -webkit-mask: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
+    -webkit-mask-composite: source-in;
+    mask: var(--dots) 0 0 / 100% 512px repeat-y, linear-gradient(85.43deg, transparent var(--hidden), #000 calc(var(--hidden) + 2.5rem));
+    mask-composite: intersect;
   }
 
-  :root[data-theme="dark"][data-layout="c6"] .main-frame::before {
+  :root[data-theme="dark"]:is([data-layout="c6"], [data-layout="c7"]) .main-frame::before {
     background-color: color-mix(in srgb, var(--paper), #fff 3%);
   }
 }
 
 @media screen and (min-width: 140rem) {
-  :root[data-layout="c6"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+  :root:is([data-layout="c6"], [data-layout="c7"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
     --dots: url("./img/dots-wide.png");
     --dots-width: max(320px, var(--sheet-width));
+  }
+}
+
+/* c7: c6 with the tone moving under the dot screen as the page scrolls (PrintScript.astro draws it).
+   Without the script's canvas, c6's still print stays. */
+.print-live {
+  position: fixed;
+  z-index: -1;
+  inset-block-start: var(--sl-nav-height);
+  inset-inline-start: var(--sl-sidebar-width);
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+:root[data-print-live][data-layout="c7"][data-has-sidebar] .main-frame::after {
+  display: none;
+}
+
+@media print {
+  .print-live {
+    display: none;
   }
 }
