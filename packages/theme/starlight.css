@@ -1936,3 +1936,34 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
   }
 }
+
+/* c4: c3's sheet with c1's dots printed on it, quieter, gone before the cut edge. */
+@media screen and (min-width: 120rem) {
+  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before,
+  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset-block: var(--sl-nav-height) 0;
+    inset-inline-start: var(--sl-sidebar-width);
+    width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
+    pointer-events: none;
+  }
+
+  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    background: var(--paper) url("./img/grain.png");
+    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
+  }
+
+  /* NOTE: A soft-edged dot: a hard one beats against the screen's pixels when zoomed. */
+  :root[data-layout="c4"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::after {
+    background: radial-gradient(circle, var(--ink-3) 0.75px, transparent 1.75px) 0 0 / 8px 8px;
+    opacity: 0.45;
+    -webkit-mask: linear-gradient(90deg, #000 40%, transparent calc(100% - 4.5rem));
+    mask: linear-gradient(90deg, #000 40%, transparent calc(100% - 4.5rem));
+  }
+
+  :root[data-theme="dark"][data-layout="c4"] .main-frame::before {
+    background-color: color-mix(in srgb, var(--paper), #fff 3%);
+  }
+}
