@@ -42,6 +42,8 @@ yuga("not a date").isValid(); // false
 
 A factory as the argument gives a factory, not an instance: `a(b)` is [`a.with(b)`](#yugawith). Any other function is parsed, and gives an invalid instance.
 
+`dates.map(yuga)` works, and so do `.map(yuga.utc)` and `.map(yuga.unix)`: the index `map` passes isn't a format or a unit. A function with a real second argument needs a function of your own: `dates.map((date) => yuga.tz(date, zone))`.
+
 The forms with a format need the [`custom-parse-format`](/reference/addons/custom-parse-format/) addon. Without it, a string with a format is invalid.
 
 ### `yuga.utc()`
@@ -50,7 +52,7 @@ The forms with a format need the [`custom-parse-format`](/reference/addons/custo
 yuga.utc(parsable?: Parsable, format?: string | string[], locale?: string | boolean, strict?: boolean): Yuga
 ```
 
-Creates an instance in UTC: `yuga(parsable, { utc: true })`. Day.js's `dayjs.utc`.
+Creates an instance in UTC. Day.js's `dayjs.utc`. An instance or a `Temporal.ZonedDateTime` in another zone is the same moment in UTC.
 
 ### `yuga.tz()`
 
@@ -99,7 +101,7 @@ The second argument of `yuga(parsable, options)`.
 | `zone` | `string` | The time zone: an IANA name, or an offset such as `"+05:30"`. It wins over `utc` and the parsable's time zone. Wall-clock values are read in it. |
 | `locale` | `string` | The instance's locale, by name. The factory's locale by default, or the parsed instance's. Needs [`locales`](/reference/addons/locales/). |
 | `format` | `string \| string[]` | The format of a string, or a list where the first that parses wins. Needs `custom-parse-format`. |
-| `strict` | `boolean` | A string that doesn't format back to itself is invalid. |
+| `strict` | `boolean` | With `format`, a string that doesn't format back to itself is invalid. Needs [`custom-parse-format`](/reference/addons/custom-parse-format/). |
 
 <a id="yugalocale"></a>
 
@@ -143,7 +145,7 @@ const configured = base.with([relativeTime, { rounding: Math.floor }]).with(week
 configured("2024-05-15").isoWeek(); // 20, `weeks` is an addon
 ```
 
-- An addon with a config is a tuple, `[addon, config]`. A bare addon has its default config. Tuples and bare addons mix in any number of entries, and the type of the result has every one of them exactly. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error and is ignored at run time.
+- An addon with a config is a tuple, `[addon, config]`. A bare addon has its default config. Tuples and bare addons mix in any number of entries, and the type of the result has every one of them exactly. The config is checked against the addon's own type, and an addon with no config can't be given one. A bare object in `with` (the old `with(addon, config)`) is a type error, and throws.
 - An entry can be a factory too: `a.with(b)` installs the addons of `b` after those of `a`, each with the config it has in `b`, the same as `a.with(addonA).with(addonB)`. The type is `Factory<IdsA | IdsB>`. It mixes with addons and tuples, and `a.with(a)` is `a`. See [Combine factories](/start/addons/#combine-factories).
 - An explicit config wins in any order, also over the default a dependency would install.
 - An addon that is installed already with the same config object (`===`) returns the factory itself. A new object literal with the same contents makes a new factory, so define a configured factory once and import it. With a different config, or none (`f.with(a)` on a factory that has `a` with a config), the new factory has the new config and the parent keeps its own.
@@ -151,7 +153,7 @@ configured("2024-05-15").isoWeek(); // 20, `weeks` is an addon
 - In types, an instance, duration, interval or rule from a factory with fewer addons isn't assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps`, `union`, `conflicts`, `add` and the like) takes one from any factory.
 - Settings (the current locale, the default time zone) are copied from the parent when the new factory is made, then independent. Time zone data and the registered locales (`yuga.define`, `updateLocale`) are shared by every factory.
 - An instance of any factory works in the others at run time (`isSame`, `diff`, `isYuga`), and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into `yuga`.
-- Something that isn't an addon is skipped. An addon that throws when it installs is not swallowed: the error reaches the caller of `with`, and the factory `with` was called on is left as it was.
+- Something that isn't an addon or a factory throws a `TypeError`. An addon that throws when it installs is not swallowed: the error reaches the caller of `with`, and the factory `with` was called on is left as it was.
 
 
 `extend` and `plug` are gone, with no aliases: `yuga.extend(a)` and `yuga.plug(b)` are `yuga.with(a, b)`, and it returns a new factory rather than changing `yuga`. See [Migrate from Day.js](/start/from-dayjs/) for the codemod.
@@ -170,7 +172,7 @@ For addons that wrap a method. It gives a holder, `{ f }`, of the method this fa
 yuga.augment(fns: Record<string, (Class: YugaClass, factory: Factory) => void>, options?: { quiet?: boolean | string[] }): void
 ```
 
-From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
+From the `augment` addon (`base.with(augment)`), absent from core. An escape hatch that changes every method, including those addons install, on every factory made after `augment` was installed and the ones made later, once each: each function gets the class and the factory. Each is under a key that names the patch, and a key is applied once. Install it before you build other factories. Passing an addon is a type error and does nothing. A function that throws is your own code: its error reaches the caller of `augment`, and the function isn't kept, so its key can be used again. In development each key logs one warning unless `quiet` silences it, and another says when factories made before `augment` was installed exist. See [Patch yuga with augment](/guides/augment/).
 
 <a id="defineextension-and-defineplugin"></a>
 

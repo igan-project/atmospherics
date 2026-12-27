@@ -129,6 +129,6 @@ yuga.preciseDiff("x", "2024-01-01"); // ""
 
 ## Differences from `moment-precise-range-plugin`
 
-- `preciseDiff(other, true)` and `yuga.preciseDiff()` match the plugin, but the plugin counts the days of the month before the later date and Temporal adds the months to the earlier date first. They differ in 58 of 300,000 random pairs, always when the earlier day of the month is past the end of a month in between.
+- `preciseDiff(other, true)` and `yuga.preciseDiff()` match the plugin in a zone without DST. Where the two dates have different offsets the plugin adds the difference and is an hour off, and yuga counts on the wall clock. The plugin also counts the days of the month before the later date where Temporal adds the months to the earlier date first. They differ in 58 of 300,000 random pairs, always when the earlier day of the month is past the end of a month in between.
 - `preciseDiff(other, options?)` returns a signed duration with options for the largest and smallest unit and for rounding, which the plugin doesn't have.
 - The words are English only, see `duration-format` for other locales.

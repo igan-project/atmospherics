@@ -172,6 +172,7 @@ standup.toString(); // "DTSTART:20240101T090000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE
 - Days and weeks are calendar days, as in RFC 5545: a day across a DST change lasts 23 or 25 hours. The rest is exact time. A duration of milliseconds or of hours is exact time.
 - A duration RFC 5545 can't write makes an [invalid rule](#invalid-rules): a fraction of a second or of a day, years or months, parts of opposite signs, and a negative duration.
 - An all-day rule without a `duration` lasts one calendar day, in the rule's time zone, so `rule.contains(date)` is true for any moment of its days. An explicit `duration` wins.
+- An all-day rule ignores `byHour`, `byMinute` and `bySecond`, and is invalid with an `hourly`, `minutely` or `secondly` frequency (RFC 5545).
 
 With the [`interval`](/reference/addons/interval/) addon installed too, in either order, `intervals(from, to)` is the occurrences in a range as intervals of the rule's duration, and an all-day rule's are whole days. `between` and `intervals` take an `Interval` as the range.
 

@@ -99,6 +99,7 @@ isSame(other: Interval, unit?: Unit | "isoWeek"): boolean
 ```
 
 - `isBefore` is true when the interval ends before or at the date, and `isAfter` when it starts after it.
+- `overlaps` is false when either interval is empty (starts and ends at the same moment). Luxon's is true for an empty interval inside another.
 - `abuts` is true when one ends where the other starts, and `engulfs` when the other is inside this one, ends included.
 - With a unit, an interval covers the whole units it touches, in its time zone and locale: from the start of its start's unit up to the start of the unit after the last one it touches.
 

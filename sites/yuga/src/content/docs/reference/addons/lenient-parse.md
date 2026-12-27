@@ -22,6 +22,8 @@ yuga("May 15, 2024").isValid(); // true, read by `Date` in the system's time zon
 - **Day.js's loose form**: `YYYY-MM-DD HH:mm:ss.SSS` with optional separators (`2024/05/15`, `20240515`, `2024-5-5`), in the system's time zone like Day.js.
 - **Every other string, as `Date` reads it**: `"May 15, 2024"`, `"2024/05/15 10:00 +01:00"`.
 
+A fraction of a second is a fraction: `.5` is 500 ms, where Day.js reads 5 ms.
+
 Core never calls `Date.parse`. Without the addon core reads ISO 8601 (`2024-05-15`, `2024-05-15T10:20:30Z`, with an offset or an expanded year) and nothing else, and a string it can't read is an invalid instance.
 
 ```ts

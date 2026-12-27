@@ -108,7 +108,7 @@ The settings, as the last argument or instead of the template:
 - A year is 365 days and a month 365 / 12 days, the same as everywhere in `duration`. moment's are 365.2425 and 30.436875 days.
 - `_` is `Intl`'s short name, `"hr"` rather than `"hrs"`.
 - The settings of its own number formatter (`useToLocaleString`, `groupingSeparator`, `decimalSeparator`, `grouping`) aren't there, the locale's are used.
-- An invalid duration is a zero one, and an empty string with `trim: "final"` and a `minValue`, in every rounding mode.
+- An invalid duration is `"Invalid Duration"`, where moment-duration-format formats zero.
 - Where moment-duration-format is wrong, yuga isn't: a padded number isn't grouped (`"0015"`, not `"0,015"`), the decimals are cut or rounded exactly (4.355 hours with 2 decimals is `"4.35"`), the last unit is cut and not rounded by default, `trim` looks at the printed value, milliseconds carry into seconds, a setting that is `undefined` isn't set, and every `__` and `_` of a text is a name.
 
 ### Requirements

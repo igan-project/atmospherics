@@ -13,17 +13,17 @@ Luxon and yuga both get time zones right: add a day across a daylight saving cha
 | Mutability       | Immutable                                         | Immutable                                |
 | Time zones       | Built in                                          | Built in, over `Intl`                    |
 | Locales          | Every `Intl` locale, optional packs               | Every `Intl` locale                      |
-| Size (brotli)    | 11.8 kB                                           | 19.7 kB (`DateTime`)                     |
+| Size (brotli)    | 12.2 kB                                           | 19.7 kB (`DateTime`)                     |
 | Temporal-based   | Yes                                               | No                                       |
 | Recurrence rules | RFC 5545, with the [`recurrence`](/reference/addons/recurrence/) addon | Not built in |
 | Live clocks      | [`yuga.every`](/reference/addons/observable/)     | Not built in                             |
 | Custom calendars | The [`custom-chronology`](/reference/addons/custom-chronology/) addon | Not built in. Output in `Intl`'s calendars |
 
-Sizes are in kB (1,000 bytes), measured on 2026-12-26. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.0, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
+Sizes are in kB (1,000 bytes), measured on 2026-12-27. Each library does a zoned `add` and `format`, bundled from npm with esbuild 0.28.2 (minified, ESM, `NODE_ENV=production`) and compressed with brotli at quality 11. The versions are yugajs 0.5.1, Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0 and `@date-fns/tz` 1.5.0. yuga's figure has the `format` addon and every `Intl` locale; the others are English only. No figure has a `Temporal` polyfill: where `Temporal` isn't native, `temporal-polyfill` adds about 18 kB to yuga. The live numbers for yuga are on [vitest.igan.dev/yuga](https://vitest.igan.dev/yuga/).
 
 ## The same task in both
 
-These run on Luxon 3.7.2 and yuga 0.5.0 in `TZ=UTC`. None of their output depends on the system's time zone, because each example names its zone.
+These run on Luxon 3.7.2 and yuga 0.5.1 in `TZ=UTC`. None of their output depends on the system's time zone, because each example names its zone.
 
 ### Add a day across a DST change
 
