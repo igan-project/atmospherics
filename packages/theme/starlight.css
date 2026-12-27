@@ -1802,3 +1802,137 @@ nav.sidebar button.sl-menu-button:has(~ :popover-open) {
     gap: 0;
   }
 }
+
+/*
+ * PROPOSAL (branch design/docs-width, not for merging as is): three ways to use a wide window on a docs
+ * page (not the playground). Pick one with `?layout=a`, `b` or `c`; keep the winner and drop the rest and the script in
+ * ThemeProvider.astro. All three start at the width where the contents column appears.
+ * `--toc` is the contents column, `--spare` what's left over on each side.
+ */
+@media screen and (min-width: 72rem) {
+  :root[data-layout][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --toc: min(calc(13rem + var(--gutter) * 2), 24vw);
+    --column: var(--sl-content-width);
+    --group: calc(var(--column) + var(--sl-content-pad-x) * 2 + var(--toc));
+    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 2);
+  }
+
+  /* C: the column is wider (up to 62rem); prose keeps 46rem, tables and code take it all. */
+  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --column: clamp(var(--sl-content-width), 100vw - var(--sl-sidebar-width) - var(--sl-content-pad-x) * 2 - var(--toc), 62rem);
+  }
+
+  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"]))[data-has-toc] .content-panel + .content-panel > .sl-container,
+  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .content-panel + .content-panel > .sl-container {
+    max-width: var(--column);
+  }
+
+  :root[data-layout^="c"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .sl-markdown-content > :is(p, ul, ol, dl, blockquote, aside, details) {
+    max-width: var(--sl-content-width);
+  }
+
+  /* A and C: the text and the contents are one group, centred in the room beside the sidebar. */
+  :root:is([data-layout="a"], [data-layout^="c"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --docs-pad: calc(var(--sl-content-pad-x) + var(--spare));
+
+    & .content-panel + .content-panel > .sl-container {
+      margin-inline-start: var(--spare);
+    }
+
+    & .right-sidebar-container {
+      margin-inline-end: var(--spare-end, var(--spare));
+    }
+
+    /* The search starts where the text starts, once there's room to move. */
+    & header .title-wrapper {
+      margin-inline-end: calc(var(--spare) + min(var(--spare), var(--sl-content-pad-x) + 0.5rem));
+    }
+
+    & header.header > .header {
+      padding-inline-end: var(--spare-end, var(--spare));
+    }
+
+    & .title-block::after {
+      right: calc(var(--tool-right, 0px) + var(--spare));
+    }
+
+    /* The title's text is padded in with the column, so its limits count from the column too. Narrow
+       titles keep the theme's own container query. */
+    @container title (min-width: 40.01rem) {
+      .title-block h1 {
+        max-width: calc(min(50rem, 100% + var(--spare) - 19rem) + var(--spare));
+      }
+
+      .title-block .title-lead {
+        max-width: min(40rem, 100% + var(--spare) - 17rem);
+      }
+    }
+  }
+
+  /* B: the whole page (header, sidebar, text, contents) has a widest size and is centred. */
+  :root[data-layout="b"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --out: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 2);
+
+    & header.header {
+      padding-inline: calc(var(--sl-nav-pad-x) + var(--out));
+    }
+
+    & .sidebar-pane {
+      inset-inline-start: var(--out);
+      border-inline-start: 1px solid var(--sl-color-hairline-shade);
+    }
+
+    & .main-frame {
+      padding-inline: calc(var(--sl-content-inline-start) + var(--out)) var(--out);
+    }
+
+    /* The title's band still runs to the window's edge: cut off at the frame, it reads as a box. */
+    & .content-panel:has(.title-block),
+    & .old-version {
+      margin-inline-end: calc(var(--out) * -1);
+    }
+
+    & .title-block::after {
+      right: calc(var(--tool-right, 0px) + var(--out));
+    }
+  }
+}
+
+/* PROPOSAL, on top of C (`?layout=c1|c2|c3`). */
+/* c2: no decoration, less strip: a third of the free room on the left, two thirds on the right. */
+@media screen and (min-width: 72rem) {
+  :root[data-layout="c2"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) {
+    --spare: max(0px, (100vw - var(--sl-sidebar-width) - var(--group)) / 3);
+    --spare-end: calc(var(--spare) * 2);
+  }
+}
+
+/* c1 and c3: decoration in the strip beside the text, only from 120rem (1920px), where it's wide enough
+   to look meant. Fixed behind the page, so the title's band covers it and nothing moves. */
+@media screen and (min-width: 120rem) {
+  :root:is([data-layout="c1"], [data-layout="c3"])[data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset-block: var(--sl-nav-height) 0;
+    inset-inline-start: var(--sl-sidebar-width);
+    width: calc(var(--spare) + var(--sl-content-pad-x) - 2rem);
+    pointer-events: none;
+  }
+
+  /* c1: the halftone of the scissors art, very quiet, cut on the slant and thinning towards the text. */
+  :root[data-layout="c1"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    background: radial-gradient(circle, var(--ink-3) 1.1px, transparent 1.6px) 0 0 / 8px 8px;
+    opacity: 0.55;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
+    -webkit-mask: linear-gradient(90deg, #000 10%, transparent);
+    mask: linear-gradient(90deg, #000 10%, transparent);
+  }
+
+  /* c3: one flat sheet of the bar's paper beside the sidebar, its edge cut on the site's slant. */
+  :root[data-layout="c3"][data-has-sidebar]:not(:has(link[rel="canonical"][href*="/playground/"])) .main-frame::before {
+    background: var(--paper) url("./img/grain.png");
+    width: calc((var(--spare) + var(--sl-content-pad-x)) * 0.66);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%);
+  }
+}

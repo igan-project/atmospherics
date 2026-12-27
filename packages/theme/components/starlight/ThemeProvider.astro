@@ -7,3 +7,16 @@ import ThemeScript from "../ThemeScript.astro";
 
 <ThemeScript />
 <Names />
+{/* PROPOSAL only (design/docs-width): `?layout=a|b|c` picks a layout for this tab; `?layout=` clears it. */}
+<script is:inline>
+  {
+    const apply = () => {
+      const asked = new URLSearchParams(location.search).get("layout");
+      if (asked !== null) sessionStorage.setItem("layout", asked);
+      const layout = sessionStorage.getItem("layout");
+      if (layout) document.documentElement.dataset.layout = layout;
+    };
+    apply();
+    document.addEventListener("astro:after-swap", apply);
+  }
+</script>
