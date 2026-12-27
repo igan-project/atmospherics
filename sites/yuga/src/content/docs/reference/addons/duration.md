@@ -23,14 +23,14 @@ yuga("2024-05-15").add(yuga.duration({ days: 1 })); // 2024-05-16
 ### `yuga.duration()`
 
 ```ts nocheck
-yuga.duration(value?: DurationInput, unit?: DurationUnit): Duration
+yuga.duration(value?: DurationInput, unit?: yuga.Unit): Duration
 ```
 
 A duration of a number of a unit (milliseconds by default), an object of parts (`{ hours: 1, minutes: 30 }`, any spelling of a unit), an ISO 8601 string, a `Temporal.Duration` or another duration.
 
 A number is balanced into parts: 90 minutes is 1 hour and 30 minutes. An object or a string keeps its parts as given: `yuga.duration({ minutes: 90 }).minutes()` is 90.
 
-A duration has no quarters and no dates (the day of the month): they have no fixed length, the same as in Day.js, so `DurationUnit`, the type of a duration's units, leaves them out. Three months is `{ months: 3 }`.
+`yuga.duration()`, `as()`, `add()` and `subtract()` take every `yuga.Unit`: `"quarter"` is three months, `"date"` and `"D"` a day. A duration has no quarter part, so `get("quarter")` is `NaN`, and `DurationUnit`, the type of the unit `get()` takes, leaves quarters out. Day.js has neither quarters nor dates in a duration.
 
 ### `yuga.isDuration()`
 
@@ -78,7 +78,7 @@ A part of the duration. A number's parts are balanced, an object's are as given.
 ### Totals
 
 ```ts nocheck
-as(unit: DurationUnit): number
+as(unit: yuga.Unit): number
 asHours(): number  // and asYears(), asMonths(), asWeeks(), asDays(), asMinutes(), asSeconds(), asMilliseconds()
 valueOf(): number
 ```
@@ -88,8 +88,8 @@ The whole duration in a unit: `yuga.duration(90, "minutes").as("hours")` is 1.5.
 ### `add()` and `subtract()`
 
 ```ts nocheck
-add(value: DurationInput, unit?: DurationUnit): Duration
-subtract(value: DurationInput, unit?: DurationUnit): Duration
+add(value: DurationInput, unit?: yuga.Unit): Duration
+subtract(value: DurationInput, unit?: yuga.Unit): Duration
 ```
 
 A new duration with a value added or subtracted, balanced like a number.
@@ -115,7 +115,7 @@ console.log(length); // Duration<PT1H30M>
 
 - `format` takes the tokens `Y YY YYYY M MM D DD H HH m mm s ss SSS` and `[escaped text]`, `"YYYY-MM-DDTHH:mm:ss"` by default.
 - `toISOString` turns weeks into days, and is `"P0D"` when empty.
-- `structuredClone`, `postMessage` and IndexedDB give a plain object without the methods, so send `toISOString()` and read it back with `yuga.duration(text)`. That keeps a duration whose parts have one sign; mixed signs, such as `{ months: 1, days: -1 }`, are lost.
+- `structuredClone`, `postMessage` and IndexedDB give a plain object without the methods, so send `toISOString()` and read it back with `yuga.duration(text)`. Each part keeps its sign: `{ months: 1, days: -1 }` is `P1M-1D`.
 - `console.log` and `util.inspect` print a duration readably in Node.js, Deno and Bun, as its `toISOString()` in `Duration<…>`, in development only: a production build (`process.env.NODE_ENV === "production"`) prints the raw object.
 - `toTemporal` needs whole years, months, weeks and days, and parts of one sign. It returns `null` otherwise. A fraction of a millisecond is split into whole microseconds and nanoseconds: 8572678.37 ms is `PT2H22M52.67837S`, with 370 microseconds and no nanoseconds.
 

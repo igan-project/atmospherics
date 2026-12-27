@@ -39,7 +39,14 @@ Export the factory your app uses, the same as one made by `with`. A factory made
 
 ## Locale packs
 
-Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack makes its text the same in every browser, CLDR's. Without it everything works too, with the engine's own text.
+Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack writes CLDR's text for its names, formats, relative words, durations, date ranges and rule descriptions, so that browsers agree. A few date ranges still differ ([yuga#626](https://github.com/igan-project/yuga/issues/626)). Without a pack everything works too, with the engine's own text.
+
+For example, `format("LLLL")` of 15 May 2024 at 15:20 in Hindi, in Safari (WebKit 27):
+
+| | Text |
+| --- | --- |
+| Without the pack | `बुधवार, 15 मई 2024, दोप॰ 3:20` |
+| With `yugajs/locale/hi` | `बुधवार, 15 मई 2024 को 3:20 PM बजे` |
 
 The app imports the packs it wants, one kind at a time, which is the smallest:
 
@@ -49,6 +56,8 @@ import frRecurrence from "yugajs/locale/recurrence/fr"; // rule descriptions, `r
 
 const french = yuga.locale("fr", [frRange, frRecurrence]);
 ```
+
+esbuild writes non-Latin text as escapes by default, which makes a pack bigger: set `charset: "utf8"`.
 
 The kinds are `words` (names, formats and relative words), `duration`, `range` and `recurrence`. A language has a pack of a kind only where there is something to add, so neither French (`fr`) nor German (`de`) has a `words` pack. A pack for an addon the factory doesn't have is ignored.
 

@@ -24,4 +24,4 @@ yuga("2024-05-01").isBetween("2024-05-01", "2024-06-01", "day", "[)"); // true
 isBetween(a: Parsable, b: Parsable, unit?: Unit | "isoWeek", inclusivity?: "()" | "[]" | "[)" | "(]"): boolean
 ```
 
-Checks if the instance is between two parsables, given in either order. It's exclusive by default, `"()"`. `[` includes the lower bound and `]` the upper one. With a unit it compares by that unit, as `isBefore` and `isAfter` do.
+Checks if the instance is between two parsables, given in either order. It's exclusive by default, `"()"`. `[` includes the lower bound and `]` the upper one. With a unit it compares by that unit, as `isBefore` and `isAfter` do. It is `false` when the instance or a bound is invalid.

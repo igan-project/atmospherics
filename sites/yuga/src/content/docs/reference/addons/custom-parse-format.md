@@ -38,6 +38,7 @@ Without the addon a string with a format is invalid.
 `Y YYYY YY M MM MMM MMMM D DD Do d dd ddd dddd H HH h hh m mm s ss S SS SSS A a Q Z ZZ X x`. Text in brackets is literal. [`weeks`](/reference/addons/weeks/) adds `w` and `ww`, and [`localized-format`](/reference/addons/localized-format/) adds `L`, `LT` and the others, installed before or after.
 
 - Missing fields default as in Day.js: the current year, the 1st of the month, midnight.
+- A month or day of 0 (`2024-00-10`) is the first, as in Day.js. Strict parsing rejects it.
 - A string that doesn't match is invalid, and so is an unknown month or weekday name. Text after the end of the format is ignored, the same as Day.js: `"2024-05-13 Monday morning"` in `"YYYY-MM-DD dddd"` is May 13th.
 - `A` reads the uppercase meridiem the locale writes and `a` the lowercase one.
 - A name (`dddd`, `ddd`, `dd`, `A`, `a`) is at most 5 words, and a word of a name (`MMMM` and `MMM` too) at most 64 characters. `Intl`'s longest names are 3 words and 24 characters; the limits keep a string that doesn't match from taking longer the longer it is.

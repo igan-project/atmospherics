@@ -55,6 +55,10 @@ night.add(1, "day").format(); // "2024-04-01T01:30:00+02:00"
 
 The [`is-dst`](/reference/addons/is-dst/) addon checks if an instance is in daylight saving time, Moment.js's `isDST()`.
 
+## Before standard time
+
+For a date before a zone adopted standard time, such as Dublin in 1900, the offset `format()` prints is rounded to 15 minutes, as in Day.js. So that text doesn't read back as exactly the same moment. `toISOString()` does.
+
 ## The default time zone
 
 `yuga.tz.default(zone)` returns a new factory whose new instances are in `zone` when they don't name one. Factories are immutable, so export the one your app uses. `yuga.tz.guess()` is the system's time zone.

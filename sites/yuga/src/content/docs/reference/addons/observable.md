@@ -92,11 +92,12 @@ yuga.every("second", { signal: controller.signal }).subscribe({
 
 A subscriber that throws doesn't stop the others or the source: its error is reported with `reportError`, or `console.error`.
 
-It returns a function that unsubscribes, and calling it again does nothing. The function has an `unsubscribe` property that is the same function, and is disposable with `using` when the runtime has `Symbol.dispose`.
+It returns a function that unsubscribes, and calling it again does nothing. The function has an `unsubscribe` property that is the same function. TypeScript refuses `using` on the function itself, since `Symbol.dispose` is optional. Where the runtime has `DisposableStack`, give the function to a stack. Elsewhere call it.
 
 ```ts nocheck
 {
-  using _ = yuga.every("hour").subscribe((now) => console.log(now.hour()));
+  using stack = new DisposableStack();
+  stack.defer(yuga.every("hour").subscribe((now) => console.log(now.hour())));
 } // unsubscribed here
 ```
 
@@ -191,11 +192,12 @@ Without `deep`, only the first of those three would log.
 
 A subscriber that throws doesn't stop the method or the other subscribers: its error is reported with `reportError` (in a page) or `console.error`. An invalid date is passed like any other. A frozen or non-extensible instance can't be subscribed to, and the function returned does nothing.
 
-It returns a function that unsubscribes, and calling it again does nothing. The function has an `unsubscribe` property that is the same function, and is disposable with `using` when the runtime has `Symbol.dispose`:
+It returns a function that unsubscribes, and calling it again does nothing. The function has an `unsubscribe` property that is the same function. TypeScript refuses `using` on the function itself, since `Symbol.dispose` is optional. Where the runtime has `DisposableStack`, give the function to a stack. Elsewhere call it:
 
 ```ts nocheck
 {
-  using _ = day.subscribe((next) => console.log(next.toString()));
+  using stack = new DisposableStack();
+  stack.defer(day.subscribe((next) => console.log(next.toString())));
 } // unsubscribed here
 ```
 

@@ -18,7 +18,7 @@ yuga(Temporal.PlainDate.from("2024-05-15")); // 2024-05-15 00:00
 yuga("2024-05-15").add({ months: 1, days: 1 }); // 2024-06-16
 ```
 
-Without the addon an object, a BigInt, a `Temporal.PlainDate` and a `Temporal.PlainDateTime` are invalid instances. An array isn't read as values either: it falls back to `Date`, which reads `[2024, 4, 15]` as the text "2024,4,15", a different date. `Temporal.ZonedDateTime` and `Temporal.Instant` are read by core, see [Temporal](/guides/temporal/).
+Without the addon an array, an object, a BigInt, a `Temporal.PlainDate` and a `Temporal.PlainDateTime` are invalid instances. `Temporal.ZonedDateTime` and `Temporal.Instant` are read by core, see [Temporal](/guides/temporal/).
 
 ## Adds
 
@@ -77,6 +77,7 @@ yuga("2024-05-15").subtract({ weeks: 1, days: 1 }); // 2024-05-07
 ## Differences from Day.js
 
 - Years 0 to 99 stay as written: `[50, 0, 1]` is the year 50, and `{ year: 50 }` too. Day.js reads them as 1950 and 19xx. `year: 0` is the current year in both.
+- An object with a key that isn't a unit is invalid. Day.js ignores such keys.
 - A single value, `[2024]`, is January 1st, the same as the string `"2024"`.
 - Inside a parsed object `day` is the day of the month, while `set({ day })` is the weekday. This is the same as Day.js.
 - One addon where Day.js has four plugins: [migrating](/start/from-dayjs/#plugins) installs `inputs` once for any of them.

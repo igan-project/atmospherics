@@ -51,7 +51,7 @@ yuga("Wed, 15 May 2024 10:20:00 GMT").isValid(); // false
 Two addons read them, and you install the one your data needs:
 
 - [`lenientParse`](/reference/addons/lenient-parse/) reads Day.js's loose form (`2024/05/15`, `20240515`, `2024-5-5`) and every other string the way `Date` does (`May 15, 2024`). What `Date` reads differs between engines.
-- [`rfc2822`](/reference/addons/rfc2822/) reads RFC 2822 strings (`Wed, 15 May 2024 10:20:00 GMT`) the same in every engine: English names whatever the locale, the `GMT`, `UT` and US time zone names (`EST`, `PDT`…), two-digit years, and an invalid weekday makes the string invalid.
+- [`rfc2822`](/reference/addons/rfc2822/) reads RFC 2822 strings (`Wed, 15 May 2024 10:20:00 GMT`) the same in every engine: English names whatever the locale, the `GMT`, `UT` and US time zone names (`EST`, `PDT`…), two-digit years, and an invalid weekday makes the string invalid. The text of `toUTCString()` is RFC 2822's, so reading it back needs `rfc2822` or `lenientParse`.
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -97,7 +97,7 @@ yuga("2024-W20-3"); // Wednesday of week 20.
 yuga("2024-136"); // The 136th day of 2024.
 ```
 
-Without it, ordinal dates such as `2024-136` and the basic format (`20240515T102030`) are invalid in core.
+Without it, ordinal dates such as `2024-136` and the basic format (`20240515T102030`) are invalid in core. Postgres's `timestamptz` text with a whole-hour offset (`2024-01-05 10:00:00+00`) needs `yugajs/addons/iso` too.
 
 ## Other inputs
 

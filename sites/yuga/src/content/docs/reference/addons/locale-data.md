@@ -76,7 +76,7 @@ The data of the instance's locale.
 | `weekdaysShort()` | The short weekday names. With an instance, its short weekday name. |
 | `weekdaysMin()` | The minimal weekday names. With an instance, its minimal weekday name. |
 | `firstDayOfWeek()` | The first day of the week, 0 is Sunday. |
-| `longDateFormat(token)` | The template of `LT`, `LTS`, `L`, `LL`, `LLL`, `LLLL` or a short form, `undefined` for any other token. |
+| `longDateFormat(token)` | The template of `LT`, `LTS`, `L`, `LL`, `LLL`, `LLLL` or a short form, `null` for any other token. |
 | `meridiem(hour, minute, isLowercase)` | The meridiem of an hour, `"AM"` or `"PM"` by default. |
 | `ordinal(number)` | The ordinal of a number, `"1st"` in English. |
 

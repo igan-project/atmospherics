@@ -95,7 +95,7 @@ declare module "yugajs" {
 
 ## In another calendar
 
-These are the calendar's: `year()`, `month()`, `date()`, `daysInMonth()` and their setters, `add`, `subtract`, `startOf`, `endOf`, `isSame` and `diff` by day, week, month, quarter and year, `format` and parsing with [`custom-parse-format`](/reference/addons/custom-parse-format/). `MMM` and `MMMM` are `Intl`'s names of the calendar's months in the instance's locale, `N` and `NNNN` the era and `yyyy` the year of the era. [`day-of-year`](/reference/addons/day-of-year/) and [`is-leap-year`](/reference/addons/is-leap-year/) give the calendar's day of the year and leap year, installed before or after.
+These are the calendar's: `year()`, `month()`, `date()`, `daysInMonth()` and their setters, `add`, `subtract`, `startOf`, `endOf`, `isSame` and `diff` by day, week, month, quarter and year (a year of 13 months has four quarters too: the 10th month and later are the fourth, which ends with the year), `format` and parsing with [`custom-parse-format`](/reference/addons/custom-parse-format/). `MMM` and `MMMM` are `Intl`'s names of the calendar's months in the instance's locale, `N` and `NNNN` the era and `yyyy` the year of the era. [`day-of-year`](/reference/addons/day-of-year/) and [`is-leap-year`](/reference/addons/is-leap-year/) give the calendar's day of the year and leap year, installed before or after.
 
 The 13th month of the Coptic and Ethiopic years has its name too:
 

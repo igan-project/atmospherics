@@ -25,4 +25,6 @@ String parsables core doesn't read. Core reads the rest the same.
 
 - **RFC 9557**, Temporal's `toString()`: `2024-05-15T10:20:30+02:00[Europe/Paris]` is the moment, in that time zone. An offset the zone doesn't have at that time is invalid, and so is a calendar other than ISO's. `yuga(instance.toTemporal().toString())` is the same instance.
 - **The basic format**, `20240515T102030+0200`, offsets of hours only (`+02`) or with seconds (`+05:30:15`), and comma fractions (`10:20:30,5`).
+- **Expanded years with an annotation**, `+010000-05-15T10:20:00+02:00[Europe/Paris]`, as Temporal writes the years outside 0000 to 9999.
+- **Postgres's `timestamptz` text** with a whole-hour offset (`2024-01-05 10:00:00+00`).
 - **Week dates**, `2024-W20-3`, and **ordinal dates**, `2024-136`, read in the instance's time zone like `2024-05-15`.
