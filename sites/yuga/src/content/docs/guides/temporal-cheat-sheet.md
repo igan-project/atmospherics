@@ -213,7 +213,7 @@ tokyo.valueOf(); // 1715736000000
 
 ## Check validity
 
-`Date` gives an invalid date, `Temporal` throws, yuga gives an invalid instance. `isValid()` also takes the format and the strictness, so `2024-02-30` is caught.
+`Date` gives an invalid date, `Temporal` throws, yuga gives an invalid instance. Core [rolls a field out of range over](/guides/parsing/#strict-parsing): parse with a format and `true` (the `custom-parse-format` addon), and `2024-02-30` is caught.
 
 ```ts
 isNaN(new Date("nope").getTime()); // true

@@ -39,7 +39,7 @@ Export the factory your app uses, the same as one made by `with`. A factory made
 
 ## Locale packs
 
-Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack writes CLDR's text for its names, formats, relative words, durations, date ranges and rule descriptions, so that browsers agree. A few date ranges still differ ([yuga#626](https://github.com/igan-project/yuga/issues/626)). Without a pack everything works too, with the engine's own text.
+Every language works without a pack: names and formats come from the engine's `Intl`. Engines don't always write the same text, mostly Safari and older ones. A language's pack writes CLDR's text for its names, formats, relative words, durations, date ranges and rule descriptions, so that browsers agree. A few date ranges still differ ([yuga#626](https://github.com/igan-project/yuga/issues/626)). Without a pack everything works too, with the engine's own text, except rule descriptions: `Intl` has no words for them, so a language other than English needs its [recurrence pack](/reference/addons/recurrence/#in-words).
 
 For example, `format("LLLL")` of 15 May 2024 at 15:20 in Hindi, in Safari (WebKit 27):
 
@@ -51,10 +51,40 @@ For example, `format("LLLL")` of 15 May 2024 at 15:20 in Hindi, in Safari (WebKi
 The app imports the packs it wants, one kind at a time, which is the smallest:
 
 ```ts
+import { yuga as base } from "yugajs";
+import { format } from "yugajs/addons";
 import frRange from "yugajs/locale/range/fr"; // date ranges, the `interval` addon
 import frRecurrence from "yugajs/locale/recurrence/fr"; // rule descriptions, `recurrence`
 
+const yuga = base.with(format);
+
 const french = yuga.locale("fr", [frRange, frRecurrence]);
+```
+
+A pack's address ends in the language's tag, such as `yugajs/locale/pt-BR` or `yugajs/locale/range/fr`; the tags are the files of the package's `dist/locale/` folder, and not every tag has every kind. There is no `en-US` pack. `en` is yuga's default English, with Day.js's formats (`L` is `03/01/2026`), and `en-US` is the engine's US English (`L` is `3/1/2026`, `LLL` has "at"): for that, use `yuga.locale("en-US")` with no pack.
+
+### Several languages
+
+A factory keeps the packs of earlier `locale` calls, so chain one call for each language. The last is the factory's language, and `date.locale(tag)` changes an existing date to any of them. A factory given a date keeps the date's language, so switch with `date.locale()`, not by passing the date to another factory:
+
+```ts
+import { yuga as base } from "yugajs";
+import { localizedFormat } from "yugajs/addons";
+
+const load = {
+  de: () => import("yugajs/locale/de").then((module) => module.default),
+  fr: () => import("yugajs/locale/fr").then((module) => module.default),
+};
+const yuga = base.with(localizedFormat);
+
+// Load the languages this user needs.
+const [dePack, frPack] = await Promise.all([load.de(), load.fr()]);
+const german = yuga.locale(frPack).locale(dePack);
+
+const date = german("2026-03-01");
+date.format("LL"); // "1. März 2026"
+date.locale("fr").format("LL"); // "1 mars 2026"
+german.locale("fr")(date).locale(); // "de"
 ```
 
 All the packs of a language add about 1.5 kB (brotli) to the bundle, from 0.2 kB to 2.8 kB for Arabic. One kind is less.
@@ -66,7 +96,11 @@ The kinds are `words` (names, formats and relative words), `duration`, `range` a
 `yugajs/locale/<tag>` holds every kind of a language:
 
 ```ts
+import { yuga as base } from "yugajs";
+import { format } from "yugajs/addons";
 import fr from "yugajs/locale/fr";
+
+const yuga = base.with(format);
 
 yuga.locale(fr)("2024-05-15").format("dddd"); // "mercredi"
 ```
@@ -88,7 +122,11 @@ yugajs: this factory has no packs for "fr", its text is the engine's. Import the
 A pack also serves the regions that write what it does: `pt-PT`'s names are `pt-AO`'s, and `en-001`'s are `en-AU`'s. Some regions have packs of their own (`de-AT`). Any other, such as `de-LI`, doesn't use the language's pack by itself: pass the pack with the tag.
 
 ```ts
+import { yuga as base } from "yugajs";
+import { format } from "yugajs/addons";
 import deRange from "yugajs/locale/range/de";
+
+const yuga = base.with(format);
 
 const liechtenstein = yuga.locale("de-LI", [deRange]);
 ```
@@ -123,7 +161,43 @@ yuga("2024-05-15").locale("en-gb").startOf("week").format("dddd"); // "Sunday"
 
 Define your names before you first use the language with a pack: a factory that has read a name keeps what it read ([yuga#604](https://github.com/igan-project/yuga/issues/604)).
 
-A partial object under a name of your own (`"en-work"`), which `Intl` has no data for, is merged over English.
+A partial object under a new name is merged over the locale `Intl` builds for it, and over English when `Intl` has no data for the name. `Intl` does read `en-work`, as English (`Work` is a script subtag). Its locale has `$months` and `$monthsShort`, the names for a date with a day before the month, so to change the months of such a date give those too:
+
+```ts
+import { yuga as base } from "yugajs";
+import { format } from "yugajs/addons";
+
+const yuga = base.with(format);
+const monthsShort = ["Ja", "Fe", "Mr", "Ap", "My", "Jn", "Jl", "Au", "Se", "Oc", "No", "De"];
+
+yuga.define({ locales: { "en-short": { monthsShort } } });
+yuga("2026-03-04").locale("en-short").format("MMM"); // "Mr"
+yuga("2026-03-04").locale("en-short").format("D MMM"); // "4 Mar"
+
+yuga.define({ locales: { "en-tiny": { monthsShort, $monthsShort: monthsShort } } });
+yuga("2026-03-04").locale("en-tiny").format("D MMM"); // "4 Mr"
+```
+
+### Ordinals (`Do`)
+
+`Intl` has no ordinals and the packs don't add them: without a definition `Do` is `1st` in English and the plain number elsewhere. A locale you define by the language's tag adds them:
+
+```ts
+import { yuga as base } from "yugajs";
+import { advancedFormat, format } from "yugajs/addons";
+
+const yuga = base.with(format, advancedFormat);
+
+yuga.define({
+  locales: {
+    fr: { ordinal: (n) => (n === 1 ? "1er" : `${n}`) },
+    de: { ordinal: (n) => `${n}.` },
+  },
+});
+
+yuga("2026-03-01").locale("fr").format("Do MMMM"); // "1er mars"
+yuga("2026-03-01").locale("de").format("Do MMMM"); // "1. März"
+```
 
 `date.locale()` takes a name only, not an object.
 
