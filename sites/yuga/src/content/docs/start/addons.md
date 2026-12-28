@@ -64,9 +64,34 @@ withLeap("2024-05-15").isLeapYear(); // true
 base("2024-05-15").isLeapYear();
 ```
 
-The error names what the factory has: for `base` it is `Property 'isLeapYear' does not exist on type 'YugaMembers<never>'`, and for `base.with(weeks, dayOfYear)` it is `... on type 'Yuga<"weeks" | "dayOfYear">'`. Members one addon adds to another's values appear only when both are installed: `intervals()` and `observe()` on a recurrence rule need `interval` and `observable`, and a rule's `duration` is a `Duration` with `duration`.
+The error names what the factory has: for `base` it is `Property 'isLeapYear' does not exist on type 'Yuga<never>'`, and for `base.with(weeks, dayOfYear)` it is `... on type 'Yuga<"dayOfYear" | AddonIds<Id>>'`. Members one addon adds to another's values appear only when both are installed: `intervals()` and `observe()` on a recurrence rule need `interval` and `observable`, and a rule's `duration` is a `Duration` with `duration`.
 
-In your own signatures write `Yuga<...>` or `Factory<...>` with the ids of the addons (`Yuga<"isLeapYear">`). `Yuga` alone means core only. You rarely write them: the type of the `yuga` you export from your module already has them. To add types for an addon of your own, see [Write an addon](/guides/write-an-addon/#types).
+In your own signatures, take the types from the module that exports your `yuga`:
+
+```ts
+import { yuga as base } from "yugajs";
+import { interval } from "yugajs/addons";
+
+export const yuga = base.with(interval);
+export type Yuga = ReturnType<typeof yuga>;
+export type Interval = ReturnType<typeof yuga.interval>;
+
+export const days = (range: Interval): number => range.length("day");
+export const tomorrow = (date: Yuga): Yuga => date.add(1, "day");
+```
+
+A function that takes a date of any factory, and gives back the same kind, makes the addons' ids its type parameter:
+
+```ts
+import { yuga } from "yugajs";
+import { isLeapYear } from "yugajs/addons";
+
+const nextDay = <Ids extends string>(date: yuga.Yuga<Ids>) => date.add(1, "day");
+
+nextDay(yuga.with(isLeapYear)("2024-05-15")).isLeapYear(); // true, `isLeapYear` is still there
+```
+
+To name the addons yourself, write `yuga.Yuga<...>` or `yuga.Factory<...>` with their ids (`yuga.Yuga<"isLeapYear">`). The `Yuga` type that `yugajs` exports by itself is a core instance and takes no ids. To add types for an addon of your own, see [Write an addon](/guides/write-an-addon/#types).
 
 ### Functions that take any factory
 
@@ -105,7 +130,7 @@ Don't make the ids the type parameter, as in `<Ids extends string>(factory: base
 - **Dependencies are installed** for you, first, with their default config: `durationFormat` needs `duration`, `format` needs `locales`, and `weeks` needs `format` and `setters`. A dependency that's installed already is never installed again, so its config stays. `relativeTime` installs `diff`, `interval` installs `duration`, `diff`, `bounds` and `format`, and `recurrence` installs `zoneNames`, `bounds`, `format` and `setters`. Check the page of each addon you use: it names the addons it installs, and the ones they install come with them.
 - **Settings are copied** from the factory you called `with` on when the new one is made (the current locale, the default time zone), then they are independent: `child.locale("fr")` doesn't change the parent's. Time zone data and registered locales are shared by every factory, so a locale you register or change with `updateLocale` is there in all of them.
 - **Instances work across factories at run time.** `isSame`, `diff` and the other comparisons take an instance of any factory, `yuga.isYuga()` is true for an instance of any of them, and a method returns an instance of the factory it was called on. `yuga(instance)` moves an instance into another factory.
-- **In types, a bigger factory doesn't take a smaller one's values.** An instance, duration, interval or rule from a factory with fewer addons is not assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps(other)`, `conflicts(other)`) is the exception: it takes one from any factory.
+- **In types, a bigger factory doesn't take a smaller one's values.** An instance, duration, interval or rule from a factory with fewer addons is not assignable to the type of one with more: `const a: yuga.Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A method that takes another interval, rule or duration (`overlaps(other)`, `conflicts(other)`) is the exception: it takes one from any factory.
 
 ## Combine factories
 

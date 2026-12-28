@@ -13,7 +13,7 @@ dayjs().add(1, "month").format("D MMMM YYYY");
 yuga().add(1, "month").format("D MMMM YYYY");
 ```
 
-`./yuga` is the one module that holds your setup, replacing the `dayjs.extend(...)` calls: see [One module](#one-module). Types are renamed the same way: an instance is a `Yuga` (`import type { Yuga } from "yugajs"`), where Day.js has `Dayjs`.
+`./yuga` is the one module that holds your setup, replacing the `dayjs.extend(...)` calls: see [One module](#one-module). Types are renamed the same way: an instance is a `Yuga`, where Day.js has `Dayjs`. Import it from your module (`import type { Yuga } from "./yuga"`): the `Yuga` type of `yugajs` is a core instance, without your addons' methods.
 
 Every Day.js core API is implemented and tested against Day.js. Differences are only in edge cases where yuga follows Moment.js or Temporal instead of a Day.js quirk; they're listed [below](#intentional-differences).
 
@@ -80,6 +80,7 @@ it generates
 import { yuga as base } from "yugajs";
 import {
   bounds,
+  conversions,
   diff,
   duration,
   format,
@@ -99,6 +100,7 @@ export const yuga = base.with(
   get,
   lenientParse,
   rfc2822,
+  conversions,
   setters,
   zoneNames,
   duration,
@@ -110,7 +112,7 @@ export type Yuga = ReturnType<typeof yuga>;
 
 - Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `format`, `get`, `lenientParse`, `rfc2822`, `conversions`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
 - The `extend` calls of every file become the module after them, in order, with each addon once. Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins are one addon, `inputs`. The `extend` calls are removed.
-- Every `dayjs` import and `require` in every file is rewritten to import `yuga` from the module, with the right relative path for each file. Types still come from `yugajs`.
+- Every `dayjs` import and `require` in every file is rewritten to import `yuga` from the module, with the right relative path for each file. `Dayjs` becomes the module's `Yuga`, and the other types come from `yugajs`.
 - An `extend` in a block (a condition, a function), after a braceless `if`, in a loop or a `case` becomes unconditional in the module, with a warning and a TODO where it was.
 - A plugin with a config (`relativeTime` with options) gets its own `with`, as a tuple: `.with([relativeTime, { thresholds: [] }])`. If two files give the same plugin different configs, the first one wins as in Day.js, and the other is kept as a `// TODO(yuga):` in the module.
 - A plugin that isn't an official one (your own, or from npm) can't be moved: the module has a TODO for it.
@@ -122,7 +124,11 @@ export type Yuga = ReturnType<typeof yuga>;
 - A module the codemod wrote on an earlier run (it carries a header comment) gets the addons it lacks added to its `with(...)`, with their imports. Its line endings and byte order mark are kept, and a run that changes nothing leaves the file alone.
 - A hand-written module is left untouched, and so is one the codemod can't edit safely: an addon's name already used for something else in the file, a spread or a computed entry in `with`, mixed line endings, or a file it can't parse. The converted files still import it, so the run prints which addons the code needs and the module lacks, with the `.with(...)` to add, and exits with status 1. Add them yourself and run your type check.
 
-Without the codemod, do the same by hand: make the module with the addons your code uses, and import it where you imported `dayjs`. A call to a method whose addon isn't installed is a type error, so TypeScript shows what is missing.
+Without the codemod, do the same by hand: make the module with the addons your code uses, and import it where you imported `dayjs`. A call to a method whose addon isn't installed is a type error, so TypeScript shows what is missing. Export the instance's type from the module too, for your own signatures:
+
+```ts nocheck
+export type Yuga = ReturnType<typeof yuga>;
+```
 
 ```ts nocheck
 // src/yuga.ts
@@ -192,10 +198,11 @@ The ones you're most likely to meet:
 - The system's time zone is read once. A change of `process.env.TZ` at runtime isn't followed, where Day.js follows it.
 - `isToday()` and its siblings compare with today in the instance's time zone, not the system's.
 - Month and weekday names come from `Intl`, not Day.js's locale files.
+- `Do` has English suffixes only: a language has no ordinals until you [define them](/guides/locales/#ordinals-do). Day.js's French `1er mars` and German `1. März` are these.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".
 - Input of the declared types doesn't throw. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
 
-The [Day.js parity](/about/dayjs-parity/) document has every API, its status and all 34 differences, each tested against Day.js.
+The [Day.js parity](/about/dayjs-parity/) document has every API, its status and all 41 differences, each tested against Day.js.
 
 ## From Moment.js
 
