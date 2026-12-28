@@ -32,7 +32,7 @@ endOf(unit: Unit | "isoWeek"): Yuga
 
 The start or end of a unit in the instance's time zone. The end is the start of the next unit minus 1 ms.
 
-- `"week"` starts on the `weekStart` of the instance's locale (Sunday in `en`, Monday in `en-gb`). `"isoWeek"` always starts on Monday.
+- `"week"` starts on the `weekStart` of the instance's locale (Sunday in `en`, Monday in `en-gb`). `"isoWeek"` always starts on Monday. For another first day, give the date [a week rule](/reference/addons/periods/#a-week-that-starts-on-wednesday), or [define the locale's `weekStart`](/guides/locales/#your-own-locale).
 - Calendar units start at midnight on the wall clock. A midnight the time zone skips moves forward.
 - `"hour"`, `"minute"` and `"second"` round the wall clock down and keep the instance's offset when it is valid: the repeated hour of a DST change starts at its own 01:00, the same as Moment.js.
 - Milliseconds and no unit return the same moment. An unknown unit gives an invalid instance.

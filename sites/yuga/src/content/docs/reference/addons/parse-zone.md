@@ -40,7 +40,7 @@ Creates an instance at the offset written in a string, with the same arguments a
 
 ```ts
 import { yuga as base } from "yugajs";
-import { customParseFormat, iso } from "yugajs/addons";
+import { customParseFormat, iso, parseZone } from "yugajs/addons";
 
 const yuga = base.with(customParseFormat, iso, parseZone);
 

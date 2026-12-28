@@ -20,6 +20,8 @@ length.locale("fr").toLocaleString({ style: "long" }); // "1 heure et 30 minutes
 length.format("h [hrs], m [min]"); // "1 hr, 30 mins"
 ```
 
+Text from `Intl` can have no-break (U+00A0) spaces, between a number and its unit, where an example here shows plain ones, so a copied string isn't always equal to it.
+
 ## Adds
 
 ### `toLocaleString()`

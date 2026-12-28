@@ -58,7 +58,7 @@ It completes when the rule has no more occurrences (`count`, `until`, or an inva
 
 ```ts
 import { yuga as base } from "yugajs";
-import { recurrence } from "yugajs/addons";
+import { observable, recurrence } from "yugajs/addons";
 
 const yuga = base.with(observable, recurrence);
 

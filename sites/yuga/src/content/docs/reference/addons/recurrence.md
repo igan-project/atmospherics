@@ -154,7 +154,8 @@ for (const date of workdays.iterate("2024-03-01")) {
 A rule with a `duration` has occurrences that last. Each is a window, `[start, start + duration)`, and `rule.duration()` is the duration (a [`Duration`](/reference/addons/duration/), `null` when unset or invalid), with the [`duration`](/reference/addons/duration/) addon. `rule.options.duration` is what the rule was given.
 
 ```ts
-import { duration } from "yugajs/addons";
+import { yuga as base } from "yugajs";
+import { duration, recurrence } from "yugajs/addons";
 
 const yuga = base.with(recurrence, duration);
 const standup = yuga.recurrence(
@@ -177,7 +178,8 @@ standup.toString(); // "DTSTART:20240101T090000\nRRULE:FREQ=DAILY;BYDAY=MO,TU,WE
 With the [`interval`](/reference/addons/interval/) addon installed too, in either order, `intervals(from, to)` is the occurrences in a range as intervals of the rule's duration, and an all-day rule's are whole days. `between` and `intervals` take an `Interval` as the range.
 
 ```ts
-import { interval } from "yugajs/addons";
+import { yuga as base } from "yugajs";
+import { interval, recurrence } from "yugajs/addons";
 
 const yuga = base.with(recurrence, interval);
 const rule = yuga.recurrence({ frequency: "daily", duration: "PT2H" }, "2024-01-01 23:00");
@@ -206,6 +208,56 @@ locale(preset: string): Recurrence
 - `with` is a new rule with some options changed. `undefined` removes one.
 - `tz` is the same rule in another time zone, at the same moments: a 09:00 rule in New York is a 15:00 rule in Paris. With `keepLocalTime` it keeps the wall clock, and an all-day rule always keeps its dates.
 - `locale` gets the locale of the occurrences, or returns the rule with another one.
+
+#### One occurrence
+
+To cancel one occurrence, add its date to `exclude`. To move it, add its new date to `dates` too. A date in `exclude` is removed even when `dates` has it.
+
+```ts
+import { yuga as base } from "yugajs";
+import { format, recurrence } from "yugajs/addons";
+
+const yuga = base.with(recurrence, format);
+
+const weekly = yuga.recurrence({ frequency: "weekly", count: 3 }, "2026-03-02 09:00");
+
+// Move 9 March to 10 March at 14:00.
+const moved = weekly.with({
+  exclude: [...weekly.options.exclude, "2026-03-09 09:00"],
+  dates: [...weekly.options.dates, "2026-03-10 14:00"],
+});
+
+[...moved.all()].map((date) => date.format("D HH:mm")); // ["2 09:00", "10 14:00", "16 09:00"]
+```
+
+#### From a calendar event
+
+A rule's text has the `DTSTART`, `RRULE`, `RDATE` and `EXDATE` lines only: a whole `VEVENT` is invalid. Pick those lines, and give the event's length, from `DTSTART` to `DTEND`, as `duration`:
+
+```ts
+import { yuga as base } from "yugajs";
+import { duration, format, recurrence } from "yugajs/addons";
+
+const yuga = base.with(recurrence, duration, format);
+
+const event = [
+  "BEGIN:VEVENT",
+  "UID:1@example.com",
+  "SUMMARY:Standup",
+  "DTSTART;TZID=Europe/Paris:20260302T090000",
+  "DTEND;TZID=Europe/Paris:20260302T091500",
+  "RRULE:FREQ=WEEKLY;COUNT=3",
+  "EXDATE;TZID=Europe/Paris:20260309T090000",
+  "END:VEVENT",
+].join("\r\n");
+
+const lines = event.split("\r\n").filter((line) => /^(DTSTART|RRULE|RDATE|EXDATE)[;:]/.test(line));
+const standup = yuga.recurrence(lines.join("\n")).with({ duration: "PT15M" });
+
+[...standup.all()].map((date) => date.format("D HH:mm")); // ["2 09:00", "16 09:00"]
+```
+
+A long line can be folded (the next one starts with a space): join folded lines before picking them.
 
 ### Output
 
@@ -252,7 +304,11 @@ rule.humanize({ start: true, zone: false }); // "every 2 weeks on Monday and Wed
 For another language, import its recurrence [pack](/guides/locales/#locale-packs):
 
 ```ts
+import { yuga as base } from "yugajs";
+import { recurrence } from "yugajs/addons";
 import fr from "yugajs/locale/recurrence/fr";
+
+const yuga = base.with(recurrence);
 
 const french = yuga.locale("fr", [fr]);
 const rule = french.recurrence(
@@ -298,7 +354,8 @@ birthday.next("2025-01-01")?.tz("America/New_York", true).date(); // 10
 `calendar` and `skip` are RFC 7529's `RSCALE` and `SKIP`, written `RSCALE=HEBREW;SKIP=FORWARD` in text. Install the [`chronology`](/reference/addons/chronology/) addon, which has the calendars (or [`custom-chronology`](/reference/addons/custom-chronology/) for your own). `byMonth`, `byMonthDay`, `byYearDay` and the nth weekday of `byDay` are then the calendar's. The start, `until` and the occurrences stay Gregorian instants.
 
 ```ts
-import { chronology } from "yugajs/addons";
+import { yuga as base } from "yugajs";
+import { chronology, recurrence } from "yugajs/addons";
 
 const yuga = base.with(recurrence, chronology);
 
