@@ -96,11 +96,11 @@ import {
 export const yuga = base.with(
   diff,
   bounds,
+  conversions,
   format,
   get,
   lenientParse,
   rfc2822,
-  conversions,
   setters,
   zoneNames,
   duration,
@@ -110,7 +110,7 @@ export const yuga = base.with(
 export type Yuga = ReturnType<typeof yuga>;
 ```
 
-- Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `format`, `get`, `lenientParse`, `rfc2822`, `conversions`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
+- Every project that uses Day.js gets the addons of Day.js's core first (`diff`, `bounds`, `conversions`, `format`, `get`, `lenientParse`, `rfc2822`, `setters`, `zoneNames`), even with no `extend`. `format` installs `locales`, so a locale switched by a tag needs nothing more.
 - The `extend` calls of every file become the module after them, in order, with each addon once. Day.js's `arraySupport`, `bigIntSupport` and `objectSupport` plugins are one addon, `inputs`. The `extend` calls are removed.
 - Every `dayjs` import and `require` in every file is rewritten to import `yuga` from the module, with the right relative path for each file. `Dayjs` becomes the module's `Yuga`, and the other types come from `yugajs`.
 - An `extend` in a block (a condition, a function), after a braceless `if`, in a loop or a `case` becomes unconditional in the module, with a warning and a TODO where it was.
@@ -198,7 +198,7 @@ The ones you're most likely to meet:
 - The system's time zone is read once. A change of `process.env.TZ` at runtime isn't followed, where Day.js follows it.
 - `isToday()` and its siblings compare with today in the instance's time zone, not the system's.
 - Month and weekday names come from `Intl`, not Day.js's locale files.
-- `Do` has English suffixes only: a language has no ordinals until you [define them](/guides/locales/#ordinals-do). Day.js's French `1er mars` and German `1. März` are these.
+- `Do` has English suffixes only: a language has no ordinals until you [define them](/guides/locales/#ordinals-do). Day.js writes `1er mars` in French and `1. März` in German from its locale files.
 - `duration.format()` prints `0` for a missing part where Day.js prints "undefined".
 - Input of the declared types doesn't throw. Where Day.js throws, as `toISOString()` of an invalid date or an unknown time zone does, yuga gives an invalid instance, `NaN`, `"Invalid Date"` or `null`.
 

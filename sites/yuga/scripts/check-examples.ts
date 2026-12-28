@@ -53,7 +53,7 @@ const check = (directory: string, files: string[], version: string) => {
     blocks.forEach((code, index) => {
       const body = code.replace(imports, "");
       // A block with a `yuga` of its own, made or imported as it is, takes no factory from the page.
-      const own = /^(?:export )?const yuga\b|^import \{ (?:type )?yuga[ ,].*"yugajs";$/m.test(code);
+      const own = /^(?:export )?const yuga\b|^import \{ (?:type )?yuga(?!\w| as ).*"yugajs";$/m.test(code);
       // The block's own imports first, then the page's for the names it neither imports nor declares.
       const taken = new Set([...body.matchAll(/^(?:export )?(?:const|let|function|type) (\w+)/gm)].map(([, name]) => name!));
       if (factory && !own) taken.add("yuga");

@@ -191,7 +191,6 @@ locale(preset: string): Interval
 
 Text from `Intl` can have thin (U+2009) spaces around a range's dash, where an example here shows plain ones, so a copied string isn't always equal to it.
 
-
 ```ts nocheck
 toISOString(): string
 toJSON(): string | null

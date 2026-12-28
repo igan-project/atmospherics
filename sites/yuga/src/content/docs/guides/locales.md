@@ -180,7 +180,7 @@ yuga("2026-03-04").locale("en-tiny").format("D MMM"); // "4 Mr"
 
 ### Ordinals (`Do`)
 
-`Intl` has no ordinals and the packs don't add them: without a definition `Do` is `1st` in English and the plain number elsewhere. A locale you define by the language's tag adds them:
+`Intl` has no ordinals and the packs don't add them: without a definition `Do` is `1st` in English and the plain number elsewhere. A locale you define by a tag adds them to that tag only: `fr` doesn't give them to `fr-CA`, define each tag you use:
 
 ```ts
 import { yuga as base } from "yugajs";

@@ -84,8 +84,8 @@ function wallTime(text: string, zone: string): "once" | "twice" | "never" {
   const date = yuga.tz(text, zone);
   const wall = "YYYY-MM-DD HH:mm";
   if (date.format(wall) !== text) return "never";
-  // Clocks go back by an hour, or by half an hour on Lord Howe Island.
-  const again = [30, 60].some((minutes) => date.add(minutes, "minute").format(wall) === text);
+  // Clocks go back by an hour, by half an hour on Lord Howe Island, by two hours in Antarctica/Troll.
+  const again = [30, 60, 120].some((minutes) => date.add(minutes, "minute").format(wall) === text);
   return again ? "twice" : "once";
 }
 

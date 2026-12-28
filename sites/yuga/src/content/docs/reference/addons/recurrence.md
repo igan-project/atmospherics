@@ -232,7 +232,7 @@ const moved = weekly.with({
 
 #### From a calendar event
 
-A rule's text has the `DTSTART`, `RRULE`, `RDATE` and `EXDATE` lines only: a whole `VEVENT` is invalid. Pick those lines, and give the event's length, from `DTSTART` to `DTEND`, as `duration`:
+A rule's text has the `DTSTART`, `RRULE`, `RDATE`, `EXDATE` and `DURATION` lines only: a whole `VEVENT` is invalid. Pick those lines. An event with `DTEND` has no `DURATION`: give its length, from `DTSTART` to `DTEND`, as `duration`:
 
 ```ts
 import { yuga as base } from "yugajs";
@@ -251,7 +251,7 @@ const event = [
   "END:VEVENT",
 ].join("\r\n");
 
-const lines = event.split("\r\n").filter((line) => /^(DTSTART|RRULE|RDATE|EXDATE)[;:]/.test(line));
+const lines = event.split("\r\n").filter((line) => /^(DTSTART|RRULE|RDATE|EXDATE|DURATION)[;:]/.test(line));
 const standup = yuga.recurrence(lines.join("\n")).with({ duration: "PT15M" });
 
 [...standup.all()].map((date) => date.format("D HH:mm")); // ["2 09:00", "16 09:00"]

@@ -37,12 +37,15 @@ yuga("not a date").format(); // "Invalid Date"
 
 In a test, fix the current time with your test runner's fake timers, such as `vi.useFakeTimers()` and `vi.setSystemTime(…)` in Vitest: yuga reads the time from `Date`, not `Temporal.Now`.
 
-```ts
-const now = Date.now;
-Date.now = () => Date.UTC(2026, 4, 15, 10);
+In `node:test` it's `mock.timers`:
 
+```ts nocheck
+import { mock } from "node:test";
+import { yuga } from "yugajs";
+
+mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 4, 15, 10) });
 yuga().toISOString(); // "2026-05-15T10:00:00.000Z"
-Date.now = now;
+mock.timers.reset();
 ```
 
 ## Read

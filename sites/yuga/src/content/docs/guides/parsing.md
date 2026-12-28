@@ -39,7 +39,7 @@ yuga.tz("2024-05-15 10:20", "Asia/Tokyo").format(); // "2024-05-15T10:20:00+09:0
 
 ## Strict parsing
 
-Core doesn't check that a date exists. In a string without `Z` or an offset, a field out of range rolls over into the next one. With `Z` or an offset, a month over 12 or an hour over 24 is invalid, but a day such as 30 February still rolls over:
+Core doesn't check that a date exists. In a string without `Z` or an offset, a field out of range rolls over into the next one. With `Z` or an offset, a month over 12, a day over 31, an hour over 24, a minute over 59 or a second over 60 is invalid, but a day such as 30 February still rolls over:
 
 ```ts
 import { yuga as base } from "yugajs";
