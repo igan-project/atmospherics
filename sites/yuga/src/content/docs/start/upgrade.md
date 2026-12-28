@@ -233,7 +233,7 @@ Several addons with configs go in one call. `yuga.ConfigArgs` is replaced by `yu
 
 ## Types
 
-- An instance, duration, interval or rule from a factory with fewer addons is no longer assignable to the type of one with more: `const a: Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A function that takes an interval of a bigger factory (`overlaps`) doesn't take one of a smaller factory in types, and does at run time.
+- An instance, duration, interval or rule from a factory with fewer addons is no longer assignable to the type of one with more: `const a: yuga.Yuga<"format"> = yuga()` is a type error when `yuga` has no `format`. The other way is fine. A function that takes an interval of a bigger factory (`overlaps`) doesn't take one of a smaller factory in types, and does at run time.
 - `yuga.Fields.Mutators` is removed.
 
 ## `yuga.$`

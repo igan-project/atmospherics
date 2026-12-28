@@ -126,6 +126,7 @@ The example has 2024-05-20 as a holiday, so the week of the 20th starts on the 2
 
 ```ts
 import { yuga as base } from "yugajs";
+import { businessDays, format } from "yugajs/addons";
 
 const yuga = base.with(format, [businessDays, { workingDays: [0, 1, 2, 3, 4], holidays: (day) => day.month() === 11 && day.date() === 25 }]);
 

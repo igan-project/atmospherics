@@ -25,7 +25,9 @@ yuga.parseFormat("hello"); // null
 yuga.parseFormat(text: string | number, options?: ParseFormatOptions): string | null
 ```
 
-Guesses the format of a date string. The format is made of `format` tokens, which [`custom-parse-format`](/reference/addons/custom-parse-format/) reads, so `yuga(text, format).format(format)` gives `text` back:
+Guesses the format of a date string. The format is made of `format` tokens, which [`custom-parse-format`](/reference/addons/custom-parse-format/) reads, so `yuga(text, format).format(format)` gives `text` back. A string with `Z` or an offset can differ: it's a moment, which `format` writes in the instance's time zone, with that zone's offset.
+
+For example:
 
 ```ts
 const text = "Thursday, February 6th, 2014 9:20pm";
@@ -40,6 +42,7 @@ if (template) {
 How it reads the string:
 
 - Month, weekday and meridiem names are read in the locale (`options.locale`, the factory's by default), and its ordinals too (`6th`).
+- A name from another language isn't known: it becomes literal text, and the format reads the string as a different date, strict parsing included. Give the locale.
 - Numbers are guessed from their size and place: `"2014-09-04"` is `YYYY-MM-DD` and `"31/12/2013"` is `DD/MM/YYYY`.
 - Dates that could be either order (`"03/04/2024"`) follow `options.preferredOrder`, the locale's order by default.
 - Other words are literals in brackets, and a `T` between a date and a time stays as it is.
@@ -72,6 +75,11 @@ yuga.parseFormat("03/04/2024", { preferredOrder: "DMY" }); // "DD/MM/YYYY"
 yuga.parseFormat("03/04/2024", { preferredOrder: "MDY" }); // "MM/DD/YYYY"
 yuga.parseFormat("03/04/2024", { locale: "en-GB" }); // "DD/MM/YYYY"
 yuga.parseFormat("jeudi 6 février 2014", { locale: "fr" }); // "dddd D MMMM YYYY"
+```
+
+```ts
+yuga.parseFormat("4 März 2026"); // "M [März] YYYY", which reads as 1 April 2026
+yuga.parseFormat("4 März 2026", { locale: "de" }); // "D MMMM YYYY"
 ```
 
 | Option | Type | Description |

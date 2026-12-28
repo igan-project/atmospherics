@@ -127,7 +127,7 @@ The duration in words, with the words and thresholds of the [`relative-time`](/r
 
 ```ts
 import { yuga as base } from "yugajs";
-import { relativeTime } from "yugajs/addons";
+import { duration, relativeTime } from "yugajs/addons";
 
 const yuga = base.with(duration, relativeTime);
 

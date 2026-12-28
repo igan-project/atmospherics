@@ -92,7 +92,7 @@ yuga(parsable, format | formats, strict);
 yuga(parsable, { format?, utc?, zone?, locale? });
 ```
 
-Formats need `customParseFormat` (see [Custom parse format](#custom-parse-format)), the same as Day.js's `customParseFormat` plugin. Without it a string with a format (or a list of formats, strict or not, in `yuga`, `yuga.utc` and `yuga.tz`) is invalid, never a throw: Day.js core ignores the format and parses the string as if it had none. Values that aren't strings ignore the format, strict or not. Core also parses `Temporal.ZonedDateTime` (keeping its time zone) and `Temporal.Instant`. `Temporal.PlainDateTime` and `Temporal.PlainDate` (read in the instance's time zone) need `plainDateSupport`: without it they are invalid.
+Formats need `customParseFormat` (see [Custom parse format](#custom-parse-format)), the same as Day.js's `customParseFormat` plugin. Without it a string with a format (or a list of formats, strict or not, in `yuga`, `yuga.utc` and `yuga.tz`) is invalid, never a throw: Day.js core ignores the format and parses the string as if it had none. Values that aren't strings ignore the format, strict or not. Core also parses `Temporal.ZonedDateTime` (keeping its time zone) and `Temporal.Instant`. `Temporal.PlainDateTime` and `Temporal.PlainDate` (read in the instance's time zone) need the [`inputs`](/reference/addons/inputs/) addon: without it they are invalid.
 
 Differences in edge cases:
 

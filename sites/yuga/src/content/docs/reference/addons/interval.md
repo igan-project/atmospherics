@@ -157,6 +157,21 @@ for (const day of yuga.interval("2024-05-15", "2024-05-18").iterate(1, "day")) {
 }
 ```
 
+Each step keeps the wall-clock time of the start. In a time zone, a start on a day without a midnight (6 September 2026 in Santiago) is at 01:00, so every later step is too. For days, take `startOf("day")` of each step:
+
+```ts
+import { yuga as base } from "yugajs";
+import { format, interval } from "yugajs/addons";
+
+const yuga = base.with(interval, format);
+const zone = "America/Santiago";
+const stay = yuga.interval(yuga.tz("2026-09-06", zone), yuga.tz("2026-09-09", zone));
+
+const days = [...stay.iterate(1, "day")];
+days.map((day) => day.format("D HH:mm")); // ["6 01:00", "7 01:00", "8 01:00"]
+days.map((day) => day.startOf("day").format("D HH:mm")); // ["6 01:00", "7 00:00", "8 00:00"]
+```
+
 ### Change
 
 ```ts nocheck
@@ -173,6 +188,8 @@ locale(preset: string): Interval
 `withStart` and `withEnd` take a new end, or a function of the current one. `tz`, `utc`, `local` and `locale` move both ends, the same as an instance's. Without an argument, `tz()` and `locale()` are the start's.
 
 ### Output
+
+Text from `Intl` can have thin (U+2009) spaces around a range's dash, where an example here shows plain ones, so a copied string isn't always equal to it.
 
 ```ts nocheck
 toISOString(): string
@@ -214,7 +231,7 @@ With the [`recurrence`](/reference/addons/recurrence/) addon installed too, in e
 
 ```ts
 import { yuga as base } from "yugajs";
-import { recurrence } from "yugajs/addons";
+import { interval, recurrence } from "yugajs/addons";
 
 const yuga = base.with(interval, recurrence);
 

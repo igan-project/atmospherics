@@ -10,7 +10,7 @@ description: The strings, dates, numbers and Temporal values yuga reads, and for
 - a `Temporal.ZonedDateTime` (keeping its time zone) or a `Temporal.Instant`;
 - a string, as below.
 
-`null` and strings it can't read give an invalid instance, never an error. Check with `isValid()`.
+`null` and strings it can't read give an invalid instance, never an error. Check with `isValid()`. A field out of range doesn't always make a string unreadable, see [strict parsing](#strict-parsing).
 
 ## Strings
 
@@ -35,6 +35,51 @@ yuga("+002024-05-15"); // An expanded year.
 ```ts
 yuga.utc("2024-05-15 10:20").format(); // "2024-05-15T10:20:00Z"
 yuga.tz("2024-05-15 10:20", "Asia/Tokyo").format(); // "2024-05-15T10:20:00+09:00"
+```
+
+## Strict parsing
+
+Core doesn't check that a date exists. In a string without `Z` or an offset, a field out of range rolls over into the next one. With `Z` or an offset, a month over 12, a day over 31, an hour over 24, a minute over 59 or a second over 60 is invalid, but a day such as 30 February still rolls over:
+
+```ts
+import { yuga as base } from "yugajs";
+import { format } from "yugajs/addons";
+
+const yuga = base.with(format);
+
+yuga("2026-13-01").format("YYYY-MM-DD"); // "2027-01-01"
+yuga("2026-02-30").format("YYYY-MM-DD"); // "2026-03-02"
+yuga("2026-01-01T10:99").format("HH:mm"); // "11:39"
+yuga.utc("2026-02-30T00:00Z").format("YYYY-MM-DD"); // "2026-03-02"
+```
+
+To reject them, parse with a format and `true`, the `custom-parse-format` addon:
+
+```ts
+import { yuga as base } from "yugajs";
+import { customParseFormat } from "yugajs/addons";
+
+const yuga = base.with(customParseFormat);
+
+yuga("2026-02-30", "YYYY-MM-DD", true).isValid(); // false
+yuga("2026-02-28", "YYYY-MM-DD", true).isValid(); // true
+yuga("2026-2-28", "YYYY-MM-DD", true).isValid(); // false, `MM` is two digits
+yuga("10:20 pm", "h:mm A", true).isValid(); // false, `A` is "PM"
+```
+
+Strict parsing needs the exact padding and case of the format. `yuga.tz(text, format, zone)` has no strict argument: compare the wall clock with the text, see [missing and repeated times](/guides/time-zones/#missing-and-repeated-times).
+
+In a list of formats without `true`, the first format that reads the string wins, even when it leaves part of the string out:
+
+```ts
+import { yuga as base } from "yugajs";
+import { customParseFormat, format } from "yugajs/addons";
+
+const yuga = base.with(customParseFormat, format);
+const formats = ["YYYY-MM-DD", "YYYY-MM-DD HH:mm"];
+
+yuga("2026-05-15 10:20", formats).format("HH:mm"); // "00:00"
+yuga("2026-05-15 10:20", formats, true).format("HH:mm"); // "10:20"
 ```
 
 ## Strings Date reads

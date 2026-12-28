@@ -61,6 +61,7 @@ day.toJSON(); // "2024-05-15T10:20:00.000Z"
 `toISOString()`, `toJSON()`, `valueOf()`, `toDate()` and `toString()` are core. Without an addon `toString()` has the numeric offset, the same in every engine: `"Wed May 15 2024 10:20:00 GMT+0200"`. With [`zone-names`](/reference/addons/zone-names/) it has the zone's name too, and the addon adds `toUTCString()`:
 
 ```ts
+import { yuga as base } from "yugajs";
 import { zoneNames } from "yugajs/addons";
 
 const named = base.with(zoneNames);

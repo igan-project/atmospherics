@@ -4,7 +4,7 @@
  *
  * Every ```ts block becomes a module of its own. The imports of all blocks on a page are added to
  * each block of that page (and `yuga` from yugajs when no block imports it), so a page imports an
- * addon once, like an app does. The first one-line `const yuga = base.with(...)` of a page is added to
+ * addon once, like an app does; a block's own imports and names come first. The first one-line `const yuga = base.with(...)` of a page is added to
  * the blocks that don't make a `yuga` of their own, so a page sets its factory up once. A block
  * marked ```ts nocheck is skipped (polyfill imports, Day.js code).
  *
@@ -52,11 +52,27 @@ const check = (directory: string, files: string[], version: string) => {
 
     blocks.forEach((code, index) => {
       const body = code.replace(imports, "");
-      const own = /^(?:export )?const yuga\b/m.test(body);
+      // A block with a `yuga` of its own, made or imported as it is, takes no factory from the page.
+      const own = /^(?:export )?const yuga\b|^import \{ (?:type )?yuga(?!\w| as ).*"yugajs";$/m.test(code);
+      // The block's own imports first, then the page's for the names it neither imports nor declares.
+      const taken = new Set([...body.matchAll(/^(?:export )?(?:const|let|function|type) (\w+)/gm)].map(([, name]) => name!));
+      if (factory && !own) taken.add("yuga");
+      const header = [...(code.match(imports) ?? []), ...shared].flatMap((line) => {
+        const [, type, fallback, named, from] = line.match(/^import (type )?(\w+)?(?:, )?(?:\{ (.*) \})? ?from (.*)$/) ?? [];
+        if (from === undefined) return [line];
+        const fresh = (specifier: string) => {
+          const local = specifier.split(" ").at(-1)!;
+          return taken.has(local) ? false : Boolean(taken.add(local));
+        };
+        const first = fallback !== undefined && fresh(fallback) ? fallback : "";
+        const rest = named === undefined ? [] : named.split(", ").filter(fresh);
+        const clause = [first, rest.length > 0 ? `{ ${rest.join(", ")} }` : ""].filter(Boolean).join(", ");
+        return clause ? [`import ${type ?? ""}${clause} from ${from}`] : [];
+      });
 
       writeFileSync(
         join(directory, `${name}_${index}.ts`),
-        `${[...shared].join("\n")}\n${factory && !own ? `${factory}\n` : ""}${body}\nexport {};\n`
+        `${header.join("\n")}\n${factory && !own ? `${factory}\n` : ""}${body}\nexport {};\n`
       );
       count++;
     });

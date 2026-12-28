@@ -55,6 +55,7 @@ The other way: the time from the instance to now, or to a date. They take the sa
 
 ```ts
 import { yuga as base } from "yugajs";
+import { relativeTime } from "yugajs/addons";
 
 const yuga = base.with([relativeTime, { rounding: Math.floor }]);
 ```
@@ -78,6 +79,7 @@ const yuga = base.with([relativeTime, { rounding: Math.floor }]);
 
 ```ts
 import { yuga as base } from "yugajs";
+import { locales, relativeTime } from "yugajs/addons";
 
 const yuga = base.with(locales, [relativeTime, { numeric: "always" }]);
 

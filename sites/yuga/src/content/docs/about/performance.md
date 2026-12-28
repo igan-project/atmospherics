@@ -24,6 +24,24 @@ Every commit, pull requests included, has its own report at `https://vitest.igan
 - Units (`year()`, `month()`…) are computed once, on the first read, and kept.
 - Locales are built from `Intl` on first use, one list of names at a time.
 
+## In hot loops
+
+A date is an object, and parsing or formatting one costs more than comparing two numbers. When the same boundaries are compared with many events, read their `valueOf()` once, and make no date for an event that doesn't need one:
+
+```ts
+import { yuga as base } from "yugajs";
+import { bounds } from "yugajs/addons";
+
+const yuga = base.with(bounds);
+const events = [Date.UTC(2026, 4, 15, 10), Date.UTC(2026, 5, 1)]; // Milliseconds.
+
+const month = yuga.utc("2026-05-15").startOf("month");
+const from = month.valueOf();
+const to = month.add(1, "month").valueOf();
+
+events.filter((at) => at >= from && at < to).length; // 1
+```
+
 ## Why it's small
 
 - One function per unit accessor, shared by every instance.

@@ -173,6 +173,15 @@ A member that needs another addon is gated on its id, `"other" extends Ids ? { .
 
 `defineAddon<Config, "id">` returns an `Addon<Config, "id">`, and `with` returns a `Factory` that has your id added to its ids. A method that calls one of your own writes `yuga.Yuga<"weekend">`, not plain `yuga.Yuga`, which means core only (see [Types](/start/addons/#types)).
 
+### Publishing with declarations
+
+An import that only lists a dependency is left out of the `.d.ts`, so a project that uses your built addon doesn't get the dependency's types. When the dependency is an addon of your own, in another file or package, re-export its types:
+
+```ts nocheck
+// label.ts, which depends on fiscal.ts
+export type * from "./fiscal.js";
+```
+
 ### Wrapping a method of core
 
 To change a method that exists, such as core's `add` or `toString`, read the original with `yuga.$.previous(name)` instead of keeping `Class.prototype.name` in a variable. It returns a holder, `{ f }`, of the method this factory's class had before your addon: core's, or another addon's installed before yours. Call `holder.f` with the instance as `this` when the method runs:
