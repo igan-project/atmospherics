@@ -117,4 +117,4 @@ Many call sites stay as they are once the addons they use are installed. A codem
 - **You use Day.js plugins you don't want to port**, or code that reaches into Day.js's internals.
 - **You never do arithmetic across a daylight saving change in a time zone**, so the bugs above can't reach you.
 
-For speed, see [Performance and size](/about/performance/). To try yuga, see [Install](/start/install/).
+For Luxon, date-fns and `Temporal` beside these two, see [Day.js alternatives](/about/dayjs-alternatives/). For speed, see [Performance and size](/about/performance/). To try yuga, see [Install](/start/install/).
