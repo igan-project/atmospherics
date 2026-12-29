@@ -6,6 +6,7 @@ import { defineConfig } from "astro/config";
 import starlightLlmsTxt from "starlight-llms-txt";
 import { writeFileSync } from "node:fs";
 import starlightVersions from "starlight-versions";
+import { lastModified } from "./src/last-modified.ts";
 import versions from "./versions.json" with { type: "json" };
 
 // NOTE: The API reference is written by hand (src/content/docs/reference/): core, then the addons in
@@ -156,7 +157,10 @@ export default defineConfig({
     redirectFile,
     fontLicences(),
     // NOTE: Starlight's own sitemap would list the older versions' pages too.
-    sitemap({ filter: (page) => !archived.some((minor) => new URL(page).pathname.startsWith(`/${minor}/`)) }),
+    sitemap({
+      filter: (page) => !archived.some((minor) => new URL(page).pathname.startsWith(`/${minor}/`)),
+      serialize: (item) => ({ ...item, lastmod: lastModified(item.url) ?? undefined }),
+    }),
     starlight({
       title: "yuga",
       description:
@@ -247,6 +251,7 @@ export default defineConfig({
             "about/why-not-temporal",
             "about/performance",
             "about/dayjs-parity",
+            "about/dayjs-alternatives",
             "about/yuga-vs-dayjs",
             "about/yuga-vs-luxon",
             "about/yuga-vs-date-fns",

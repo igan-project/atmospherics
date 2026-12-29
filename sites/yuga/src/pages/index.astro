@@ -14,13 +14,15 @@ import cut from "../home/cut.js?raw";
 import { highlight } from "../playground/highlight";
 import "../styles/home.css";
 
+const title = "yuga (yugajs): modern JavaScript date library on Temporal";
 const description =
-  "yuga is a modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in, with a core of about 6 kB.";
+  "yuga is a modern JavaScript date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule, with time zones and every Intl locale built in, with a core of about 6 kB.";
 
 const structured = {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   name: "yugajs",
+  alternateName: "yuga",
   description,
   url: "https://yuga.igan.dev/",
   codeRepository: "https://github.com/igan-project/yuga",
@@ -30,6 +32,15 @@ const structured = {
   license: "https://opensource.org/licenses/MIT",
   image: "https://yuga.igan.dev/logo-512.png",
   author: { "@type": "Organization", name: "igan", url: "https://igan.dev/" },
+};
+
+// NOTE: The names search engines may show for the site, and match a search for it with.
+const site = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "yuga",
+  alternateName: ["yugajs", "yuga.igan.dev"],
+  url: "https://yuga.igan.dev/",
 };
 
 const cases = [
@@ -105,9 +116,11 @@ const languages = [
     next: false,
     // NOTE: Starlight titles a page "<title> | yuga", which on the front page would be "yuga | yuga".
     head: [
-      { tag: "title", content: "yuga: a modern date and time API on Temporal" },
+      { tag: "title", content: title },
+      { tag: "meta", attrs: { property: "og:title", content: title } },
       // NOTE: Structured data for search engines (https://schema.org): the library this site documents.
       { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(structured) },
+      { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(site) },
     ],
   }}
 >
@@ -132,7 +145,7 @@ const languages = [
         <div class="copy">
           <h1 id="_top" class="loud1">yuga knows 02:30 never happened</h1>
           <p class="lead">
-            A modern date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule. Core is about 6 kB
+            A modern JavaScript date and time API on Temporal, drawing on Day.js, Luxon, date-fns and rrule. Core is about 6 kB
             with time zones in it. Everything else is an addon.
           </p>
           <div class="go">
@@ -194,6 +207,11 @@ const languages = [
           the code called <code>dayjs</code>. <code>npx @yugajs/codemod</code> does both.
         </p>
         <p><a href="/start/from-dayjs/">Migrate from Day.js</a></p>
+        <p>
+          Still choosing? Read <a href="/about/yuga-vs-dayjs/">yuga vs Day.js</a>,{" "}
+          <a href="/about/yuga-vs-luxon/">yuga vs Luxon</a>, <a href="/about/yuga-vs-date-fns/">yuga vs date-fns</a> or
+          all the <a href="/about/dayjs-alternatives/">Day.js alternatives</a>.
+        </p>
       </div>
       <pre class="diff" tabindex="0" role="region" aria-label="The change from Day.js"><code><span class="del"><span class="vh">Removed: </span>import dayjs from "dayjs";</span><span class="ins"><span class="vh">Added: </span>import &#123; yuga &#125; from "./yuga";</span>{"\n"}<span class="del"><span class="vh">Removed: </span>dayjs().add(1, "month").format("D MMMM YYYY");</span><span class="ins"><span class="vh">Added: </span>yuga().add(1, "month").format("D MMMM YYYY");</span></code></pre>
     </section>
