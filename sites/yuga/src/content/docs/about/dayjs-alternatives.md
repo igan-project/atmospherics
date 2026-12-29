@@ -7,11 +7,11 @@ Day.js is small and its API is familiar, so the usual reason to look for an alte
 
 | If you want                                                  | Pick                          |
 | ------------------------------------------------------------ | ----------------------------- |
-| No dependency, and new code you can write to a new API       | [`Temporal`](#temporal)       |
+| No dependency where it's native, and new code on a new API   | [`Temporal`](#temporal)       |
 | Correct time zones without needing `Temporal`                | [Luxon](#luxon)               |
-| Functions on plain `Date`s, and the smallest bundle for a few | [date-fns](#date-fns)        |
+| Functions on plain `Date`s, shipping only the ones you import | [date-fns](#date-fns)        |
 | Day.js's calls and tokens, on `Temporal`                     | [yuga](#yuga)                 |
-| The smallest chained API, with no time zone arithmetic       | [Day.js](#when-to-stay-with-dayjs) |
+| The smallest bundle, and no arithmetic across clock changes  | [Day.js](#when-to-stay-with-dayjs) |
 
 yuga is our library. Each comparison linked below has a section on when the other one is the better choice.
 
@@ -21,19 +21,32 @@ Noon in New York on 9 March 2024, plus one day. The clocks go forward that night
 
 ```ts nocheck
 // Day.js, with its utc and timezone plugins
-dayjs.tz("2024-03-09 12:00", "America/New_York").add(1, "day").format("YYYY-MM-DD HH:mm Z"); // "2024-03-10 12:00 -05:00" (an hour off)
+dayjs.tz("2024-03-09 12:00", "America/New_York")
+  .add(1, "day")
+  .format("YYYY-MM-DD HH:mm Z");
+// "2024-03-10 12:00 -05:00" (an hour off)
 
 // Temporal
-Temporal.ZonedDateTime.from("2024-03-09T12:00[America/New_York]").add({ days: 1 }).toString(); // "2024-03-10T12:00:00-04:00[America/New_York]"
+Temporal.ZonedDateTime.from("2024-03-09T12:00[America/New_York]")
+  .add({ days: 1 })
+  .toString();
+// "2024-03-10T12:00:00-04:00[America/New_York]"
 
 // Luxon
-DateTime.fromISO("2024-03-09T12:00", { zone: "America/New_York" }).plus({ days: 1 }).toFormat("yyyy-MM-dd HH:mm ZZ"); // "2024-03-10 12:00 -04:00"
+DateTime.fromISO("2024-03-09T12:00", { zone: "America/New_York" })
+  .plus({ days: 1 })
+  .toFormat("yyyy-MM-dd HH:mm ZZ");
+// "2024-03-10 12:00 -04:00"
 
 // date-fns, with @date-fns/tz
-format(addDays(new TZDate(2024, 2, 9, 12, 0, 0, "America/New_York"), 1), "yyyy-MM-dd HH:mm xxx"); // "2024-03-10 12:00 -04:00"
+format(addDays(new TZDate(2024, 2, 9, 12, 0, 0, "America/New_York"), 1), "yyyy-MM-dd HH:mm xxx");
+// "2024-03-10 12:00 -04:00"
 
 // yuga, with the format addon
-yuga.tz("2024-03-09 12:00", "America/New_York").add(1, "day").format("YYYY-MM-DD HH:mm Z"); // "2024-03-10 12:00 -04:00"
+yuga.tz("2024-03-09 12:00", "America/New_York")
+  .add(1, "day")
+  .format("YYYY-MM-DD HH:mm Z");
+// "2024-03-10 12:00 -04:00"
 ```
 
 Run with Day.js 1.11.23, Luxon 3.7.2, date-fns 4.4.0, `@date-fns/tz` 1.5.0 and yuga 0.5.1, in `TZ=UTC` and `TZ=Asia/Tokyo`. The output was the same in both.
@@ -57,7 +70,7 @@ Sizes are for a zoned `add` and `format`, measured on 2026-12-27. [yuga vs Day.j
 
 ## Luxon
 
-Luxon handles time zones correctly and runs on any runtime with `Intl`. Its API is its own, so Day.js calls and format tokens have to be rewritten, and it is the largest here. See [yuga vs Luxon](/about/yuga-vs-luxon/).
+Luxon handles time zones correctly and runs on any runtime with `Intl`. Its API is its own, so Day.js calls and format tokens have to be rewritten. At 19.7 kB it is larger than yuga where `Temporal` is native, and smaller than yuga with a polyfill. See [yuga vs Luxon](/about/yuga-vs-luxon/).
 
 ## date-fns
 
@@ -65,7 +78,7 @@ date-fns is a set of functions on native `Date`, and you ship only the ones you 
 
 ## yuga
 
-yuga (`yugajs` on npm) is a modern date and time API on `Temporal`, drawing on Day.js, Luxon and date-fns. Its calls and tokens are ones Day.js users know, so it is the smallest rewrite of the four, and a [codemod](/start/from-dayjs/) does the imports, plugins and locales. It is a newer library, needs `Temporal` or a polyfill, and is larger than Day.js. Some behavior [differs on purpose](/about/dayjs-parity/). See [yuga vs Day.js](/about/yuga-vs-dayjs/).
+yuga (`yugajs` on npm) is a modern date and time API on `Temporal`, drawing on Day.js, Luxon and date-fns. Its calls and tokens are ones Day.js users know, so it is the smallest rewrite of the four, and a [codemod](/start/from-dayjs/) does the imports, plugins and locales. It is a newer library, needs `Temporal` or a polyfill, and is larger than Day.js and date-fns. Some behavior [differs on purpose](/about/dayjs-parity/). See [yuga vs Day.js](/about/yuga-vs-dayjs/).
 
 ## And Moment.js?
 
